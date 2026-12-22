@@ -1,0 +1,12 @@
+HƯỚNG DẪN CÀI 1 LẦN — TỰ CẬP NHẬT MÃI MÃI (KHÔNG CẦN XÓA APP CÀI LẠI!)
+
+1. Giải nén file lexiband-8.0-pwa.zip ra 1 thư mục.
+2. Truy cập https://app.netlify.com/drop (hoặc GitHub Pages — miễn phí 100%).
+3. Kéo thả cả thư mục vừa giải nén vào để nhận 1 đường link web cố định của riêng bạn.
+4. Mở đường link đó trên Chrome (Honor Pad 2 / Điện thoại Android) hoặc Safari (iPhone/iPad) → chọn "Thêm vào màn hình chính" (Add to Home Screen).
+5. TỪ NAY MỖI KHI CÓ BẢN NÂNG CẤP MỚI:
+   - Bạn KHÔNG cần xóa icon App trên điện thoại/tablet.
+   - Chỉ cần kéo thả thư mục bản mới đè lên cùng site cũ trên Netlify/GitHub Pages.
+   - Service Worker (Network-First) sẽ tự động tải bản mới nhất khi mở app, đồng thời giữ nguyên 100% tiến độ học.
+6. ĐỒNG BỘ TIẾN ĐỘ GIỮA LAPTOP ↔ HONOR PAD 2 ↔ ĐIỆN THOẠI:
+   - Bấm nút "🔄 Đồng bộ" trên thanh tiêu đề trong app → "Copy Mã Đồng Bộ" → dán sang máy kia → "Nạp Mã Đồng Bộ" (xong trong 3 giây!).

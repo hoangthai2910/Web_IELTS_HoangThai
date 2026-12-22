@@ -1,0 +1,19 @@
+{
+  "name": "LexiBand 8.0 — Học IELTS Toàn Diện",
+  "short_name": "LexiBand 8.0",
+  "description": "Kho 2.594 từ vựng & collocation IELTS, SM-2 SRS, 4 kỹ năng, Dictation & Writing Analyzer",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#FBFBF8",
+  "theme_color": "#0F4C4F",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "512x512",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
