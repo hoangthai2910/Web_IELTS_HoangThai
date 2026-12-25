@@ -1,4 +1,4 @@
-const CACHE = 'lexiband-pro-v26b';
+const CACHE = 'lexiband-pro-v26c';
 const ASSETS = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png', './icon.svg'];
 
 self.addEventListener('install', (e) => {
