@@ -1,8 +1,12 @@
-const CACHE = 'lexiband-pro-v3';
-const ASSETS = ['./', './index.html', './manifest.json', './icon.svg'];
+const CACHE = 'lexiband-pro-v25';
+const ASSETS = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png', './icon.svg'];
 
 self.addEventListener('install', (e) => {
-  e.waitUntil(caches.open(CACHE).then((c) => c.addAll(ASSETS)).then(() => self.skipWaiting()));
+  e.waitUntil(
+    caches.open(CACHE)
+      .then((c) => c.addAll(ASSETS).catch(() => {}))
+      .then(() => self.skipWaiting())
+  );
 });
 
 self.addEventListener('activate', (e) => {
@@ -13,7 +17,7 @@ self.addEventListener('activate', (e) => {
   );
 });
 
-// Network-First: khi có mạng tự tải bản mới nhất & cập nhật cache ngầm; mất mạng vẫn chạy offline mượt!
+// Network-First: có mạng tự tải bản mới nhất & lưu cache ngầm; mất mạng vẫn chạy offline mượt!
 self.addEventListener('fetch', (e) => {
   if (e.request.method !== 'GET') return;
   if (!e.request.url.startsWith(self.location.origin)) return;
