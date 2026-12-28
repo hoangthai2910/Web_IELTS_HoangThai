@@ -27,7 +27,7 @@
     if (!('serviceWorker' in navigator)) return;
     const banner = document.createElement('div');
     banner.id = 'lb30-update-banner';
-    banner.innerHTML = '<span>✨ Đã có bản LexiBand v34 mới!</span><button type="button" id="lb30-reload">Cập nhật ngay</button>';
+    banner.innerHTML = '<span>✨ Đã có bản LexiBand v35 mới!</span><button type="button" id="lb30-reload">Cập nhật ngay</button>';
     document.body.appendChild(banner);
     let waiting = null;
     banner.querySelector('#lb30-reload').onclick = () => {
@@ -53,6 +53,11 @@
     return el ? (el.textContent || '').replace(/\s+/g, ' ').trim() : '';
   }
 
+  function isVisible(id) {
+    const el = document.getElementById(id);
+    return !!(el && !el.classList.contains('hidden'));
+  }
+
   function getActiveTabId() {
     const sec = document.querySelector('section.tab-panel:not(.hidden)');
     return sec ? sec.id.replace(/^tab-/, '') : 'dashboard';
@@ -63,32 +68,82 @@
     if (btn) btn.click();
   }
 
+  function buildVocabCoachPayload(w, modeLabel) {
+    const word = String(w.word || '').trim();
+    const meaning = String(w.meaning || w.vi || '').trim();
+    const ipa = String(w.ipa || '').trim();
+    const vtype = String(w.type || w.pos || '').trim();
+    const col = String(w.col || w.collocation || '').trim();
+    const syn = String(w.syn || '').trim();
+    const ex = String(w.ex || w.example || '').trim();
+    const tip = String(w.tip || '').trim();
+
+    const viParts = [`Từ đang học (${modeLabel}) là "${word}"`];
+    if (vtype) viParts.push(`(${vtype})`);
+    if (meaning) viParts.push(`nghĩa là: ${meaning}.`);
+    if (col) viParts.push(`Cụm đi kèm: ${col}.`);
+    if (syn) viParts.push(`${syn}.`);
+    if (tip) viParts.push(tip);
+
+    return {
+      tag: `📚 ${modeLabel} · ${word}`,
+      vi: viParts.join(' '),
+      en: ex ? `${word}. ${ex}` : word,
+      pronTarget: ex || word,
+      displayEn: ex ? `${word} ${ipa ? `(${ipa})` : ''} — ${ex}` : `${word} ${ipa}`
+    };
+  }
+
   function getCurrentLessonContext() {
     const tab = getActiveTabId();
 
     if (tab === 'vocab') {
-      const word = cleanTxt(document.getElementById('fcWord')) || cleanTxt(document.querySelector('#tab-vocab h3'));
-      const ipa = cleanTxt(document.getElementById('fcIpa'));
-      const meaning = cleanTxt(document.getElementById('fcMeaning'));
-      const col = cleanTxt(document.getElementById('fcCol'));
-      const ex = cleanTxt(document.getElementById('fcExample'));
-      const tip = cleanTxt(document.getElementById('fcTip'));
-      if (word) {
-        const viParts = [`Từ đang học là "${word}"`];
-        if (meaning) viParts.push(`nghĩa là ${meaning}.`);
-        if (col) viParts.push(`Cụm đi kèm: ${col}.`);
-        if (tip) viParts.push(tip);
-        return {
-          tag: '📚 Từ vựng & Cụm từ',
-          vi: viParts.join(' '),
-          en: ex ? `${word}. ${ex}` : word,
-          pronTarget: ex || word,
-          displayEn: ex ? `${word} ${ipa ? `(${ipa})` : ''} — ${ex}` : `${word} ${ipa}`
-        };
+      // 1. Check exact visible Vocab sub-mode so AI Teacher ALWAYS matches the word on screen!
+      if (isVisible('vocab-deep-view') && window.__activeDeepWord) {
+        return buildVocabCoachPayload(window.__activeDeepWord, 'Học sâu gõ câu');
+      }
+      if (isVisible('vocab-typing-view') && window.__activeTypingWord) {
+        return buildVocabCoachPayload(window.__activeTypingWord, 'Gõ từ chính tả');
+      }
+      if (isVisible('vocab-quiz-view')) {
+        const qw = cleanTxt(document.getElementById('quizWordDisplay'));
+        const qh = cleanTxt(document.getElementById('quizHint'));
+        if (qw) {
+          return {
+            tag: `🧩 Quiz · ${qw}`,
+            vi: `Câu hỏi Quiz hiện tại đang kiểm tra từ "${qw}". ${qh || 'Hãy nhớ lại ngữ cảnh câu ví dụ và loại trừ các đáp án sai nghĩa trước khi chọn.'}`,
+            en: qw,
+            pronTarget: qw,
+            displayEn: qw
+          };
+        }
+      }
+      if (isVisible('vocab-flashcard-view')) {
+        if (window.__activeFlashcardWord) {
+          return buildVocabCoachPayload(window.__activeFlashcardWord, 'Flashcard SRS');
+        }
+        const word = cleanTxt(document.getElementById('fcWord'));
+        if (word) {
+          return buildVocabCoachPayload({
+            word,
+            ipa: cleanTxt(document.getElementById('fcIpa')),
+            meaning: cleanTxt(document.getElementById('fcMeaning')),
+            col: cleanTxt(document.getElementById('fcCollocation')),
+            syn: cleanTxt(document.getElementById('fcSynonym')),
+            ex: cleanTxt(document.getElementById('fcExample'))
+          }, 'Flashcard SRS');
+        }
+      }
+      if (isVisible('vocab-list-view')) {
+        const firstRowWord = cleanTxt(document.querySelector('#vocabTableBody tr td:first-child .font-bold'));
+        const firstRowMean = cleanTxt(document.querySelector('#vocabTableBody tr td:nth-child(2) .font-medium'));
+        if (firstRowWord) {
+          return buildVocabCoachPayload({ word: firstRowWord, meaning: firstRowMean }, 'Bảng tra cứu');
+        }
       }
       return {
         tag: '📚 Từ vựng & Cụm từ',
-        vi: 'Kho 6.542 từ & cụm từ chuẩn IELTS và đời thực (0 trùng lặp). Đừng học lan man: mỗi ngày chỉ cần ôn chắc 5 thẻ và bấm Mic đọc to câu ví dụ nhé!',
+        vi: 'Kho 6.572 từ & cụm từ chuẩn IELTS và đời thực (0 trùng lặp). Chọn thẻ Flashcard hoặc Gõ sâu câu rồi bấm Giảng bài này để thầy giảng đúng từ đang mở nhé!',
         en: 'Consistent daily active recall is the fastest path to IELTS Band 8.0.',
         pronTarget: 'Consistent daily active recall is the fastest path to IELTS Band 8.0.',
         displayEn: 'Consistent daily active recall is the fastest path to IELTS Band 8.0.'
@@ -96,25 +151,26 @@
     }
 
     if (tab === 'listening') {
-      const title = cleanTxt(document.getElementById('lTitle')) || cleanTxt(document.querySelector('#tab-listening h2, #tab-listening h3'));
-      const tip = cleanTxt(document.getElementById('lTip'));
-      const dict = cleanTxt(document.getElementById('lDictPrompt')) || cleanTxt(document.querySelector('#tab-listening .italic'));
+      const title = cleanTxt(document.getElementById('listenTitle'));
+      const tip = cleanTxt(document.getElementById('listenTip'));
+      const transcript = cleanTxt(document.getElementById('listenTranscriptText'));
+      const firstLine = transcript ? transcript.split(/(?<=[.!?])\s+/)[0].slice(0, 180) : '';
       return {
         tag: '🎧 Listening Lab',
-        vi: `Bài nghe: ${title || 'IELTS Listening'}. ${tip || 'Mẹo phòng thi thật: Nghe kỹ từ bẫy đổi ý (on second thoughts, actually, instead) và đổi giọng Anh/Úc/Mỹ bên dưới để làm quen đề thật.'}`,
-        en: dict || 'On second thoughts, let us reserve Friday morning instead of Thursday.',
-        pronTarget: dict || 'On second thoughts, let us reserve Friday morning instead of Thursday.',
-        displayEn: dict || 'Mẹo: Đổi giọng UK / AU / US để luyện tai sát đề thi IELTS thật.'
+        vi: `Bài nghe hiện tại: ${title || 'IELTS Listening'}. ${tip || 'Mẹo phòng thi thật: Nghe kỹ từ bẫy đổi ý (on second thoughts, actually, instead) và đổi giọng Anh/Úc/Mỹ để làm quen đề thật.'}`,
+        en: firstLine || 'On second thoughts, let us reserve Friday morning instead of Thursday.',
+        pronTarget: firstLine || 'On second thoughts, let us reserve Friday morning instead of Thursday.',
+        displayEn: firstLine || (title ? `Đang mở: ${title}` : 'Đổi giọng UK / AU / US để luyện tai sát đề thi IELTS thật.')
       };
     }
 
     if (tab === 'reading') {
-      const title = cleanTxt(document.getElementById('rTitle')) || cleanTxt(document.querySelector('#tab-reading h2, #tab-reading h3'));
-      const firstPara = cleanTxt(document.querySelector('#rPassage p'));
+      const title = cleanTxt(document.getElementById('readTitle'));
+      const firstPara = cleanTxt(document.querySelector('#readPassage p'));
       const firstSentence = firstPara ? (firstPara.split(/(?<=[.!?])\s+/)[0] || firstPara.slice(0, 180)) : '';
       return {
         tag: '📖 Reading Lab',
-        vi: `Bài đọc: ${title || 'IELTS Academic Reading'}. Chiến thuật không bị ngợp: Đọc câu hỏi trước, tìm Paraphrase thay vì tìm đúng mặt chữ, và không bao giờ suy diễn ngoài bài với Not Given.`,
+        vi: `Bài đọc hiện tại: ${title || 'IELTS Academic Reading'}. Chiến thuật không bị ngợp: Đọc câu hỏi trước, tìm Paraphrase thay vì tìm đúng mặt chữ, và không bao giờ suy diễn ngoài bài với Not Given.`,
         en: firstSentence || 'Always match meaning through paraphrases rather than hunting for identical words.',
         pronTarget: firstSentence || 'Always match meaning through paraphrases rather than hunting for identical words.',
         displayEn: firstSentence || 'Scan keywords → verify Paraphrase → distinguish False vs Not Given.'
@@ -122,13 +178,13 @@
     }
 
     if (tab === 'writing') {
-      const prompt = cleanTxt(document.getElementById('wPromptText')) || cleanTxt(document.querySelector('#tab-writing h3'));
-      const vocabChips = Array.from(document.querySelectorAll('#wVocabHints span, #wVocabBox span'))
-        .map(el => cleanTxt(el)).filter(Boolean).slice(0, 5);
+      const prompt = cleanTxt(document.getElementById('writePromptText'));
+      const vocabChips = Array.from(document.querySelectorAll('#writeSampleVocab span'))
+        .map(el => cleanTxt(el)).filter(Boolean).slice(0, 6);
       const vStr = vocabChips.length ? `Cụm từ ăn điểm nên lồng ghép: ${vocabChips.join(', ')}.` : 'Dành 5 phút lập dàn ý 2 luận điểm chính rõ ràng trước khi viết.';
       return {
         tag: '✍️ Writing Lab',
-        vi: `Mẹo phòng thi Writing: Ưu tiên ý mạch lạc và đúng ngữ pháp trước khi dùng từ hiếm. ${vStr}`,
+        vi: `Mẹo phòng thi Writing cho đề hiện tại: Ưu tiên trả lời đúng trọng tâm đề, chia rõ đoạn và dùng cấu trúc câu phức tự nhiên. ${vStr}`,
         en: prompt ? prompt.slice(0, 200) : 'A compelling argument can be made that balanced policy strikes a delicate compromise.',
         pronTarget: 'A compelling argument can be made that balanced policy strikes a delicate compromise.',
         displayEn: vocabChips.length ? `Từ vựng gợi ý: ${vocabChips.join(' · ')}` : (prompt ? prompt.slice(0, 180) + '...' : '')
@@ -156,19 +212,19 @@
       const high = cleanTxt(firstCard ? firstCard.querySelector('.text-sage-700 + p, .font-medium') : null);
       return {
         tag: '📐 Cấu trúc câu Band 7.5–8.5+',
-        vi: `Chiến thuật không ngợp: Mỗi bài thi chỉ cần dùng chuẩn 2–3 cấu trúc nâng cao (Câu chẻ, Đảo ngữ, With-clause, Thức giả định) là đủ đạt Band 8.0 GRA. ${title ? 'Đang xem: ' + title + '.' : ''}`,
-        en: high || 'Were municipal authorities to invest earlier in public transit, urban gridlock would ease substantially.',
-        pronTarget: high || 'Were municipal authorities to invest earlier in public transit, urban gridlock would ease substantially.',
-        displayEn: high || 'Were municipal authorities to invest earlier in public transit, urban gridlock would ease substantially.'
+        vi: `Trong 20 cấu trúc câu nâng cao này, mỗi bài viết chỉ cần dùng chính xác 2–3 cấu trúc (Having + V3, Whereby, That of/Those of, Đảo ngữ, Câu chẻ) là đủ chạm Band 8.0 GRA. ${title ? 'Đang xem: ' + title + '.' : ''}`,
+        en: high || 'Having invested heavily in rail infrastructure for a decade, the city curtailed peak-hour gridlock.',
+        pronTarget: high || 'Having invested heavily in rail infrastructure for a decade, the city curtailed peak-hour gridlock.',
+        displayEn: high || 'Having invested heavily in rail infrastructure for a decade, the city curtailed peak-hour gridlock.'
       };
     }
 
     return {
       tag: '🎓 Thầy AI IELTS 8.0',
-      vi: 'Chào em! Để học hiệu quả mà không bị ngợp, hãy mở tab "🎯 Không ngợp (15p)" ngay trong bảng này để hoàn thành 3 bước nhẹ nhàng hôm nay, hoặc bấm Mic để kiểm tra phát âm trực tiếp trên mọi bài học nhé!',
+      vi: 'Chào em! Để học hiệu quả mà không bị ngợp, hãy mở tab "🎯 15p" để hoàn thành 3 bước nhẹ hôm nay, hoặc bấm tab "⚖️ Giám khảo" để chấm sát nút cả 4 kỹ năng nhé!',
       en: 'Consistent daily practice beats last-minute cramming every single time.',
       pronTarget: 'Consistent daily practice beats last-minute cramming every single time.',
-      displayEn: 'Chọn tab "🎯 Không ngợp (15p)" hoặc "⏱️ Giả lập thi" ngay bên trên!'
+      displayEn: 'Mở bất kỳ tab kỹ năng hoặc thẻ từ nào — thầy sẽ giảng đúng nội dung đang hiện trên màn hình!'
     };
   }
 
@@ -605,7 +661,7 @@
           + `<div style="margin-top:4px;">${diag}</div>`;
       } else if (m === 'writing1' || m === 'writing2') {
         if (!exInput.value.trim()) {
-          const wBox = document.getElementById('wTextarea') || document.querySelector('#tab-writing textarea');
+          const wBox = document.getElementById('writeArea') || document.querySelector('#tab-writing textarea');
           if (wBox && wBox.value.trim()) exInput.value = wBox.value.trim();
         }
         if (!exInput.value.trim()) {
@@ -623,7 +679,7 @@
     });
 
     exPullBtn.addEventListener('click', () => {
-      const wBox = document.getElementById('wTextarea') || document.querySelector('#tab-writing textarea');
+      const wBox = document.getElementById('writeArea') || document.querySelector('#tab-writing textarea');
       if (wBox && wBox.value.trim()) {
         exInput.value = wBox.value.trim();
         card.querySelector('#lb31-ex-grade').click();
@@ -773,7 +829,7 @@
     card.querySelector('#lb31-t-chat').addEventListener('click', openOriginalChat);
 
     document.addEventListener('click', (e) => {
-      const btn = e.target && e.target.closest ? e.target.closest('[data-tab], .spart-btn, #fcNext, #fcPrev') : null;
+      const btn = e.target && e.target.closest ? e.target.closest('[data-tab], [data-vmode], .vmode-btn, .spart-btn, #fcNextBtn, #fcPrevBtn, #typingNextBtn, #deepNextWordBtn, #deepPrevWordBtn, #quizNextBtn, #listeningLessonBtns button, #readingLessonBtns button, #writingPromptBtns button') : null;
       if (!btn) return;
       setTimeout(() => {
         if (card.classList.contains('open')) {
