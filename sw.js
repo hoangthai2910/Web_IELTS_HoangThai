@@ -1,10 +1,20 @@
-const CACHE = 'lexiband-pro-v26d';
-const ASSETS = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png', './icon.svg'];
+const CACHE = 'lexiband-pro-v30';
+const CORE_ASSETS = [
+  './',
+  './index.html',
+  './index-v30-standalone.html',
+  './manifest.json',
+  './upgrade-v30.css',
+  './upgrade-v30.js',
+  './icon-192.png',
+  './icon-512.png',
+  './icon.svg'
+];
 
 self.addEventListener('install', (e) => {
   e.waitUntil(
     caches.open(CACHE)
-      .then((c) => c.addAll(ASSETS).catch(() => {}))
+      .then((c) => c.addAll(CORE_ASSETS).catch(() => {}))
       .then(() => self.skipWaiting())
   );
 });
@@ -17,10 +27,14 @@ self.addEventListener('activate', (e) => {
   );
 });
 
-// Network-First: có mạng tự tải bản mới nhất & lưu cache ngầm; mất mạng vẫn chạy offline mượt!
+self.addEventListener('message', (e) => {
+  if (e.data && e.data.type === 'SKIP_WAITING') self.skipWaiting();
+});
+
 self.addEventListener('fetch', (e) => {
   if (e.request.method !== 'GET') return;
-  if (!e.request.url.startsWith(self.location.origin)) return;
+  const url = new URL(e.request.url);
+  if (url.origin !== self.location.origin) return;
   e.respondWith(
     fetch(e.request)
       .then((resp) => {
@@ -30,6 +44,13 @@ self.addEventListener('fetch', (e) => {
         }
         return resp;
       })
-      .catch(() => caches.match(e.request))
+      .catch(async () => {
+        const cached = await caches.match(e.request);
+        if (cached) return cached;
+        if (e.request.mode === 'navigate') {
+          return caches.match('./index-v30-standalone.html') || caches.match('./index.html');
+        }
+        return Response.error();
+      })
   );
 });

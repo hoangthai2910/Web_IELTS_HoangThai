@@ -1,0 +1,716 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0F4C4F" />
+  <title>LexiBand 8.0 v30 — 4 Kỹ Năng Sát Thi + Luyện Gõ Sâu 3 Tầng</title>
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="apple-touch-icon" sizes="192x192" href="./icon-192.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:wght@600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg:#FBFBF8; --card:#FFFFFF; --muted:#F2F2EB; --line:#E2E2D8;
+      --ink:#161C1E; --sub:#535F63; --teal:#0F4C4F; --teal-soft:#E6F3F2;
+      --gold:#D97706; --green:#166534; --red:#991B1B; --red-bg:#FEE2E2; --green-bg:#DCFCE7;
+    }
+    .dark {
+      --bg:#101517; --card:#171E21; --muted:#1E272B; --line:#283338;
+      --ink:#F1F4F5; --sub:#9FB0B5; --teal:#3FB2B5; --teal-soft:#13282A;
+      --red:#FECACA; --red-bg:#7F1D1D; --green:#BBF7D0; --green-bg:#14532D;
+    }
+    * { box-sizing:border-box; }
+    body { margin:0; background:var(--bg); color:var(--ink); font-family:Inter,system-ui,sans-serif; transition:background .2s,color .2s; }
+    header { position:sticky; top:0; z-index:20; background:var(--card); border-bottom:1px solid var(--line); padding:.65rem 1rem; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:.65rem; }
+    .brand { display:flex; align-items:center; gap:.6rem; }
+    .logo { width:38px; height:38px; border-radius:10px; background:#0F4C4F; color:#fff; font-family:Fraunces,Georgia,serif; font-weight:700; display:flex; align-items:center; justify-content:center; }
+    .brand h1 { margin:0; font-family:Fraunces,serif; font-size:1.05rem; }
+    .brand p { margin:0; font-size:11px; color:var(--sub); }
+    .wrap { max-width:1100px; margin:0 auto; padding:1rem; }
+    .tabs { display:flex; flex-wrap:wrap; gap:.45rem; margin-bottom:1rem; }
+    .tab-btn { padding:.46rem .85rem; border-radius:999px; border:1px solid var(--line); background:var(--card); color:var(--ink); font-size:12.5px; font-weight:600; cursor:pointer; }
+    .tab-btn.active { background:#0F4C4F; color:#fff; border-color:#0F4C4F; }
+    .card { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:1.15rem; margin-bottom:1rem; }
+    .btn { padding:.45rem .86rem; border-radius:9px; border:1px solid var(--line); background:var(--muted); color:var(--ink); font-size:12.5px; font-weight:600; cursor:pointer; }
+    .btn-primary { background:#0F4C4F; color:#fff; border-color:#0F4C4F; }
+    .btn-gold { background:#F59E0B; color:#111827; border-color:#F59E0B; }
+    .btn-sm { padding:.3rem .62rem; font-size:11.5px; }
+    .subtabs { display:inline-flex; flex-wrap:wrap; gap:.3rem; padding:.25rem; border-radius:10px; background:var(--muted); }
+    .subtab { padding:.34rem .7rem; border-radius:8px; border:none; background:transparent; color:var(--sub); font-size:12px; font-weight:600; cursor:pointer; }
+    .subtab.active { background:#0F4C4F; color:#fff; }
+    .grid-2 { display:grid; grid-template-columns:repeat(auto-fit,minmax(290px,1fr)); gap:.9rem; }
+    .grid-4 { display:grid; grid-template-columns:repeat(auto-fit,minmax(145px,1fr)); gap:.65rem; }
+    .word-big { font-family:Fraunces,serif; font-size:clamp(1.75rem,3.8vw,2.45rem); font-weight:700; margin:.3rem 0; }
+    .ipa { font-family:'JetBrains Mono',monospace; font-size:12.5px; color:var(--sub); }
+    textarea, input[type="text"], input[type="number"], select { width:100%; padding:.6rem .75rem; border-radius:10px; border:1px solid var(--line); background:var(--muted); color:var(--ink); font-family:inherit; font-size:13.5px; }
+    .badge { display:inline-block; padding:.15rem .55rem; border-radius:999px; font-size:11px; font-weight:700; background:var(--muted); color:var(--teal); font-family:'JetBrains Mono',monospace; }
+    .hidden { display:none !important; }
+    .row { display:flex; flex-wrap:wrap; align-items:center; gap:.5rem; }
+    .space { justify-content:space-between; }
+    .muted { color:var(--sub); font-size:12.5px; line-height:1.55; }
+    .kpi { font-family:'JetBrains Mono',monospace; font-size:1.35rem; font-weight:700; color:var(--teal); }
+    .pill-ok { background:var(--green-bg); color:var(--green); padding:2px 6px; border-radius:5px; font-weight:600; font-size:12px; }
+    .pill-err { background:var(--red-bg); color:var(--red); padding:2px 6px; border-radius:5px; font-weight:600; font-size:12px; text-decoration:line-through; }
+    .evidence-hl { background:#FEF08A; color:#161C1E; padding:1px 4px; border-radius:4px; border-bottom:2px solid #CA8A04; font-weight:600; }
+    .dark .evidence-hl { background:#713F12; color:#FEF9C3; border-bottom-color:#FACC15; }
+    .passage { font-family:Fraunces,Georgia,serif; font-size:15.5px; line-height:1.85; }
+    .q-box { padding:.75rem; border-radius:10px; background:var(--muted); border:1px solid var(--line); margin-bottom:.65rem; }
+    .modal-bg { position:fixed; inset:0; z-index:99; background:rgba(0,0,0,.5); display:flex; align-items:center; justify-content:center; padding:1rem; }
+    .modal-card { width:100%; max-width:540px; max-height:88vh; overflow:auto; background:var(--card); border:1px solid var(--line); border-radius:16px; padding:1.25rem; }
+    .step-pill { padding:.32rem .75rem; border-radius:999px; font-size:11.5px; font-weight:700; background:var(--muted); color:var(--sub); }
+    .step-pill.active { background:#0F4C4F; color:#fff; }
+    .step-pill.done { background:var(--green-bg); color:var(--green); }
+    .live-char { font-family:'JetBrains Mono',monospace; font-size:15px; line-height:1.7; padding:0 .5px; }
+    .live-char.ok { color:var(--green); font-weight:700; }
+    .live-char.bad { color:var(--red); background:var(--red-bg); border-radius:2px; }
+    .rubric-bar { height:7px; border-radius:99px; background:var(--line); overflow:hidden; margin-top:4px; }
+    .rubric-bar > div { height:100%; background:#0F4C4F; transition:width .3s; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <div class="logo">8.0</div>
+      <div>
+        <h1>LexiBand v30 — 4 Kỹ Năng Sát Thi + Gõ Sâu 3 Tầng</h1>
+        <p>Đầu vào chuẩn đề · Đầu ra chấm chi tiết 4 tiêu chí · Tối ưu Xiaomi / Samsung / Honor Pad 2 / ASUS</p>
+      </div>
+    </div>
+    <div class="row">
+      <button class="btn btn-sm btn-gold" id="openVoiceBtn" type="button">🎙 Giọng: Tự động</button>
+      <span class="badge" id="streakBadge">⚡ 0 XP</span>
+      <button class="btn btn-sm" id="themeBtn" type="button">🌙 Tối</button>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <nav class="tabs" aria-label="Chuyển mục">
+      <button class="tab-btn active" data-panel="typing">⌨ 1. Học Gõ Sâu (3 Tầng)</button>
+      <button class="tab-btn" data-panel="read">📖 2. Reading Lab (3 Passages)</button>
+      <button class="tab-btn" data-panel="listen">🎧 3. Listening (10 Bài)</button>
+      <button class="tab-btn" data-panel="write">✍️ 4. Writing 4 Tiêu chí</button>
+      <button class="tab-btn" data-panel="speak">🎤 5. Speaking A-R-E + WPM</button>
+      <button class="tab-btn" data-panel="band">🧮 Tính Band /40</button>
+    </nav>
+
+    <!-- 1. DEEP TYPING TRAINER (3 TIERS: WORD -> COLLOCATION -> FULL SENTENCE) -->
+    <section id="panel-typing" class="panel card">
+      <div class="row space" style="margin-bottom:.75rem">
+        <div>
+          <span class="badge">DEEP TYPING · 6 CHỦ ĐỀ · ĐO WPM &amp; CHÍNH XÁC</span>
+          <h2 style="margin:.25rem 0;font-family:Fraunces,serif">Luyện gõ tiếng Anh bằng chữ: Từ đơn → Cụm Collocation → Cả câu</h2>
+        </div>
+        <select id="typeTopic" style="width:auto;padding:.38rem .65rem;font-size:12px">
+          <option value="all">Tất cả 6 chủ đề (18 mục)</option>
+          <option value="Technology & AI">Technology &amp; AI</option>
+          <option value="Environment">Environment</option>
+          <option value="Education">Education</option>
+          <option value="Health & Lifestyle">Health &amp; Lifestyle</option>
+          <option value="Work & Economy">Work &amp; Economy</option>
+          <option value="Urbanization">Urbanization</option>
+        </select>
+      </div>
+
+      <div class="row space" style="margin-bottom:.7rem">
+        <div class="row">
+          <span class="step-pill active" id="tStep1">Bước 1: Từ đơn</span>
+          <span class="step-pill" id="tStep2">Bước 2: Cụm từ</span>
+          <span class="step-pill" id="tStep3">Bước 3: Cả câu</span>
+        </div>
+        <div class="row">
+          <span class="badge" id="tWpm">0 WPM</span>
+          <span class="badge" id="tAcc">100%</span>
+          <span class="badge" id="tMeta">1 / 18</span>
+        </div>
+      </div>
+
+      <div class="q-box" style="background:var(--teal-soft)">
+        <div class="row space">
+          <div>
+            <span class="badge" id="tBandTag">Band 7.5</span>
+            <span class="ipa" id="tIpa" style="margin-left:.4rem"></span>
+          </div>
+          <div class="row">
+            <button class="btn btn-sm" id="tSpeakUk" type="button">🔊 UK</button>
+            <button class="btn btn-sm" id="tSpeakUs" type="button">🔊 US</button>
+            <button class="btn btn-sm" id="tToggleHide" type="button">👁 Ẩn mẫu (Nghe gõ)</button>
+          </div>
+        </div>
+        <div id="tMeaning" style="font-weight:700;font-size:1rem;margin:.5rem 0 .35rem"></div>
+        <div id="tTargetBox" style="padding:.6rem .75rem;border-radius:10px;background:var(--card);border:1px solid var(--line);min-height:46px"></div>
+      </div>
+
+      <div class="row" style="margin-top:.7rem">
+        <input type="text" id="tInput" autocomplete="off" spellcheck="false" placeholder="Gõ chính xác nội dung mục tiêu rồi nhấn Enter..." style="flex:1;font-family:'JetBrains Mono',monospace;font-size:14.5px" />
+        <button class="btn btn-primary" id="tCheckBtn" type="button">Kiểm tra (Enter)</button>
+        <button class="btn" id="tNextBtn" type="button">Mục tiếp →</button>
+      </div>
+      <div id="tFeedback" class="muted" style="margin-top:.65rem;font-weight:600"></div>
+    </section>
+
+    <!-- 2. READING LAB (3 PASSAGES: T/F/NG + MCQ + MATCHING HEADINGS) -->
+    <section id="panel-read" class="panel hidden">
+      <div class="card">
+        <div class="row space">
+          <div class="row" id="readLessonBtns"></div>
+          <div class="row">
+            <button class="btn btn-sm" id="readSpeakBtn" type="button">🔊 Nghe bài đọc</button>
+            <button class="btn btn-sm" id="readStopBtn" type="button">⏹ Dừng</button>
+            <button class="btn btn-sm" id="readFontMinus" type="button">A-</button>
+            <button class="btn btn-sm" id="readFontPlus" type="button">A+</button>
+          </div>
+        </div>
+      </div>
+      <div class="grid-2" style="align-items:start">
+        <div class="card">
+          <div class="row space" style="margin-bottom:.55rem">
+            <span class="badge" id="readBadge">PASSAGE 1</span>
+            <span class="muted" id="readMeta">T/F/NG &amp; MCQ</span>
+          </div>
+          <h2 id="readTitle" style="font-family:Fraunces,serif;margin:0 0 .7rem"></h2>
+          <div id="readPassage" class="passage"></div>
+        </div>
+        <div>
+          <div class="card">
+            <div class="row space" style="margin-bottom:.7rem">
+              <h3 style="margin:0;font-family:Fraunces,serif">Câu hỏi chuẩn phòng thi</h3>
+              <span class="badge" id="readScore">Chưa chấm</span>
+            </div>
+            <div id="readQuestions"></div>
+            <button class="btn btn-primary" id="readCheckBtn" type="button" style="width:100%">Chấm điểm &amp; Tô sáng dẫn chứng</button>
+          </div>
+          <div class="card">
+            <h3 style="margin:0 0 .5rem;font-family:Fraunces,serif">🔁 Paraphrase then chốt</h3>
+            <div id="readParaTable" class="muted"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. LISTENING STUDIO (10 REALISTIC DICTATION & DISTRACTOR ITEMS) -->
+    <section id="panel-listen" class="panel card hidden">
+      <div class="row space">
+        <div>
+          <span class="badge" id="dictMeta">BÀI 1 / 10 · PART 1–4</span>
+          <h2 style="margin:.25rem 0;font-family:Fraunces,serif">Listening Dictation, Số/Ngày &amp; Bẫy tự sửa</h2>
+        </div>
+        <div class="row">
+          <select id="dictAccent" style="width:auto;padding:.35rem .6rem;font-size:12px"><option value="en-GB">UK</option><option value="en-US">US</option></select>
+          <select id="dictSpeed" style="width:auto;padding:.35rem .6rem;font-size:12px"><option value="0.75">0.75x</option><option value="0.9" selected>0.9x</option><option value="1.0">1.0x</option><option value="1.1">1.1x</option></select>
+        </div>
+      </div>
+      <div class="row" style="margin:.7rem 0">
+        <button class="btn btn-primary" id="dictPlayBtn" type="button">▶ Nghe câu</button>
+        <button class="btn" id="dictShowBtn" type="button">👁 Đáp án &amp; Giải thích</button>
+        <button class="btn" id="dictPrevBtn" type="button">← Trước</button>
+        <button class="btn" id="dictNextBtn" type="button">Tiếp →</button>
+      </div>
+      <textarea id="dictInput" rows="3" placeholder="Nghe kỹ và gõ chính xác từng từ (chú ý số nhiều -s, thì -ed và con số)..."></textarea>
+      <div class="row space" style="margin-top:.65rem">
+        <button class="btn btn-gold" id="dictCheckBtn" type="button">Chấm chi tiết từng từ</button>
+        <span class="badge" id="dictScore">Chưa chấm</span>
+      </div>
+      <div id="dictDiff" style="margin-top:.75rem;display:flex;flex-wrap:wrap;gap:.35rem"></div>
+      <div id="dictAnswerBox" class="hidden q-box" style="margin-top:.75rem">
+        <div style="font-weight:700" id="dictAnswerEn"></div>
+        <div class="muted" id="dictAnswerVi"></div>
+        <div class="muted" id="dictTip" style="color:var(--teal);font-weight:600;margin-top:.25rem"></div>
+      </div>
+    </section>
+
+    <!-- 4. WRITING 4 CRITERIA ANALYZER -->
+    <section id="panel-write" class="panel card hidden">
+      <div class="row space">
+        <div>
+          <span class="badge">WRITING ANALYZER · TR · CC · LR · GRA</span>
+          <h2 style="margin:.25rem 0;font-family:Fraunces,serif">Chấm đầu ra theo 4 tiêu chí IELTS &amp; Đề bài mẫu</h2>
+        </div>
+        <div class="row">
+          <select id="writePromptSel" style="width:auto;padding:.35rem .6rem;font-size:12px">
+            <option value="0">Task 2: AI trong giáo dục</option>
+            <option value="1">Task 2: Làm việc từ xa &amp; đô thị</option>
+            <option value="2">Task 1: Xu hướng năng lượng sạch</option>
+          </select>
+          <button class="btn btn-sm" id="insertOutlineBtn" type="button">📋 Chèn dàn ý</button>
+        </div>
+      </div>
+      <div id="writePromptBox" class="q-box muted" style="margin:.7rem 0"></div>
+      <div class="grid-4" style="margin-bottom:.75rem">
+        <div class="q-box" style="margin:0"><div class="muted">Số từ</div><div class="kpi" id="wWords">0</div></div>
+        <div class="q-box" style="margin:0"><div class="muted">Số câu</div><div class="kpi" id="wSents">0</div></div>
+        <div class="q-box" style="margin:0"><div class="muted">Số đoạn</div><div class="kpi" id="wParas">0</div></div>
+        <div class="q-box" style="margin:0"><div class="muted">TB từ/câu</div><div class="kpi" id="wAvg">0</div></div>
+      </div>
+      <textarea id="essayInput" rows="9" placeholder="Viết hoặc dán bài làm của em vào đây..."></textarea>
+      <div class="row space" style="margin-top:.65rem">
+        <span class="muted" id="wTargetTip">Mục tiêu Task 2: ≥ 250 từ</span>
+        <button class="btn btn-primary" id="analyzeBtn" type="button">Chấm chi tiết 4 tiêu chí</button>
+      </div>
+      <div id="essayReport" style="margin-top:.85rem"></div>
+    </section>
+
+    <!-- 5. SPEAKING A-R-E + WPM + VOICE RECORDER -->
+    <section id="panel-speak" class="panel card hidden">
+      <div class="row space">
+        <div>
+          <span class="badge" id="spkBadge">PART 1</span>
+          <h2 style="margin:.25rem 0;font-family:Fraunces,serif">Speaking A-R-E · Tự thu âm · Gõ/Đo WPM</h2>
+        </div>
+        <div class="row">
+          <span class="kpi" id="spkTimer" style="font-size:1.2rem">02:00</span>
+          <button class="btn btn-sm btn-primary" id="spkStartBtn" type="button">Nói 2:00</button>
+          <button class="btn btn-sm" id="spkResetBtn" type="button">Đặt lại</button>
+        </div>
+      </div>
+      <div class="row" style="margin:.65rem 0">
+        <button class="btn btn-sm" data-spart="1" type="button">Part 1</button>
+        <button class="btn btn-sm" data-spart="2" type="button">Part 2</button>
+        <button class="btn btn-sm" data-spart="3" type="button">Part 3</button>
+        <button class="btn btn-sm btn-gold" id="spkListenQBtn" type="button">🔊 Nghe câu hỏi</button>
+        <button class="btn btn-sm" id="spkListenAnsBtn" type="button">🔊 Nghe mẫu 7.5+</button>
+      </div>
+      <div class="q-box" style="background:var(--teal-soft)"><strong id="spkQuestion"></strong><div class="muted" id="spkHint"></div></div>
+      <div class="grid-2" id="spkAreGrid"></div>
+      <div class="q-box" style="margin-top:.8rem">
+        <div class="row space">
+          <strong>🎙 Tự thu âm &amp; nghe lại phát âm</strong>
+          <div class="row">
+            <button class="btn btn-sm btn-primary" id="recBtn" type="button">● Ghi âm</button>
+            <span class="muted" id="recStatus">Sẵn sàng</span>
+          </div>
+        </div>
+        <audio id="recAudio" controls class="hidden" style="width:100%;margin-top:.55rem"></audio>
+      </div>
+      <div class="q-box" style="margin-top:.7rem">
+        <strong>📝 Dán transcript câu trả lời để đếm từ đệm (fillers) &amp; từ nối</strong>
+        <textarea id="spkText" rows="3" placeholder="Ví dụ: Um actually, I think learning English is uh very important because..." style="margin:.45rem 0"></textarea>
+        <div class="row space">
+          <button class="btn btn-sm btn-gold" id="spkEvalBtn" type="button">Đánh giá câu nói</button>
+          <span class="muted" id="spkEvalOut"></span>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6. BAND CALCULATOR -->
+    <section id="panel-band" class="panel card hidden">
+      <span class="badge">IELTS SCORE CONVERTER</span>
+      <h2 style="margin:.35rem 0 .8rem;font-family:Fraunces,serif">Quy đổi điểm thô /40 &amp; Overall</h2>
+      <div class="grid-2">
+        <div><label class="muted">Listening đúng /40</label><input type="number" id="rawL" min="0" max="40" value="30" /><div class="kpi" id="outL">7.0</div></div>
+        <div><label class="muted">Reading đúng /40</label><input type="number" id="rawR" min="0" max="40" value="30" /><div class="kpi" id="outR">7.0</div></div>
+        <div><label class="muted">Writing ước lượng</label><input type="number" id="rawW" min="0" max="9" step="0.5" value="6.0" /></div>
+        <div><label class="muted">Speaking ước lượng</label><input type="number" id="rawS" min="0" max="9" step="0.5" value="6.0" /></div>
+      </div>
+      <div class="q-box" style="margin-top:1rem;background:var(--teal-soft);text-align:center"><div class="muted">OVERALL BAND (LÀM TRÒN CHUẨN IELTS)</div><div class="kpi" id="outOverall" style="font-size:2.4rem">6.5</div></div>
+    </section>
+  </main>
+
+  <!-- VOICE MANAGER MODAL -->
+  <div id="voiceModal" class="modal-bg hidden" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <div class="row space" style="margin-bottom:.75rem">
+        <strong style="font-size:15px">🎙 Bộ Đổi Giọng Đa Thiết Bị</strong>
+        <button class="btn btn-sm" id="closeVoiceBtn" type="button">Đóng</button>
+      </div>
+      <div style="display:grid;gap:.65rem;margin-bottom:.8rem">
+        <div>
+          <label class="muted">Chọn đúng thiết bị em đang dùng</label>
+          <select id="voiceProfile">
+            <option value="auto">Tự động chọn giọng Anh chuẩn nhất</option>
+            <option value="xiaomi">Xiaomi nội địa (Ưu tiên Google/Online HD)</option>
+            <option value="samsung">Samsung (Ưu tiên Samsung English / Google UK)</option>
+            <option value="honor">Honor Pad 2 (Chậm rõ tối đa 0.88x + giọng en-GB/en-US)</option>
+            <option value="asus">Laptop ASUS Windows (Ưu tiên Microsoft Aria / Sonia / Libby)</option>
+          </select>
+        </div>
+        <div>
+          <label class="muted">Hoặc chọn thủ công giọng có sẵn (<span id="voiceCount">0</span> giọng EN)</label>
+          <select id="voiceExactSelect"><option value="">-- Theo cấu hình tự động --</option></select>
+        </div>
+        <div class="row">
+          <button class="btn btn-primary" id="testVoiceUkBtn" type="button">🔊 Test UK</button>
+          <button class="btn" id="testVoiceUsBtn" type="button">🔊 Test US</button>
+        </div>
+      </div>
+      <div class="q-box muted" style="margin:0;font-size:12px">
+        <strong>Mẹo Xiaomi nội địa:</strong> Nếu vẫn nghe giọng máy Trung Quốc, vào <em>Cài đặt → Cài đặt bổ sung → Ngôn ngữ &amp; nhập liệu → Đầu ra chuyển văn bản thành giọng nói</em> → chuyển sang <strong>Google Speech Services</strong>.
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const TYPING_DATA = [
+      { topic:'Technology & AI', band:'7.5', ipa:'/juːˈbɪkwɪtəs/', vi:'có mặt ở khắp mọi nơi', w:'ubiquitous', c:'ubiquitous digital tools', s:'Digital tools have become ubiquitous in modern university classrooms.' },
+      { topic:'Technology & AI', band:'8.0', ipa:'/prəˌlɪfəˈreɪʃn/', vi:'sự bùng nổ, gia tăng nhanh', w:'proliferation', c:'the proliferation of AI', s:'The proliferation of AI tools is reshaping workplace productivity.' },
+      { topic:'Technology & AI', band:'7.5', ipa:'/ˈɒbsəliːt/', vi:'lỗi thời, không còn dùng', w:'obsolete', c:'render skills obsolete', s:'Rapid automation can render repetitive clerical skills obsolete.' },
+      { topic:'Environment', band:'7.5', ipa:'/ˈmɪtɪɡeɪt/', vi:'giảm nhẹ tác động xấu', w:'mitigate', c:'mitigate climate change', s:'Urban forests help mitigate extreme summer heat in megacities.' },
+      { topic:'Environment', band:'7.5', ipa:'/dɪˈpliːt/', vi:'làm cạn kiệt', w:'deplete', c:'deplete natural resources', s:'Overfishing rapidly depletes marine fish stocks across oceans.' },
+      { topic:'Environment', band:'6.0', ipa:'/səˈsteɪnəbl/', vi:'bền vững', w:'sustainable', c:'sustainable energy sources', s:'Cities must invest in sustainable energy sources for the future.' },
+      { topic:'Education', band:'7.5', ipa:'/ˈfɒstə/', vi:'nuôi dưỡng, thúc đẩy', w:'foster', c:'foster critical thinking', s:'Group debates foster critical thinking and mutual respect.' },
+      { topic:'Education', band:'8.0', ipa:'/ˈpedəɡɒdʒi/', vi:'phương pháp sư phạm', w:'pedagogy', c:'modern pedagogy', s:'Modern pedagogy emphasizes active inquiry over rote learning.' },
+      { topic:'Education', band:'7.5', ipa:'/əˈteɪnmənt/', vi:'thành tích học thuật đạt được', w:'attainment', c:'educational attainment', s:'Parental support noticeably boosts educational attainment.' },
+      { topic:'Health & Lifestyle', band:'7.5', ipa:'/ˌdetrɪˈmentl/', vi:'có hại, gây bất lợi', w:'detrimental', c:'detrimental impact on', s:'Sleep deprivation exerts a detrimental impact on long-term memory.' },
+      { topic:'Health & Lifestyle', band:'6.5', ipa:'/ˈsedntri/', vi:'ít vận động, ngồi nhiều', w:'sedentary', c:'a sedentary lifestyle', s:'A sedentary lifestyle elevates the risk of heart disease.' },
+      { topic:'Health & Lifestyle', band:'7.5', ipa:'/rɪˈzɪljəns/', vi:'khả năng phục hồi, bền bỉ', w:'resilience', c:'psychological resilience', s:'Consistent exercise builds strong psychological resilience.' },
+      { topic:'Work & Economy', band:'7.5', ipa:'/ˈæləkeɪt/', vi:'phân bổ nguồn lực/ngân sách', w:'allocate', c:'allocate funds to', s:'Governments should allocate more funds to public transport.' },
+      { topic:'Work & Economy', band:'7.5', ipa:'/dɪsˈkrepənsi/', vi:'sự chênh lệch, khác biệt', w:'discrepancy', c:'a wide wage discrepancy', s:'A wide wage discrepancy separates urban and rural salaries.' },
+      { topic:'Work & Economy', band:'7.5', ipa:'/ˈluːkrətɪv/', vi:'sinh lợi cao, béo bở', w:'lucrative', c:'a lucrative career', s:'Renewable engineering remains a lucrative career path.' },
+      { topic:'Urbanization', band:'7.5', ipa:'/ɪɡˈzæsəbeɪt/', vi:'làm trầm trọng thêm', w:'exacerbate', c:'exacerbate congestion', s:'Urban sprawl exacerbates morning highway congestion.' },
+      { topic:'Urbanization', band:'8.0', ipa:'/əˈmiːliəreɪt/', vi:'cải thiện (tình hình xấu)', w:'ameliorate', c:'ameliorate commute times', s:'Metro expansions help ameliorate daily commute times.' },
+      { topic:'Urbanization', band:'6.5', ipa:'/ˈɪnfrəstrʌktʃə/', vi:'cơ sở hạ tầng', w:'infrastructure', c:'aging infrastructure', s:'Aging infrastructure struggles during severe tropical storms.' }
+    ];
+
+    const READINGS = [
+      {
+        badge:'PASSAGE 1 · BAND 5.5–6.5', meta:'T/F/NG & MCQ', title:'Remote Work and Urban Transformation',
+        paras:[
+          'Over the past decade, remote work has shifted from a rare privilege to a mainstream employment model. Enabled by high-speed broadband and cloud collaboration platforms, millions of office employees can now complete daily tasks without commuting to central business districts.',
+          'This transition has reshaped urban life in unexpected ways. Traffic congestion during peak morning hours has declined in several major cities, while suburban cafés and co-working spaces have experienced steady growth. However, downtown restaurants and commercial landlords have faced falling demand.',
+          'Researchers caution that remote work is not universally beneficial. New graduates, for example, often report feeling isolated and missing out on informal mentorship that naturally occurs in physical offices. Consequently, many organizations are now adopting hybrid schedules that combine two or three office days with remote flexibility.'
+        ],
+        qs:[
+          { q:'1. Remote work was already common for most office workers ten years ago.', opts:['TRUE','FALSE','NOT GIVEN'], ans:1, ev:'shifted from a rare privilege to a mainstream employment model', exp:'10 năm trước làm từ xa là "rare privilege" (hiếm), trái với "already common".' },
+          { q:'2. All downtown businesses have benefited financially from remote work.', opts:['TRUE','FALSE','NOT GIVEN'], ans:1, ev:'downtown restaurants and commercial landlords have faced falling demand', exp:'Nhà hàng trung tâm và chủ văn phòng bị giảm nhu cầu.' },
+          { q:'3. Hybrid schedules completely eliminate employee loneliness.', opts:['TRUE','FALSE','NOT GIVEN'], ans:2, ev:'adopting hybrid schedules that combine two or three office days', exp:'Bài chỉ nói áp dụng hybrid, không khẳng định xóa hết cô đơn.' },
+          { q:'4. Why do some young graduates struggle with full-time remote work?', opts:['Internet speed is too slow','They miss informal workplace mentorship','Cafés are too expensive'], ans:1, ev:'missing out on informal mentorship that naturally occurs in physical offices', exp:'Thiếu sự kèm cặp trực tiếp tại văn phòng.' }
+        ],
+        parasMap:[['rare privilege → mainstream','hiếm gặp → phổ biến'],['falling demand','nhu cầu sụt giảm'],['informal mentorship','sự hướng dẫn tự nhiên tại công sở']]
+      },
+      {
+        badge:'PASSAGE 2 · BAND 6.5–7.5', meta:'T/F/NG & MCQ', title:'Urban Forests and Extreme Heat',
+        paras:[
+          'As global temperatures continue to climb, densely built cities suffer disproportionately from the urban heat island effect. Concrete roads and dark rooftops absorb solar radiation during the day and release trapped heat slowly after sunset, making summer nights uncomfortably warm.',
+          'To mitigate this threat, municipal planners are investing heavily in urban forestry. Strategic tree planting along sidewalks and parking lots provides direct shade that can lower surface temperatures by up to several degrees. In addition, trees cool surrounding air through evapotranspiration, a natural process similar to how human skin cools through perspiration.',
+          'Nevertheless, maintaining healthy city trees requires long-term financial commitment. Poor soil quality, limited root space, and prolonged droughts frequently shorten tree lifespans in metropolitan areas. Cities that pair planting campaigns with dedicated irrigation budgets tend to achieve far more durable cooling benefits.'
+        ],
+        qs:[
+          { q:'1. Concrete surfaces release stored heat only during daylight hours.', opts:['TRUE','FALSE','NOT GIVEN'], ans:1, ev:'release trapped heat slowly after sunset', exp:'Bê tông giải phóng nhiệt chậm *sau khi mặt trời lặn*.' },
+          { q:'2. Evapotranspiration cools the air in a way comparable to human sweating.', opts:['TRUE','FALSE','NOT GIVEN'], ans:0, ev:'similar to how human skin cools through perspiration', exp:'Khớp hoàn toàn với ý so sánh cơ chế làm mát.' },
+          { q:'3. Planting trees is cheaper than painting rooftops white.', opts:['TRUE','FALSE','NOT GIVEN'], ans:2, ev:'investing heavily in urban forestry', exp:'Bài không so sánh chi phí giữa 2 phương pháp.' },
+          { q:'4. What makes urban tree projects succeed long term?', opts:['Planting only in winter','Combining planting with irrigation budgets','Removing all sidewalks'], ans:1, ev:'pair planting campaigns with dedicated irrigation budgets', exp:'Kết hợp trồng cây với ngân sách tưới tiêu riêng.' }
+        ],
+        parasMap:[['mitigate this threat','giảm nhẹ mối đe dọa'],['perspiration','sự đổ mồ hôi'],['durable cooling benefits','lợi ích làm mát bền vững']]
+      },
+      {
+        badge:'PASSAGE 3 · BAND 7.5–8.5', meta:'Matching Headings & T/F/NG', title:'The Paradox of Algorithmic Personalization',
+        paras:[
+          'Paragraph A — Recommendation algorithms promise to liberate users from information overload by filtering millions of articles, videos, and products into tailored feeds. In theory, such precision saves time and surfaces niche educational content that learners might otherwise overlook.',
+          'Paragraph B — Yet empirical studies increasingly highlight an unintended consequence: epistemic fragmentation. When platforms optimize solely for engagement, users are steered into echo chambers where familiar viewpoints are amplified and dissenting perspectives are quietly suppressed.',
+          'Paragraph C — Restoring intellectual breadth requires deliberate design trade-offs. Some public-service broadcasters now introduce “serendipity quotas,” injecting cross-disciplinary essays into personal feeds even when they lower immediate click-through rates. Over time, exposure to constructive friction strengthens civic literacy more effectively than frictionless comfort.'
+        ],
+        qs:[
+          { q:'Heading cho Paragraph A:', opts:['i. The economic cost of server farms','ii. The promised efficiency of tailored filtering','iii. Government bans on social media'], ans:1, ev:'liberate users from information overload by filtering millions of articles', exp:'Đoạn A nói về lợi ích lọc thông tin theo cá nhân hóa.' },
+          { q:'Heading cho Paragraph B:', opts:['i. How engagement goals create echo chambers','ii. Why video games improve memory','iii. The collapse of print journalism'], ans:0, ev:'users are steered into echo chambers where familiar viewpoints are amplified', exp:'Đoạn B chỉ ra tác dụng phụ tạo buồng vang thông tin.' },
+          { q:'Heading cho Paragraph C:', opts:['i. Removing all recommendation engines','ii. Designing intentional exposure to diverse ideas','iii. Increasing ad revenue through clicks'], ans:1, ev:'injecting cross-disciplinary essays into personal feeds', exp:'Đoạn C đề xuất chủ động chèn nội dung đa chiều.' },
+          { q:'4. Serendipity quotas are designed primarily to maximize short-term clicks.', opts:['TRUE','FALSE','NOT GIVEN'], ans:1, ev:'even when they lower immediate click-through rates', exp:'Trái ngược: họ chấp nhận giảm lượt click trước mắt để tăng hiểu biết đa chiều.' }
+        ],
+        parasMap:[['information overload','quá tải thông tin'],['echo chambers','buồng vang thông tin'],['constructive friction','va chạm nhận thức mang tính xây dựng']]
+      }
+    ];
+
+    const DICTS = [
+      { en:'Technology has transformed the way students access academic knowledge.', vi:'Công nghệ đã thay đổi cách học sinh tiếp cận kiến thức học thuật.', tip:'Nối âm "access_academic".' },
+      { en:'Governments must invest in renewable energy to reduce carbon emissions.', vi:'Chính phủ cần đầu tư vào năng lượng tái tạo để giảm khí thải carbon.', tip:'Nghe rõ âm số nhiều /s/ ở Governments, emissions.' },
+      { en:'Regular physical exercise plays a vital role in maintaining mental health.', vi:'Tập thể dục thường xuyên đóng vai trò thiết yếu cho sức khỏe tinh thần.', tip:'Collocation: play a vital role in + V-ing.' },
+      { en:'The lecture has been moved from Tuesday morning to Thursday afternoon.', vi:'Bài giảng đã chuyển từ sáng thứ Ba sang chiều thứ Năm.', tip:'Bẫy tự sửa Part 1: nghe thông tin sau "to".' },
+      { en:'Please reserve two tickets for the evening performance on May fourteenth.', vi:'Vui lòng đặt hai vé cho buổi diễn tối ngày 14 tháng 5.', tip:'Chú ý phân biệt fourteenth (14th) vs fortieth (40th).' },
+      { en:'The registration fee is forty-five dollars per person, including lunch.', vi:'Phí đăng ký là 45 đô mỗi người, đã bao gồm bữa trưa.', tip:'Chú ý từ khóa điều kiện "including lunch".' },
+      { en:'Urban expansion often leads to severe traffic congestion and air pollution.', vi:'Mở rộng đô thị thường gây ùn tắc giao thông và ô nhiễm không khí.', tip:'Trọng âm conGES-tion, polLU-tion.' },
+      { en:'A growing proportion of graduates prefer flexible remote working arrangements.', vi:'Tỷ lệ ngày càng tăng sinh viên tốt nghiệp thích làm việc từ xa linh hoạt.', tip:'Mẫu câu rất đắt giá cho Task 1 & Task 2.' },
+      { en:'Despite initial skepticism, the pilot program achieved remarkable success.', vi:'Dù ban đầu bị hoài nghi, chương trình thí điểm vẫn đạt thành công đáng kể.', tip:'Cấu trúc nhượng bộ Despite + Noun phrase.' },
+      { en:'Empirical evidence suggests that sleep quality directly affects concentration.', vi:'Bằng chứng thực nghiệm cho thấy chất lượng giấc ngủ ảnh hưởng trực tiếp tới sự tập trung.', tip:'Từ vựng Band 8.0: empirical evidence.' }
+    ];
+
+    const WRITE_PROMPTS = [
+      { target:250, text:'Task 2: Some people believe that artificial intelligence will replace human teachers in the future. To what extent do you agree or disagree?' },
+      { target:250, text:'Task 2: Remote work is becoming increasingly common in major cities. Do the advantages of this trend outweigh the disadvantages?' },
+      { target:150, text:'Task 1: The line graph compares the percentage of electricity generated from solar, wind, and hydro sources between 2010 and 2025. Summarize the main features.' }
+    ];
+
+    const SPEAKING = {
+      1: { badge:'PART 1', q:'Do you prefer studying in the morning or at night?', hint:'A–R–E (3 câu vừa đủ)', a:'Actually, I lean heavily toward studying early in the morning when my mind feels completely refreshed.', r:'The primary reason is that there are far fewer distractions, so I can concentrate deeply.', e:'For instance, I usually spend thirty minutes reviewing flashcards before checking social media.' },
+      2: { badge:'PART 2', q:'Describe a skill you learned recently that has helped you in your daily life.', hint:'Kỹ năng gì · Học thế nào · Lợi ích', a:'I would like to talk about organizing my study notes using spaced repetition.', r:'I picked it up through a web app because I used to forget new vocabulary after just a few days.', e:'For example, reviewing collocations daily has boosted both my reading speed and writing accuracy.' },
+      3: { badge:'PART 3', q:'How has technology changed the way people learn languages today?', hint:'So sánh trước/nay + góc nhìn xã hội', a:'Technology has revolutionized language acquisition by making interactive resources ubiquitous.', r:'Whereas learners previously relied solely on textbooks, they can now get instant pronunciation feedback anytime.', e:'Mobile flashcards and dictation apps allow busy students to practice effectively during short breaks.' }
+    };
+
+    const $ = s => document.querySelector(s);
+    let xp = Number(localStorage.getItem('lb30_xp') || 0);
+    let voiceProfile = localStorage.getItem('lb30_vprof') || 'auto';
+    let exactVoiceURI = localStorage.getItem('lb30_vuri') || '';
+    function addXP(n) { xp += n; localStorage.setItem('lb30_xp', xp); $('#streakBadge').textContent = '⚡ ' + xp + ' XP'; }
+    addXP(0);
+
+    if (localStorage.getItem('lb30_dark') === '1') document.documentElement.classList.add('dark');
+    $('#themeBtn').onclick = () => {
+      document.documentElement.classList.toggle('dark');
+      localStorage.setItem('lb30_dark', document.documentElement.classList.contains('dark') ? '1' : '0');
+    };
+
+    // Voice Engine
+    function getEnVoices() { return ('speechSynthesis' in window) ? speechSynthesis.getVoices().filter(v => /^en[-_]/i.test(v.lang)) : []; }
+    function pickVoice(pref) {
+      const voices = getEnVoices(); if (!voices.length) return null;
+      if (exactVoiceURI) { const h = voices.find(v => v.voiceURI === exactVoiceURI); if (h) return h; }
+      const match = (pats) => { for (const re of pats) { const v = voices.find(x => re.test(x.name + ' ' + x.lang)); if (v) return v; } return null; };
+      if (voiceProfile === 'asus') return match([/Aria|Sonia|Libby|Ryan|Natural/i, /Zira|Hazel|George/i]) || voices[0];
+      if (voiceProfile === 'xiaomi') return match([/Google.*en/i, /en-GB/i, /en-US/i]) || voices[0];
+      if (voiceProfile === 'samsung') return match([/Samsung.*en/i, /Google.*en/i]) || voices[0];
+      if (voiceProfile === 'honor') return match([/Google.*UK|en-GB/i, /Google.*US|en-US/i]) || voices[0];
+      return voices.find(v => v.lang.toLowerCase().startsWith(pref.toLowerCase())) || voices[0];
+    }
+    function speak(text, lang='en-GB', rate=0.92) {
+      if (!('speechSynthesis' in window)) return;
+      speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(text);
+      const ch = pickVoice(lang);
+      if (ch) { u.voice = ch; u.lang = ch.lang; } else u.lang = lang;
+      u.rate = voiceProfile === 'honor' ? Math.min(rate, 0.88) : rate;
+      speechSynthesis.speak(u);
+    }
+    function refreshVoiceUI() {
+      const names = { auto:'Tự động', xiaomi:'Xiaomi', samsung:'Samsung', honor:'Honor Pad', asus:'ASUS' };
+      $('#openVoiceBtn').textContent = '🎙 Giọng: ' + (names[voiceProfile] || 'Tự động');
+      $('#voiceProfile').value = voiceProfile;
+      const voices = getEnVoices(); $('#voiceCount').textContent = voices.length;
+      $('#voiceExactSelect').innerHTML = '<option value="">-- Theo cấu hình tự động --</option>' +
+        voices.map(v => `<option value="${v.voiceURI}" ${v.voiceURI === exactVoiceURI ? 'selected' : ''}>${v.name} (${v.lang})</option>`).join('');
+    }
+    if ('speechSynthesis' in window) speechSynthesis.onvoiceschanged = refreshVoiceUI;
+    refreshVoiceUI();
+    $('#openVoiceBtn').onclick = () => { refreshVoiceUI(); $('#voiceModal').classList.remove('hidden'); };
+    $('#closeVoiceBtn').onclick = () => $('#voiceModal').classList.add('hidden');
+    $('#voiceProfile').onchange = () => { voiceProfile = $('#voiceProfile').value; localStorage.setItem('lb30_vprof', voiceProfile); refreshVoiceUI(); };
+    $('#voiceExactSelect').onchange = () => { exactVoiceURI = $('#voiceExactSelect').value; localStorage.setItem('lb30_vuri', exactVoiceURI); };
+    $('#testVoiceUkBtn').onclick = () => speak('Good morning. Welcome to LexiBand version thirty.', 'en-GB', 0.92);
+    $('#testVoiceUsBtn').onclick = () => speak('Hi! This is a test of your American English voice.', 'en-US', 0.92);
+
+    // Main Tabs
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+      btn.onclick = () => {
+        document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+        document.querySelectorAll('.panel').forEach(p => p.classList.add('hidden'));
+        btn.classList.add('active');
+        $('#panel-' + btn.dataset.panel).classList.remove('hidden');
+      };
+    });
+
+    // 1. DEEP TYPING TRAINER
+    let tPool = [...TYPING_DATA], tIdx = 0, tStep = 1, tHide = false, tStart = null;
+    function tTarget() { const it = tPool[tIdx]; return tStep === 1 ? it.w : (tStep === 2 ? it.c : it.s); }
+    function renderTyping() {
+      const it = tPool[tIdx];
+      $('#tMeta').textContent = `${tIdx + 1} / ${tPool.length}`;
+      $('#tBandTag').textContent = `Band ${it.band} · ${it.topic}`;
+      $('#tIpa').textContent = it.ipa;
+      $('#tMeaning').textContent = it.vi;
+      [1,2,3].forEach(n => {
+        const el = $('#tStep' + n);
+        el.className = 'step-pill' + (n === tStep ? ' active' : (n < tStep ? ' done' : ''));
+      });
+      renderLiveTarget();
+      $('#tInput').value = '';
+      $('#tFeedback').textContent = '';
+      tStart = null;
+    }
+    function renderLiveTarget() {
+      const target = tTarget();
+      const typed = $('#tInput').value;
+      if (tHide && !typed.length) {
+        $('#tTargetBox').innerHTML = `<span class="muted">🔇 Đã ẩn mẫu — bấm 🔊 UK/US để nghe rồi gõ lại (${target.length} ký tự)</span>`;
+        return;
+      }
+      $('#tTargetBox').innerHTML = [...target].map((ch, i) => {
+        if (i >= typed.length) return `<span class="live-char">${tHide ? '•' : ch}</span>`;
+        return `<span class="live-char ${typed[i].toLowerCase() === ch.toLowerCase() ? 'ok' : 'bad'}">${ch}</span>`;
+      }).join('');
+    }
+    $('#typeTopic').onchange = () => {
+      const v = $('#typeTopic').value;
+      tPool = v === 'all' ? [...TYPING_DATA] : TYPING_DATA.filter(x => x.topic === v);
+      tIdx = 0; tStep = 1; renderTyping();
+    };
+    $('#tInput').addEventListener('input', () => {
+      if (!tStart && $('#tInput').value.length) tStart = Date.now();
+      const target = tTarget(), typed = $('#tInput').value;
+      let ok = 0;
+      for (let i = 0; i < typed.length; i++) if (i < target.length && typed[i].toLowerCase() === target[i].toLowerCase()) ok++;
+      const acc = typed.length ? Math.round((ok / typed.length) * 100) : 100;
+      const mins = tStart ? Math.max((Date.now() - tStart) / 60000, 0.02) : 0.02;
+      const wpm = Math.round((typed.length / 5) / mins);
+      $('#tAcc').textContent = acc + '%';
+      $('#tWpm').textContent = wpm + ' WPM';
+      renderLiveTarget();
+    });
+    function checkTyping() {
+      const target = tTarget().trim().toLowerCase();
+      const typed = $('#tInput').value.trim().toLowerCase();
+      if (typed === target) {
+        addXP(tStep === 3 ? 20 : 10);
+        if (tStep < 3) {
+          tStep++;
+          $('#tFeedback').textContent = '✅ Chính xác! Tự động chuyển sang Bước ' + tStep + '.';
+          setTimeout(renderTyping, 550);
+        } else {
+          $('#tFeedback').textContent = '🎉 Hoàn thành trọn 3 tầng! +20 XP. Bấm "Mục tiếp →" để học từ mới.';
+        }
+      } else {
+        $('#tFeedback').textContent = '❌ Chưa khớp hoàn toàn — xem các chữ tô đỏ rồi sửa lại nhé.';
+      }
+    }
+    $('#tCheckBtn').onclick = checkTyping;
+    $('#tInput').addEventListener('keydown', e => { if (e.key === 'Enter') checkTyping(); });
+    $('#tNextBtn').onclick = () => { tIdx = (tIdx + 1) % tPool.length; tStep = 1; renderTyping(); };
+    $('#tSpeakUk').onclick = () => speak(tTarget(), 'en-GB', 0.9);
+    $('#tSpeakUs').onclick = () => speak(tTarget(), 'en-US', 0.9);
+    $('#tToggleHide').onclick = () => { tHide = !tHide; $('#tToggleHide').textContent = tHide ? '👁 Hiện mẫu' : '👁 Ẩn mẫu (Nghe gõ)'; renderLiveTarget(); };
+    renderTyping();
+
+    // 2. READING LAB
+    let rIdx = 0, rFont = 15.5, rAnswers = {};
+    function renderReading(showEv=false) {
+      const r = READINGS[rIdx];
+      $('#readLessonBtns').innerHTML = READINGS.map((x,i) => `<button class="btn btn-sm ${i===rIdx?'btn-primary':''}" data-ri="${i}" type="button">Passage ${i+1}</button>`).join('');
+      document.querySelectorAll('[data-ri]').forEach(b => b.onclick = () => { rIdx = Number(b.dataset.ri); rAnswers = {}; $('#readScore').textContent='Chưa chấm'; renderReading(false); });
+      $('#readBadge').textContent = r.badge; $('#readMeta').textContent = r.meta; $('#readTitle').textContent = r.title;
+      $('#readPassage').style.fontSize = rFont + 'px';
+      let html = r.paras.map(p => `<p style="margin:0 0 .85rem">${p}</p>`).join('');
+      if (showEv) r.qs.forEach(q => { if (q.ev) html = html.replace(q.ev, `<span class="evidence-hl">${q.ev}</span>`); });
+      $('#readPassage').innerHTML = html;
+      $('#readQuestions').innerHTML = r.qs.map((q, qi) =>
+        `<div class="q-box"><div style="font-weight:600;font-size:13.5px;margin-bottom:.45rem">${q.q}</div><div class="row">` +
+        q.opts.map((o, oi) => `<button type="button" class="btn btn-sm ${rAnswers[qi]===oi?'btn-primary':''}" data-qi="${qi}" data-oi="${oi}">${o}</button>`).join('') +
+        `</div>` + (showEv ? `<div class="muted" style="margin-top:.4rem;color:${rAnswers[qi]===q.ans?'var(--green)':'var(--red)'}"><strong>${rAnswers[qi]===q.ans?'✅ Đúng':'❌ Đáp án: '+q.opts[q.ans]}</strong> — ${q.exp}</div>` : '') + `</div>`
+      ).join('');
+      document.querySelectorAll('[data-qi]').forEach(b => b.onclick = () => { rAnswers[Number(b.dataset.qi)] = Number(b.dataset.oi); renderReading(false); });
+      $('#readParaTable').innerHTML = r.parasMap.map(([a,b]) => `<div style="padding:.3rem 0;border-bottom:1px solid var(--line)"><strong>${a}</strong>: ${b}</div>`).join('');
+    }
+    renderReading(false);
+    $('#readCheckBtn').onclick = () => {
+      const r = READINGS[rIdx]; let ok = 0; r.qs.forEach((q, qi) => { if (rAnswers[qi] === q.ans) ok++; });
+      $('#readScore').textContent = `${ok} / ${r.qs.length} đúng`; if (ok >= 3) addXP(20); renderReading(true);
+    };
+    $('#readSpeakBtn').onclick = () => speak(READINGS[rIdx].paras.join(' '), 'en-GB', 0.9);
+    $('#readStopBtn').onclick = () => { if ('speechSynthesis' in window) speechSynthesis.cancel(); };
+    $('#readFontPlus').onclick = () => { rFont = Math.min(20, rFont+1); $('#readPassage').style.fontSize = rFont+'px'; };
+    $('#readFontMinus').onclick = () => { rFont = Math.max(13, rFont-1); $('#readPassage').style.fontSize = rFont+'px'; };
+
+    // 3. LISTENING
+    let dIdx = 0;
+    function renderDict() {
+      const it = DICTS[dIdx];
+      $('#dictMeta').textContent = `BÀI ${dIdx+1} / ${DICTS.length} · PART 1–4`;
+      $('#dictAnswerEn').textContent = it.en; $('#dictAnswerVi').textContent = it.vi; $('#dictTip').textContent = '💡 ' + it.tip;
+      $('#dictAnswerBox').classList.add('hidden'); $('#dictDiff').innerHTML = ''; $('#dictInput').value = ''; $('#dictScore').textContent = 'Chưa chấm';
+    }
+    renderDict();
+    $('#dictPlayBtn').onclick = () => speak(DICTS[dIdx].en, $('#dictAccent').value, Number($('#dictSpeed').value));
+    $('#dictShowBtn').onclick = () => $('#dictAnswerBox').classList.toggle('hidden');
+    $('#dictPrevBtn').onclick = () => { dIdx = (dIdx-1+DICTS.length)%DICTS.length; renderDict(); };
+    $('#dictNextBtn').onclick = () => { dIdx = (dIdx+1)%DICTS.length; renderDict(); };
+    $('#dictCheckBtn').onclick = () => {
+      const clean = s => s.toLowerCase().replace(/[^a-z0-9\s]/g,'').trim().split(/\s+/).filter(Boolean);
+      const t = clean(DICTS[dIdx].en), u = clean($('#dictInput').value); let hit = 0;
+      $('#dictDiff').innerHTML = t.map((w,i) => u[i]===w ? (hit++, `<span class="pill-ok">${w}</span>`) : `<span class="pill-err">${u[i]||'___'}</span>`).join('');
+      const pct = Math.round((hit/t.length)*100); $('#dictScore').textContent = `${pct}% (${hit}/${t.length})`;
+      $('#dictAnswerBox').classList.remove('hidden'); if (pct>=80) addXP(15);
+    };
+
+    // 4. WRITING 4 CRITERIA
+    const WEAK_MAP = { 'very good':'exceptional / beneficial', 'very bad':'detrimental / adverse', 'very big':'substantial / immense', 'a lot of':'numerous / a significant number of', 'things':'factors / aspects', 'get':'obtain / acquire' };
+    const LINKERS = ['however','moreover','furthermore','consequently','therefore','nevertheless','conversely','in addition','in conclusion','on the one hand','on the other hand','as a result'];
+    function syncWritePrompt() {
+      const p = WRITE_PROMPTS[Number($('#writePromptSel').value)];
+      $('#writePromptBox').textContent = p.text;
+      $('#wTargetTip').textContent = `Mục tiêu tối thiểu: ≥ ${p.target} từ`;
+    }
+    $('#writePromptSel').onchange = syncWritePrompt; syncWritePrompt();
+    function updateEssayStats() {
+      const t = $('#essayInput').value.trim();
+      const w = t ? t.split(/\s+/).length : 0, s = t ? t.split(/[.!?]+/).filter(x=>x.trim()).length : 0, p = t ? t.split(/\n\s*\n/).filter(x=>x.trim()).length : 0;
+      $('#wWords').textContent = w; $('#wSents').textContent = s; $('#wParas').textContent = p; $('#wAvg').textContent = s ? Math.round(w/s) : 0;
+    }
+    $('#essayInput').addEventListener('input', updateEssayStats);
+    $('#insertOutlineBtn').onclick = () => {
+      $('#essayInput').value = 'Introduction: Paraphrase the question + clear thesis statement.\n\nBody 1: Point - Explain - Concrete Example.\n\nBody 2: Contrast / Second supporting argument.\n\nConclusion: Summarize key points & restate position.';
+      updateEssayStats();
+    };
+    $('#analyzeBtn').onclick = () => {
+      const raw = $('#essayInput').value.trim();
+      const low = raw.toLowerCase();
+      const w = raw ? raw.split(/\s+/).length : 0;
+      const target = WRITE_PROMPTS[Number($('#writePromptSel').value)].target;
+      const links = LINKERS.filter(x => low.includes(x));
+      const weak = Object.entries(WEAK_MAP).filter(([k]) => low.includes(k));
+      const s = raw ? raw.split(/[.!?]+/).filter(x=>x.trim()).length : 0;
+      const avg = s ? w/s : 0;
+      const tr = Math.min(100, Math.round((w/target)*100));
+      const cc = Math.min(100, links.length * 25);
+      const lr = Math.max(30, 100 - weak.length * 15);
+      const gra = avg >= 14 && avg <= 28 ? 85 : (avg > 0 ? 60 : 20);
+      $('#essayReport').innerHTML =
+        `<div class="grid-2">` +
+        `<div class="q-box"><strong>TR / TA (Độ dài: ${w}/${target} từ)</strong><div class="rubric-bar"><div style="width:${tr}%"></div></div></div>` +
+        `<div class="q-box"><strong>CC (Từ nối: ${links.length})</strong><div class="rubric-bar"><div style="width:${cc}%"></div></div><div class="muted">${links.join(', ') || 'Thêm However, Furthermore...'}</div></div>` +
+        `<div class="q-box"><strong>LR (Từ yếu: ${weak.length})</strong><div class="rubric-bar"><div style="width:${lr}%"></div></div><div class="muted">${weak.length ? weak.map(([k,v])=>`<code>${k}</code>→<strong>${v}</strong>`).join(' | ') : 'Không phát hiện từ yếu 👍'}</div></div>` +
+        `<div class="q-box"><strong>GRA (TB ${Math.round(avg)} từ/câu)</strong><div class="rubric-bar"><div style="width:${gra}%"></div></div><div class="muted">Chuẩn học thuật thường 14–28 từ/câu.</div></div>` +
+        `</div>`;
+      addXP(15);
+    };
+
+    // 5. SPEAKING
+    let sPart = 1;
+    function renderSpeaking() {
+      const s = SPEAKING[sPart];
+      $('#spkBadge').textContent = s.badge; $('#spkQuestion').textContent = s.q; $('#spkHint').textContent = s.hint;
+      $('#spkAreGrid').innerHTML = `<div class="q-box"><strong>A — Answer</strong><div class="muted">${s.a}</div></div><div class="q-box"><strong>R — Reason</strong><div class="muted">${s.r}</div></div><div class="q-box" style="grid-column:1/-1"><strong>E — Example</strong><div class="muted">${s.e}</div></div>`;
+    }
+    renderSpeaking();
+    document.querySelectorAll('[data-spart]').forEach(b => b.onclick = () => { sPart = Number(b.dataset.spart); renderSpeaking(); });
+    $('#spkListenQBtn').onclick = () => speak(SPEAKING[sPart].q, 'en-GB', 0.92);
+    $('#spkListenAnsBtn').onclick = () => { const s = SPEAKING[sPart]; speak(`${s.a} ${s.r} ${s.e}`, 'en-GB', 0.9); };
+    let sSec = 120, sInt = null;
+    const fmt = s => String(Math.floor(s/60)).padStart(2,'0') + ':' + String(s%60).padStart(2,'0');
+    $('#spkStartBtn').onclick = () => {
+      if (sInt) { clearInterval(sInt); sInt = null; return; }
+      sInt = setInterval(() => { if (sSec > 0) { sSec--; $('#spkTimer').textContent = fmt(sSec); } else { clearInterval(sInt); sInt = null; addXP(15); } }, 1000);
+    };
+    $('#spkResetBtn').onclick = () => { if (sInt) clearInterval(sInt); sInt = null; sSec = 120; $('#spkTimer').textContent = '02:00'; };
+    let mediaRec = null, chunks = [];
+    $('#recBtn').onclick = async () => {
+      if (mediaRec && mediaRec.state === 'recording') { mediaRec.stop(); $('#recBtn').textContent = '● Ghi âm'; return; }
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        chunks = []; mediaRec = new MediaRecorder(stream);
+        mediaRec.ondataavailable = e => chunks.push(e.data);
+        mediaRec.onstop = () => { const a = $('#recAudio'); a.src = URL.createObjectURL(new Blob(chunks, { type:'audio/webm' })); a.classList.remove('hidden'); stream.getTracks().forEach(t => t.stop()); };
+        mediaRec.start(); $('#recBtn').textContent = '■ Dừng'; $('#recStatus').textContent = 'Đang thu âm...';
+      } catch { $('#recStatus').textContent = 'Cần cấp quyền micro trong trình duyệt.'; }
+    };
+    $('#spkEvalBtn').onclick = () => {
+      const low = $('#spkText').value.toLowerCase();
+      const words = low.trim() ? low.trim().split(/\s+/).length : 0;
+      const fillers = (low.match(/\b(um|uh|er|like|you know)\b/g) || []).length;
+      const links = LINKERS.filter(x => low.includes(x)).length;
+      $('#spkEvalOut').textContent = `${words} từ · ${fillers} từ đệm (fillers) · ${links} từ nối học thuật`;
+    };
+
+    // 6. BAND CALCULATOR
+    function rawToBand(n) {
+      if (n>=39) return 9; if (n>=37) return 8.5; if (n>=35) return 8; if (n>=32) return 7.5;
+      if (n>=30) return 7; if (n>=26) return 6.5; if (n>=23) return 6; if (n>=18) return 5.5;
+      if (n>=16) return 5; if (n>=13) return 4.5; if (n>=10) return 4; return 3.5;
+    }
+    function roundIelts(x) { const f = x - Math.floor(x); return f >= .75 ? Math.floor(x)+1 : (f >= .25 ? Math.floor(x)+.5 : Math.floor(x)); }
+    function calcBand() {
+      const L = rawToBand(Number($('#rawL').value||0)), R = rawToBand(Number($('#rawR').value||0));
+      const W = Number($('#rawW').value||0), S = Number($('#rawS').value||0);
+      $('#outL').textContent = L.toFixed(1); $('#outR').textContent = R.toFixed(1);
+      $('#outOverall').textContent = roundIelts((L+R+W+S)/4).toFixed(1);
+    }
+    ['#rawL','#rawR','#rawW','#rawS'].forEach(id => $(id).addEventListener('input', calcBand));
+    calcBand();
+  </script>
+</body>
+</html>

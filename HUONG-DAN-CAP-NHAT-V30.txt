@@ -1,0 +1,13 @@
+HƯỚNG DẪN CẬP NHẬT LEXIBAND 8.0 LÊN BẢN v30
+===========================================
+
+1. Giải nén file lexiband-8.0-v30-pwa.zip.
+2. Upload đè lên GitHub Pages cùng thư mục chứa index.html cũ:
+   - manifest.json
+   - sw.js
+   - upgrade-v30.css
+   - upgrade-v30.js
+   - index-v30-standalone.html
+3. Trong index.html cũ, đổi v29 thành v30:
+   - Trước </head>: <link rel="stylesheet" href="./upgrade-v30.css" />
+   - Trước </body>: <script src="./upgrade-v30.js" defer></script>
