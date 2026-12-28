@@ -27,7 +27,7 @@
     if (!('serviceWorker' in navigator)) return;
     const banner = document.createElement('div');
     banner.id = 'lb30-update-banner';
-    banner.innerHTML = '<span>✨ Đã có bản LexiBand v35 mới!</span><button type="button" id="lb30-reload">Cập nhật ngay</button>';
+    banner.innerHTML = '<span>✨ Đã có bản LexiBand v36 mới!</span><button type="button" id="lb30-reload">Cập nhật ngay</button>';
     document.body.appendChild(banner);
     let waiting = null;
     banner.querySelector('#lb30-reload').onclick = () => {
@@ -308,6 +308,7 @@
           <button type="button" class="lb31-btn lb31-btn-gold" id="lb31-speak-en">🇬🇧 Đọc mẫu</button>
           <button type="button" class="lb31-btn lb31-btn-mic" id="lb31-mic-btn">🎤 Chấm phát âm</button>
           <button type="button" class="lb31-btn lb31-btn-muted" id="lb31-stop-btn">⏹ Dừng</button>
+          <button type="button" class="lb31-btn lb31-btn-muted" id="lb31-youglish-btn" title="Nghe người bản xứ phát âm cụm từ này trong video YouTube thật">🎬 YouGlish</button>
           <button type="button" class="lb31-btn lb31-btn-muted" id="lb31-open-chat">💬 Khung chat</button>
         </div>
         <div class="lb31-foot">
@@ -827,6 +828,20 @@
     card.querySelector('#lb31-stop-btn').addEventListener('click', stopVoice);
     card.querySelector('#lb31-open-chat').addEventListener('click', openOriginalChat);
     card.querySelector('#lb31-t-chat').addEventListener('click', openOriginalChat);
+    const ygBtn = card.querySelector('#lb31-youglish-btn');
+    if (ygBtn) {
+      ygBtn.addEventListener('click', () => {
+        refreshContext();
+        const raw = (window.__activeDeepWord && isVisible('vocab-deep-view') && window.__activeDeepWord.word)
+          || (window.__activeTypingWord && isVisible('vocab-typing-view') && window.__activeTypingWord.word)
+          || (window.__activeFlashcardWord && isVisible('vocab-flashcard-view') && window.__activeFlashcardWord.word)
+          || currentCtx.pronTarget
+          || 'IELTS';
+        const q = encodeURIComponent(String(raw).split(/[.!?]/)[0].trim().slice(0, 60));
+        const acc = accentSel.value === 'en-US' ? 'us' : (accentSel.value === 'en-AU' ? 'aus' : 'uk');
+        window.open(`https://youglish.com/pronounce/${q}/english/${acc}`, '_blank', 'noopener,noreferrer');
+      });
+    }
 
     document.addEventListener('click', (e) => {
       const btn = e.target && e.target.closest ? e.target.closest('[data-tab], [data-vmode], .vmode-btn, .spart-btn, #fcNextBtn, #fcPrevBtn, #typingNextBtn, #deepNextWordBtn, #deepPrevWordBtn, #quizNextBtn, #listeningLessonBtns button, #readingLessonBtns button, #writingPromptBtns button') : null;
@@ -840,11 +855,97 @@
     });
   }
 
+  // On-load Long-Term Memory SM-2 Review Reminder (inspired by Anki / Quizlet)
+  function initSrsReviewReminder() {
+    if (document.getElementById('lb36-srs-reminder')) return;
+    let srs = {};
+    try {
+      const raw = JSON.parse(localStorage.getItem('lexiband_75_v2') || '{}');
+      if (raw && raw.srs && typeof raw.srs === 'object') srs = raw.srs;
+    } catch (_) {}
+    const entries = Object.values(srs);
+    const now = Date.now();
+    const dueCount = entries.filter((r) => r && Number(r.due) <= now).length;
+    const totalTracked = entries.length;
+    const masteredCount = entries.filter((r) => r && Number(r.level) >= 3).length;
+
+    const box = document.createElement('div');
+    box.id = 'lb36-srs-reminder';
+    box.setAttribute('role', 'status');
+    let bodyHtml = '';
+    if (dueCount > 0) {
+      bodyHtml = `
+        <div>Có <strong>${dueCount} từ cũ đã đến hạn ôn tập</strong> hôm nay (trong tổng ${totalTracked} từ đã học · ${masteredCount} từ nhớ sâu). Ôn lại ngay để khóa vào trí nhớ dài hạn!</div>
+        <div class="lb36-srs-btns">
+          <button type="button" class="lb31-btn lb31-btn-primary" id="lb36-go-due-fc">⚡ Ôn ngay (${dueCount} từ)</button>
+          <button type="button" class="lb31-btn lb31-btn-gold" id="lb36-go-due-type">⌨️ Test gõ từ cũ</button>
+        </div>`;
+    } else if (totalTracked > 0) {
+      const nextDue = entries.map((r) => Number(r.due) || Infinity).sort((a, b) => a - b)[0];
+      const hrs = Number.isFinite(nextDue) ? Math.max(1, Math.round((nextDue - now) / 3600000)) : 24;
+      bodyHtml = `
+        <div>Trí nhớ dài hạn SM-2 đang giữ <strong>${totalTracked} từ</strong> (${masteredCount} từ nhớ sâu). Lần nhắc ôn tiếp theo sau khoảng <strong>${hrs} giờ</strong>.</div>
+        <div class="lb36-srs-btns">
+          <button type="button" class="lb31-btn lb31-btn-primary" id="lb36-go-deep">🧠 Luyện Gõ sâu câu</button>
+          <button type="button" class="lb31-btn lb31-btn-muted" id="lb36-dismiss-ok">Để sau</button>
+        </div>`;
+    } else {
+      bodyHtml = `
+        <div>Hệ thống <strong>SM-2 Trí nhớ dài hạn</strong> sẽ tự động nhắc em ôn lại bài cũ sau <strong>1 ngày · 3 ngày · 7 ngày · 14 ngày</strong> ngay khi em học 5 từ đầu tiên hôm nay!</div>
+        <div class="lb36-srs-btns">
+          <button type="button" class="lb31-btn lb31-btn-primary" id="lb36-go-deep">🚀 Bắt đầu 5 từ hôm nay</button>
+          <button type="button" class="lb31-btn lb31-btn-muted" id="lb36-dismiss-ok">Đã hiểu</button>
+        </div>`;
+    }
+
+    box.innerHTML = `
+      <div class="lb36-srs-top">
+        <div class="lb36-srs-title">🔔 Nhắc Ôn Bài Cũ · Trí Nhớ Dài Hạn</div>
+        <button type="button" class="lb36-srs-x" id="lb36-srs-close" aria-label="Đóng">✕</button>
+      </div>
+      ${bodyHtml}
+    `;
+    document.body.appendChild(box);
+
+    const hideBox = () => box.classList.remove('show');
+    box.querySelector('#lb36-srs-close').addEventListener('click', hideBox);
+    const okBtn = box.querySelector('#lb36-dismiss-ok');
+    if (okBtn) okBtn.addEventListener('click', hideBox);
+
+    function openDueInMode(vmode) {
+      hideBox();
+      switchAppTab('vocab');
+      setTimeout(() => {
+        const dueChk = document.getElementById('filterDueOnly');
+        if (dueChk && !dueChk.checked) dueChk.click();
+        const mBtn = document.querySelector(`[data-vmode="${vmode}"]`);
+        if (mBtn) mBtn.click();
+      }, 150);
+    }
+
+    const dueFc = box.querySelector('#lb36-go-due-fc');
+    if (dueFc) dueFc.addEventListener('click', () => openDueInMode('flashcard'));
+    const dueTp = box.querySelector('#lb36-go-due-type');
+    if (dueTp) dueTp.addEventListener('click', () => openDueInMode('typing'));
+    const goDeep = box.querySelector('#lb36-go-deep');
+    if (goDeep) goDeep.addEventListener('click', () => {
+      hideBox();
+      switchAppTab('vocab');
+      setTimeout(() => {
+        const mBtn = document.querySelector('[data-vmode="deep"]');
+        if (mBtn) mBtn.click();
+      }, 150);
+    });
+
+    setTimeout(() => box.classList.add('show'), 900);
+  }
+
   function boot() {
     openTabFromHash();
     window.addEventListener('hashchange', openTabFromHash);
     initUpdateBanner();
     initLiveAiVoiceCoach();
+    initSrsReviewReminder();
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
   else boot();
