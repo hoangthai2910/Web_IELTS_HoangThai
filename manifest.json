@@ -1,74 +1,17 @@
 {
-  "id": "./",
-  "name": "LexiBand 8.0 v30 — IELTS 4 Kỹ Năng Toàn Diện",
-  "short_name": "LexiBand 8.0",
-  "description": "Học IELTS Band 0.0 đến 8.5+: Luyện gõ sâu 3 tầng (Từ/Cụm/Câu), Reading Lab 3 Passages (T/F/NG + Matching Headings + Dẫn chứng), Listening Dictation 10 bài, Writing 4 Tiêu chí (TR/CC/LR/GRA), Speaking A-R-E + Ghi âm & WPM, Đổi giọng đa thiết bị (Xiaomi/Samsung/Honor Pad/ASUS).",
-  "start_url": "./",
+  "name": "LexiBand 8.0 v3.2 — IELTS 4 Skills Vocabulary & Typing Drill",
+  "short_name": "LexiBand v3.2",
+  "description": "100 từ vựng IELTS Band 7.5–8.5+ cho 4 kĩ năng kèm Flashcard 3D, Quiz và bài tập Gõ lại (Typing Drill).",
+  "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
-  "display_override": [
-    "standalone",
-    "minimal-ui"
-  ],
-  "orientation": "any",
-  "background_color": "#FBFBF8",
-  "theme_color": "#0F4C4F",
-  "categories": [
-    "education",
-    "books"
-  ],
+  "background_color": "#0B0D10",
+  "theme_color": "#D4AF37",
   "icons": [
     {
-      "src": "./icon-192.png",
+      "src": "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'><rect width='192' height='192' rx='36' fill='%230B0D10'/><rect x='14' y='14' width='164' height='164' rx='26' fill='none' stroke='%23D4AF37' stroke-width='6'/><text x='50%25' y='56%25' dominant-baseline='middle' text-anchor='middle' font-family='Georgia,serif' font-size='76' font-weight='bold' fill='%23D4AF37'>LB</text></svg>",
       "sizes": "192x192",
-      "type": "image/png",
-      "purpose": "any"
-    },
-    {
-      "src": "./icon-192.png",
-      "sizes": "192x192",
-      "type": "image/png",
-      "purpose": "maskable"
-    },
-    {
-      "src": "./icon-512.png",
-      "sizes": "512x512",
-      "type": "image/png",
-      "purpose": "any"
-    },
-    {
-      "src": "./icon-512.png",
-      "sizes": "512x512",
-      "type": "image/png",
-      "purpose": "maskable"
-    },
-    {
-      "src": "./icon.svg",
-      "sizes": "any",
-      "type": "image/svg+xml",
-      "purpose": "any"
-    }
-  ],
-  "shortcuts": [
-    {
-      "name": "Luyện gõ sâu",
-      "short_name": "Gõ sâu",
-      "url": "./#typing"
-    },
-    {
-      "name": "Reading Lab",
-      "short_name": "Đọc",
-      "url": "./#read"
-    },
-    {
-      "name": "Listening Studio",
-      "short_name": "Nghe",
-      "url": "./#listen"
-    },
-    {
-      "name": "Writing 4 Tiêu chí",
-      "short_name": "Viết",
-      "url": "./#write"
+      "type": "image/svg+xml"
     }
   ]
 }
