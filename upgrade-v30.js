@@ -27,7 +27,7 @@
     if (!('serviceWorker' in navigator)) return;
     const banner = document.createElement('div');
     banner.id = 'lb30-update-banner';
-    banner.innerHTML = '<span>✨ Đã có bản LexiBand v37 mới!</span><button type="button" id="lb30-reload">Cập nhật ngay</button>';
+    banner.innerHTML = '<span>✨ Đã có bản LexiBand v38 mới!</span><button type="button" id="lb30-reload">Cập nhật ngay</button>';
     document.body.appendChild(banner);
     let waiting = null;
     banner.querySelector('#lb30-reload').onclick = () => {
@@ -940,12 +940,782 @@
     setTimeout(() => box.classList.add('show'), 900);
   }
 
+  // =========================================================================
+  // v38 MODULE 1: XƯỞNG TỰ ĐẶT CÂU IELTS (CƠ BẢN 3.0 -> NÂNG CAO 8.5+)
+  // =========================================================================
+  function initSentenceWorkshop() {
+    const host = document.getElementById('v38SentenceWorkshop');
+    if (!host) return;
+
+    const STORE_KEY = 'lexiband_v38_sentences';
+    let savedMap = {};
+    try { savedMap = JSON.parse(localStorage.getItem(STORE_KEY) || '{}') || {}; } catch (_) {}
+
+    const LEVELS = [
+      { id: 'basic', label: '🌱 Cơ bản (3.0–4.5)' },
+      { id: 'bridge', label: '🌉 Cầu nối (5.0–6.0)' },
+      { id: 'upper', label: '🎯 Trung cấp cao (6.5–7.5)' },
+      { id: 'advanced', label: '🏆 Nâng cao (8.0–8.5+)' }
+    ];
+
+    const PATTERNS = [
+      // BASIC 3.0 - 4.5
+      {
+        id: 'b1', level: 'basic', band: '3.0–4.0', title: '1. Câu đơn chuẩn S + V + O + (Nơi chốn / Thời gian)',
+        formula: 'Subject + Verb + Object + (Place) + (Time)',
+        explain: 'Nền tảng chống mất gốc: Mọi câu tiếng Anh BẮT BUỘC có 1 Chủ ngữ (S) và 1 Động từ chính (V) chia theo thì.',
+        starters: ['Many students', 'use public transport', 'every day', 'in big cities'],
+        sample: 'Many students use public transport in big cities every day.',
+        sampleVi: 'Nhiều học sinh sử dụng phương tiện công cộng ở các thành phố lớn mỗi ngày.',
+        check: (s) => ({
+          ok: /\b(is|are|was|were|have|has|had|do|does|did|can|will|should|use|uses|study|studies|work|works|learn|learns|live|lives|play|plays|read|reads|make|makes|help|helps|need|needs|want|wants|like|likes|go|goes|get|gets|take|takes|give|gives|improve|improves|reduce|reduces|increase|increases|[a-z]+ed|[a-z]+s)\b/i.test(s) && s.split(/\s+/).length >= 5,
+          hint: 'Hãy đảm bảo câu có ít nhất 5 từ gồm Chủ ngữ + Động từ chính + Tân ngữ (vd: Students learn English every day.).'
+        })
+      },
+      {
+        id: 'b2', level: 'basic', band: '3.5–4.5', title: '2. Giới thiệu sự tồn tại: There is / There are',
+        formula: 'There is + (a/an + N ít) / There are + (N nhiều) + Place',
+        explain: 'Tránh lỗi người Việt hay dịch "In Vietnam have many...". Luôn dùng "There is / There are" để nói "có cái gì ở đâu".',
+        starters: ['There are', 'many benefits', 'in my hometown', 'several serious problems'],
+        sample: 'There are several green parks in my neighborhood for families to relax.',
+        sampleVi: 'Có một vài công viên xanh trong khu tôi sống để các gia đình thư giãn.',
+        check: (s) => ({
+          ok: /\bthere\s+(is|are|was|were|will\s+be|has\s+been|have\s+been)\b/i.test(s),
+          hint: 'Câu cần chứa cụm "There is / There are / There was / There were" (không dùng "Have many...").'
+        })
+      },
+      {
+        id: 'b3', level: 'basic', band: '3.5–4.5', title: '3. Nêu quan điểm kèm lý do: S + be + adj + because...',
+        formula: 'S + is/are + adj + because + S + V',
+        explain: 'Công thức trả lời Speaking Part 1 & mở ý Writing cực dễ áp dụng theo kiểu Ngọc Bách: Nêu nhận định + lý do ngay lập tức.',
+        starters: ['Online learning is', 'convenient', 'because', 'students can study at home'],
+        sample: 'Online learning is convenient because students can study at their own pace.',
+        sampleVi: 'Học trực tuyến rất tiện lợi vì học sinh có thể học theo tốc độ của riêng mình.',
+        check: (s) => ({
+          ok: /\b(because|since|as)\b/i.test(s) && s.split(/\s+/).length >= 7,
+          hint: 'Hãy dùng từ nối chỉ lý do "because / since" kèm mệnh đề S + V phía sau.'
+        })
+      },
+      {
+        id: 'b4', level: 'basic', band: '4.0–4.5', title: '4. So sánh sở thích: Prefer A to B',
+        formula: 'S + prefer(s) + N/V-ing + to + N/V-ing',
+        explain: 'Lưu ý: Prefer đi với giới từ "to", TUYỆT ĐỐI không dùng "than" (sai: prefer tea than coffee).',
+        starters: ['I prefer', 'working from home', 'to', 'commuting to the office'],
+        sample: 'Many young employees prefer working from home to commuting to the office.',
+        sampleVi: 'Nhiều nhân viên trẻ thích làm việc tại nhà hơn là đi lại tới văn phòng.',
+        check: (s) => {
+          if (/\bprefer\b.*\bthan\b/i.test(s)) return { ok: false, hint: 'Bẫy phổ biến! Sau "prefer" phải dùng "to", KHÔNG dùng "than".' };
+          return {
+            ok: /\bprefer(s|red)?\b.+\bto\b/i.test(s),
+            hint: 'Hãy viết theo khung: S + prefer(s) + A + to + B.'
+          };
+        }
+      },
+      {
+        id: 'b5', level: 'basic', band: '4.0–4.5', title: '5. Diễn tả thời gian / chi phí: Spend + time/money + V-ing',
+        formula: 'S + spend(s) + time/money + V-ing',
+        explain: 'Sau "spend" luôn là động từ đuôi -ing (không dùng "to V").',
+        starters: ['Teenagers spend', 'too much time', 'scrolling on social media', 'a lot of money'],
+        sample: 'Many teenagers spend too much time scrolling on social media every evening.',
+        sampleVi: 'Nhiều thanh thiếu niên dành quá nhiều thời gian lướt mạng xã hội mỗi tối.',
+        check: (s) => {
+          if (/\bspend(s|ing)?\b.+\bto\s+[a-z]+\b/i.test(s) && !/\b[a-z]+ing\b/i.test(s)) {
+            return { ok: false, hint: 'Bẫy! Sau "spend + thời gian/tiền" phải dùng V-ing, không dùng "to V".' };
+          }
+          return {
+            ok: /\b(spend|spends|spent)\b.+\b[a-z]{3,}ing\b/i.test(s),
+            hint: 'Hãy dùng động từ "spend/spends/spent" + thời gian/tiền + V-ing.'
+          };
+        }
+      },
+      // BRIDGE 5.0 - 6.0
+      {
+        id: 'm1', level: 'bridge', band: '5.0–6.0', title: '6. Nhượng bộ 2 vế: Although / Even though (KHÔNG dùng "but")',
+        formula: 'Although / Even though + S1 + V1, S2 + V2',
+        explain: 'Lỗi kinh điển của người Việt là viết "Although ... but ...". Trong tiếng Anh chỉ chọn 1 trong 2!',
+        starters: ['Although', 'remote work saves time,', 'some workers still feel', 'isolated'],
+        sample: 'Although remote work saves commuting time, some employees still feel isolated at home.',
+        sampleVi: 'Mặc dù làm việc từ xa tiết kiệm thời gian đi lại, một số nhân viên vẫn cảm thấy cô lập ở nhà.',
+        check: (s) => {
+          if (/\b(although|even though|though)\b.+\bbut\b/i.test(s)) {
+            return { ok: false, hint: 'Bẫy người Việt! Đã có "Although / Even though" thì PHẢI BỎ "but".' };
+          }
+          return {
+            ok: /\b(although|even though|though|whereas|while)\b/i.test(s) && s.includes(','),
+            hint: 'Hãy dùng "Although / Even though" ở đầu câu và ngăn cách 2 mệnh đề bằng dấu phẩy (,).'
+          };
+        }
+      },
+      {
+        id: 'm2', level: 'bridge', band: '5.0–6.0', title: '7. Mệnh đề quan hệ: who / which / that',
+        formula: 'Noun + who / which / that + V + ...',
+        explain: 'Gộp 2 câu rời rạc thành 1 câu phức mượt mà — tiêu chí bắt buộc để vượt ngưỡng GRA 6.0.',
+        starters: ['Students who', 'read books regularly', 'which helps', 'develop critical thinking'],
+        sample: 'Students who read academic articles regularly tend to develop stronger critical thinking skills.',
+        sampleVi: 'Học sinh đọc các bài viết học thuật thường xuyên có xu hướng phát triển tư duy phản biện tốt hơn.',
+        check: (s) => ({
+          ok: /\b(who|which|that|where|whose)\b/i.test(s) && s.split(/\s+/).length >= 8,
+          hint: 'Hãy dùng đại từ quan hệ "who / which / that / where" để bổ nghĩa cho danh từ và mở rộng câu dài ít nhất 8 từ.'
+        })
+      },
+      {
+        id: 'm3', level: 'bridge', band: '5.5–6.0', title: '8. Câu điều kiện giả định (Type 1 & Type 2)',
+        formula: 'If + S + V(hiện tại), S + will/can + V  |  If + S + V2/were, S + would/could + V',
+        explain: 'Dùng trong Writing Task 2 để nêu hệ quả nếu chính phủ áp dụng hoặc không áp dụng một giải pháp.',
+        starters: ['If governments invest', 'in public transport,', 'traffic congestion will', 'significantly decrease'],
+        sample: 'If governments invest more in public transport, urban traffic congestion will decrease noticeably.',
+        sampleVi: 'Nếu chính phủ đầu tư nhiều hơn vào giao thông công cộng, ùn tắc đô thị sẽ giảm rõ rệt.',
+        check: (s) => ({
+          ok: /\bif\b.+\b(will|would|can|could|may|might)\b/i.test(s) && s.split(/\s+/).length >= 8,
+          hint: 'Hãy viết đủ 2 vế câu điều kiện: "If + mệnh đề điều kiện, S + will/would/can/could + V".'
+        })
+      },
+      {
+        id: 'm4', level: 'bridge', band: '5.5–6.0', title: '9. Nhấn mạnh 2 ý song song: Not only ... but also ...',
+        formula: 'S + V + not only + A + but also + B',
+        explain: 'Giúp liệt kê 2 lợi ích/hệ quả tự nhiên hơn hẳn việc lặp lại "and ... and ...".',
+        starters: ['Regular exercise', 'not only improves', 'physical health', 'but also reduces stress'],
+        sample: 'Regular exercise not only improves physical health but also reduces daily mental stress.',
+        sampleVi: 'Tập thể dục đều đặn không chỉ cải thiện sức khỏe thể chất mà còn giảm căng thẳng tinh thần hằng ngày.',
+        check: (s) => ({
+          ok: /\bnot only\b.+\bbut\b/i.test(s),
+          hint: 'Hãy dùng đủ cặp cấu trúc "not only ... but (also) ...".'
+        })
+      },
+      {
+        id: 'm5', level: 'bridge', band: '5.0–6.0', title: '10. So sánh quá khứ & hiện tại: Used to + V',
+        formula: 'S + used to + V(nguyên mẫu), but now + S + V',
+        explain: 'Cực kỳ ăn điểm trong Speaking Part 1/2/3 khi giám khảo hỏi về sự thay đổi theo thời gian.',
+        starters: ['People used to', 'write letters by hand,', 'but nowadays', 'they send instant messages'],
+        sample: 'People used to write letters by hand, but nowadays most communicate via instant messaging apps.',
+        sampleVi: 'Mọi người từng viết thư tay, nhưng ngày nay hầu hết giao tiếp qua ứng dụng nhắn tin tức thì.',
+        check: (s) => ({
+          ok: /\bused to\s+[a-z]+\b/i.test(s),
+          hint: 'Hãy dùng cụm "used to + động từ nguyên mẫu" để diễn tả thói quen trong quá khứ.'
+        })
+      },
+      // UPPER-MID 6.5 - 7.5
+      {
+        id: 'u1', level: 'upper', band: '6.5–7.5', title: '11. Mệnh đề phân từ (Participle Clause: V-ing / V3)',
+        formula: 'V-ing / V3 + ..., S + V  (Cùng 1 chủ ngữ ở cả 2 vế)',
+        explain: 'Rút gọn câu phức cực gọn gàng, giúp bài Writing thoát khỏi cảm giác rườm rà Band 6.0.',
+        starters: ['Faced with rising costs,', 'many young families', 'Encouraging renewable energy,', 'governments can'],
+        sample: 'Faced with rising living costs, many young couples choose to delay having children.',
+        sampleVi: 'Đối mặt với chi phí sinh hoạt tăng cao, nhiều cặp đôi trẻ chọn trì hoãn việc sinh con.',
+        check: (s) => ({
+          ok: /^([A-Z][a-z]+(ing|ed)|Faced|Driven|Given|Compared|Built|Designed|Exposed|Encouraged)\b[^,]+,\s+\S+/i.test(s.trim()),
+          hint: 'Hãy mở đầu câu bằng V-ing hoặc V3/ed (vd: Faced with..., Living in...), sau đó có dấu phẩy (,) rồi đến S + V.'
+        })
+      },
+      {
+        id: 'u2', level: 'upper', band: '6.5–7.5', title: '12. Câu chẻ nhấn mạnh (Cleft Sentence)',
+        formula: 'It is + [Trọng tâm] + that / who + V',
+        explain: 'Nhấn mạnh chính xác nguyên nhân hoặc đối tượng then chốt trong câu chủ đề (Topic Sentence).',
+        starters: ['It is', 'the lack of affordable housing', 'that forces', 'young workers to move away'],
+        sample: 'It is the lack of affordable housing that forces many young workers to leave major cities.',
+        sampleVi: 'Chính sự thiếu hụt nhà ở giá phải chăng mới là điều buộc nhiều lao động trẻ rời bỏ thành phố lớn.',
+        check: (s) => ({
+          ok: /\bit\s+(is|was)\b.+\b(that|who)\b/i.test(s),
+          hint: 'Hãy viết theo khung: "It is/was + [đối tượng cần nhấn mạnh] + that/who + V".'
+        })
+      },
+      {
+        id: 'u3', level: 'upper', band: '7.0–7.5', title: '13. Danh từ hóa học thuật (Nominalization)',
+        formula: 'The + [Danh từ hóa] + of + [N] + leads to / results in / contributes to + [N]',
+        explain: 'Bí quyết biến văn nói thành văn học thuật Band 7.5+: đổi động từ/tính từ thành cụm danh từ làm chủ ngữ.',
+        starters: ['The rapid expansion of', 'social media', 'has led to', 'a decline in face-to-face communication'],
+        sample: 'The rapid expansion of social media has led to a noticeable decline in face-to-face interaction.',
+        sampleVi: 'Sự mở rộng nhanh chóng của mạng xã hội đã dẫn đến sự sụt giảm đáng kể trong tương tác trực tiếp.',
+        check: (s) => ({
+          ok: /\bthe\s+[a-z\s]{2,30}\s+of\b.+\b(leads? to|led to|results? in|resulted in|contributes? to|causes?|caused|has|have|is|are|creates?|triggers?|drives?)\b/i.test(s),
+          hint: 'Hãy mở đầu bằng cụm danh từ hóa "The + [N] + of + [N]" kết hợp động từ nguyên nhân–kết quả (leads to / results in / contributes to).'
+        })
+      },
+      {
+        id: 'u4', level: 'upper', band: '6.5–7.5', title: '14. Ngôn ngữ khách quan (Academic Hedging)',
+        formula: 'S + tend(s) to / is likely to / appear(s) to / may + V',
+        explain: 'Giám khảo IELTS trừ điểm lập luận tuyệt đối hóa ("always / all people"). Dùng Hedging giúp câu thuyết phục và chuẩn học thuật.',
+        starters: ['Overreliance on AI', 'is likely to', 'tend to', 'undermine independent thinking'],
+        sample: 'Overreliance on AI tools is likely to weaken students’ independent problem-solving skills over time.',
+        sampleVi: 'Việc phụ thuộc quá mức vào công cụ AI có khả năng làm suy yếu kỹ năng giải quyết vấn đề độc lập của học sinh.',
+        check: (s) => ({
+          ok: /\b(tend to|tends to|is likely to|are likely to|appear to|appears to|seem to|seems to|can potentially|may|might)\b/i.test(s),
+          hint: 'Hãy đưa cụm rào chắn học thuật vào câu: "tend(s) to / is likely to / appear(s) to / may".'
+        })
+      },
+      {
+        id: 'u5', level: 'upper', band: '7.0–7.5', title: '15. Mệnh đề quan hệ nối cả câu (, which + V)',
+        formula: 'Main Clause (S + V), which + V(số ít) + ...',
+        explain: 'Dấu phẩy + "which" thay thế cho CẢ MỆNH ĐỀ phía trước để nêu hệ quả — cực mượt cho Writing Task 2.',
+        starters: ['Factories release untreated waste,', 'which severely pollutes', 'local rivers', 'which in turn'],
+        sample: 'Many commuters still rely on private cars, which significantly worsens urban air pollution.',
+        sampleVi: 'Nhiều người đi làm vẫn phụ thuộc vào xe cá nhân, điều này làm trầm trọng thêm ô nhiễm không khí đô thị.',
+        check: (s) => ({
+          ok: /,\s*which\s+(in turn\s+)?[a-z]+/i.test(s),
+          hint: 'Hãy đặt dấu phẩy ngay trước "which" (", which + động từ số ít") để nêu hệ quả của cả vế trước.'
+        })
+      },
+      // ADVANCED 8.0 - 8.5+
+      {
+        id: 'a1', level: 'advanced', band: '8.0–8.5', title: '16. Đảo ngữ nhấn mạnh (Negative Inversion)',
+        formula: 'Not only / Rarely / Seldom / Only by + V-ing + aux (do/does/did/can/will) + S + V',
+        explain: 'Cấu trúc ăn điểm GRA 8.0+ rất tự nhiên nếu dùng đúng 1–2 lần trong bài Writing Task 2.',
+        starters: ['Not only does', 'public transport reduce emissions,', 'but it also', 'Only by investing in education can'],
+        sample: 'Not only does public transport reduce carbon emissions, but it also eases daily traffic congestion.',
+        sampleVi: 'Giao thông công cộng không chỉ giảm phát thải carbon mà còn giảm bớt ùn tắc giao thông hằng ngày.',
+        check: (s) => ({
+          ok: /\b(not only|rarely|seldom|never|hardly|little|only by|only when|only through)\b.+\b(do|does|did|can|could|will|would|should|has|have|had|is|are|was|were)\b/i.test(s),
+          hint: 'Hãy đặt từ phủ định/nhấn mạnh (Not only / Rarely / Only by...) lên đầu câu rồi đảo trợ động từ (does/can/will/should) lên trước chủ ngữ.'
+        })
+      },
+      {
+        id: 'a2', level: 'advanced', band: '8.0–8.5', title: '17. Đảo ngữ câu điều kiện (Were S to V / Had S V3)',
+        formula: 'Were + S + to V, S + would + V  |  Had + S + V3, S + would have + V3',
+        explain: 'Thay thế "If" bằng đảo ngữ giúp câu đề xuất chính sách (Writing Task 2) sắc bén chuẩn Band 8.5.',
+        starters: ['Were governments to', 'subsidize solar panels,', 'more households would', 'Had authorities acted earlier,'],
+        sample: 'Were governments to subsidize solar energy, more households would transition away from fossil fuels.',
+        sampleVi: 'Nếu chính phủ trợ cấp năng lượng mặt trời, nhiều hộ gia đình hơn sẽ chuyển đổi khỏi nhiên liệu hóa thạch.',
+        check: (s) => ({
+          ok: /\b(were\s+\S+(?:\s+\S+)?\s+to\s+[a-z]+|had\s+\S+(?:\s+\S+)?\s+[a-z]+(ed|en|t|n)|should\s+\S+(?:\s+\S+)?\s+[a-z]+)\b.+\b(would|could|might|will)\b/i.test(s),
+          hint: 'Hãy viết theo khung: "Were + S + to V, S + would..." hoặc "Had + S + V3, S + would have...".'
+        })
+      },
+      {
+        id: 'a3', level: 'advanced', band: '8.0–8.5', title: '18. Cấu trúc tuyệt đối cô đọng bối cảnh (With + N + V-ing/V3)',
+        formula: 'With + Noun + V-ing / V3, S + V',
+        explain: 'Mở đầu bài Writing Task 2 hoặc mô tả xu hướng Task 1 cực gọn và giàu thông tin.',
+        starters: ['With urban populations', 'growing rapidly,', 'cities must upgrade', 'With automation replacing routine jobs,'],
+        sample: 'With urban populations expanding rapidly, municipal authorities must invest heavily in public housing.',
+        sampleVi: 'Với dân số đô thị tăng nhanh chóng, chính quyền thành phố phải đầu tư mạnh vào nhà ở công cộng.',
+        check: (s) => ({
+          ok: /\bwith\s+[^,]+\b([a-z]{3,}ing|[a-z]{3,}ed|rising|growing|declining|increasing|falling|driven|forced)\b[^,]*,\s*\S+/i.test(s),
+          hint: 'Hãy mở đầu bằng "With + Danh từ + V-ing/V3," rồi nối với mệnh đề chính S + V.'
+        })
+      },
+      {
+        id: 'a4', level: 'advanced', band: '8.0–8.5', title: '19. Giả định thức học thuật (Subjunctive Mood)',
+        formula: 'It is imperative / crucial / vital that + S + (should) + V(nguyên mẫu)',
+        explain: 'Cực kỳ đắt giá cho câu kết luận (Conclusion) hoặc đoạn đề xuất giải pháp Writing Task 2.',
+        starters: ['It is imperative that', 'policymakers', 'enforce stricter regulations', 'It is vital that'],
+        sample: 'It is imperative that policymakers enforce stricter regulations on industrial plastic waste.',
+        sampleVi: 'Điều cấp thiết là các nhà hoạch định chính sách phải thực thi quy định nghiêm ngặt hơn về rác thải nhựa công nghiệp.',
+        check: (s) => ({
+          ok: /\bit is\s+(imperative|crucial|vital|essential|necessary|urgent)\s+that\b/i.test(s) && s.split(/\s+/).length >= 9,
+          hint: 'Hãy dùng khung "It is imperative/crucial/vital/essential that + S + V(nguyên mẫu)...".'
+        })
+      },
+      {
+        id: 'a5', level: 'advanced', band: '8.0–8.5+', title: '20. Chuỗi nhân quả tinh tế: Having + V3 / ... whereby + S + V',
+        formula: 'Having + V3, S + V  |  ... a system whereby + S + V',
+        explain: 'Thể hiện sự kiểm soát ngữ pháp đỉnh cao (Band 8.5 GRA) cho cả Writing Task 2 và Speaking Part 3.',
+        starters: ['Having recognized', 'the risks of burnout,', 'a system whereby', 'employees can choose flexible hours'],
+        sample: 'Many companies have adopted a system whereby employees can choose flexible working hours.',
+        sampleVi: 'Nhiều công ty đã áp dụng một hệ thống mà theo đó nhân viên có thể chọn giờ làm việc linh hoạt.',
+        check: (s) => ({
+          ok: /\b(having\s+[a-z]+(ed|en|t|n)\b.+\,|whereby\s+\S+)/i.test(s),
+          hint: 'Hãy dùng "Having + V3, S + V" hoặc "... whereby + S + V".'
+        })
+      }
+    ];
+
+    let activeLevel = 'basic';
+    let activePatternId = PATTERNS[0].id;
+
+    function saveMap() {
+      try { localStorage.setItem(STORE_KEY, JSON.stringify(savedMap)); } catch (_) {}
+    }
+
+    function render() {
+      const levelItems = PATTERNS.filter((p) => p.level === activeLevel);
+      if (!levelItems.some((p) => p.id === activePatternId)) activePatternId = levelItems[0].id;
+      const cur = PATTERNS.find((p) => p.id === activePatternId) || levelItems[0];
+      const doneCount = Object.keys(savedMap).length;
+      const savedText = savedMap[cur.id] || '';
+
+      host.innerHTML = `
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+          <div>
+            <span class="font-mono px-2 py-0.5 rounded bg-indigo-100 text-indigo-800 dark:bg-indigo-900/50 dark:text-indigo-200 text-[10px] font-bold">XƯỞNG TỰ ĐẶT CÂU THỰC CHIẾN · CƠ BẢN 3.0 → NÂNG CAO 8.5+</span>
+            <h3 class="font-serif text-lg font-bold mt-1">✍️ Tự Đặt Câu Theo 20 Cấu Trúc Vàng IELTS</h3>
+            <p class="text-xs text-muted">Chọn cấp độ → xem công thức &amp; câu mẫu → tự đặt câu của riêng bạn → hệ thống kiểm tra đúng khung cấu trúc, chấm lỗi bẫy &amp; đọc giọng Anh chuẩn.</p>
+          </div>
+          <div class="flex items-center gap-2 shrink-0">
+            <span class="font-mono text-xs font-bold px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-800 dark:bg-emerald-900/40 dark:text-emerald-200">✓ Đã luyện ${doneCount} / ${PATTERNS.length} mẫu</span>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap gap-1.5" role="tablist">
+          ${LEVELS.map((lv) => `<button type="button" data-v38-lv="${lv.id}" class="v38-pill ${lv.id === activeLevel ? 'active' : ''}">${lv.label}</button>`).join('')}
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+          <div class="lg:col-span-5 space-y-1.5">
+            ${levelItems.map((p) => {
+              const isDone = !!savedMap[p.id];
+              const isSel = p.id === cur.id;
+              return `
+                <button type="button" data-v38-pid="${p.id}" class="w-full text-left p-2.5 rounded-xl border transition text-xs ${
+                  isSel
+                    ? 'border-indigo-600 bg-indigo-50/70 dark:bg-indigo-900/30 font-semibold'
+                    : 'surface-muted border-transparent hover:border-indigo-400/50'
+                }">
+                  <div class="flex items-center justify-between gap-2">
+                    <span class="truncate">${p.title}</span>
+                    <span class="font-mono text-[10px] shrink-0 ${isDone ? 'text-emerald-600 dark:text-emerald-300 font-bold' : 'text-muted'}">${isDone ? '✓ Đã đặt' : p.band}</span>
+                  </div>
+                </button>`;
+            }).join('')}
+          </div>
+
+          <div class="lg:col-span-7 surface-muted rounded-xl p-4 space-y-3 border" style="border-color: var(--border-subtle)">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <span class="font-mono text-[11px] font-bold px-2 py-0.5 rounded bg-indigo-100 text-indigo-800 dark:bg-indigo-900/50 dark:text-indigo-200">Band ${cur.band}</span>
+              <span class="font-mono text-xs font-bold text-teal-700 dark:text-teal-300">${cur.formula}</span>
+            </div>
+            <p class="text-xs text-muted leading-relaxed">${cur.explain}</p>
+
+            <div class="p-3 rounded-lg bg-white/70 dark:bg-black/20 border text-xs space-y-1" style="border-color: var(--border-subtle)">
+              <div class="flex items-center justify-between gap-2">
+                <span class="font-mono text-[10px] font-bold uppercase text-teal-700 dark:text-teal-300">Câu mẫu chuẩn IELTS</span>
+                <button type="button" id="v38SpeakSampleBtn" class="px-2 py-0.5 rounded bg-teal-50 text-teal-800 dark:bg-teal-900/40 dark:text-teal-200 text-[11px] font-semibold hover:opacity-85">🔊 Nghe mẫu</button>
+              </div>
+              <div class="font-medium italic">"${cur.sample}"</div>
+              <div class="text-[11px] text-muted">${cur.sampleVi}</div>
+            </div>
+
+            <div class="space-y-1.5">
+              <div class="text-[11px] font-semibold text-muted">Bấm cụm gợi ý để ghép nhanh vào ô viết:</div>
+              <div class="flex flex-wrap gap-1.5">
+                ${cur.starters.map((st) => `<button type="button" data-v38-chip="${st.replace(/"/g, '&quot;')}" class="v38-chip">+ ${st}</button>`).join('')}
+              </div>
+            </div>
+
+            <div class="space-y-2">
+              <textarea id="v38UserSentence" rows="2" placeholder="Nhập câu tiếng Anh bạn tự đặt theo công thức trên (nhớ viết hoa đầu câu và có dấu chấm cuối câu)..." class="w-full p-2.5 rounded-xl border text-xs sm:text-sm bg-white dark:bg-[#0f1720] focus:outline-none focus:ring-2 focus:ring-indigo-500" style="border-color: var(--border-subtle)">${savedText.replace(/</g, '&lt;')}</textarea>
+              <div class="flex flex-wrap items-center gap-2">
+                <button type="button" id="v38CheckBtn" class="px-3.5 py-1.5 rounded-lg bg-indigo-600 text-white text-xs font-bold hover:bg-indigo-700 transition">✅ Kiểm tra cấu trúc (+5 XP)</button>
+                <button type="button" id="v38SpeakMineBtn" class="px-3 py-1.5 rounded-lg bg-teal-700 text-white text-xs font-semibold hover:bg-teal-800 transition">🔊 Nghe câu mình viết</button>
+                <button type="button" id="v38NextPatBtn" class="ml-auto px-3 py-1.5 rounded-lg surface-card border text-xs font-semibold hover:opacity-85" style="border-color: var(--border-subtle)">Mẫu tiếp theo →</button>
+              </div>
+              <div id="v38CheckFeedback" class="hidden p-2.5 rounded-lg text-xs leading-relaxed"></div>
+            </div>
+          </div>
+        </div>
+      `;
+
+      host.querySelectorAll('[data-v38-lv]').forEach((b) => {
+        b.addEventListener('click', () => { activeLevel = b.dataset.v38Lv; render(); });
+      });
+      host.querySelectorAll('[data-v38-pid]').forEach((b) => {
+        b.addEventListener('click', () => { activePatternId = b.dataset.v38Pid; render(); });
+      });
+      const inputEl = host.querySelector('#v38UserSentence');
+      host.querySelectorAll('[data-v38-chip]').forEach((c) => {
+        c.addEventListener('click', () => {
+          if (!inputEl) return;
+          const curVal = inputEl.value.trim();
+          inputEl.value = curVal ? `${curVal} ${c.dataset.v38Chip}` : c.dataset.v38Chip;
+          inputEl.focus();
+        });
+      });
+      const speakSampleBtn = host.querySelector('#v38SpeakSampleBtn');
+      if (speakSampleBtn) {
+        speakSampleBtn.addEventListener('click', () => {
+          if (typeof window.speakText === 'function') window.speakText(cur.sample, 'en-GB', 0.92);
+        });
+      }
+      const speakMineBtn = host.querySelector('#v38SpeakMineBtn');
+      if (speakMineBtn) {
+        speakMineBtn.addEventListener('click', () => {
+          const val = (inputEl && inputEl.value || '').trim();
+          if (!val) {
+            if (typeof window.showToast === 'function') window.showToast('Hãy gõ câu của bạn trước rồi bấm nghe nhé!', 'info');
+            return;
+          }
+          if (typeof window.speakText === 'function') window.speakText(val, 'en-GB', 0.92);
+        });
+      }
+      const checkBtn = host.querySelector('#v38CheckBtn');
+      const fbEl = host.querySelector('#v38CheckFeedback');
+      if (checkBtn && fbEl) {
+        checkBtn.addEventListener('click', () => {
+          const val = (inputEl && inputEl.value || '').trim();
+          fbEl.classList.remove('hidden');
+          if (!val) {
+            fbEl.className = 'p-2.5 rounded-lg text-xs bg-amber-50 text-amber-900 dark:bg-amber-900/30 dark:text-amber-200';
+            fbEl.textContent = '⚠️ Bạn chưa nhập câu. Hãy bấm các cụm gợi ý ở trên hoặc tự gõ 1 câu hoàn chỉnh rồi kiểm tra nhé!';
+            return;
+          }
+          const res = cur.check(val);
+          const notes = [];
+          if (!/^[A-Z]/.test(val)) notes.push('Nhớ viết hoa chữ cái đầu câu.');
+          if (!/[.!?]$/.test(val)) notes.push('Nhớ thêm dấu chấm (.) ở cuối câu.');
+          if (res.ok) {
+            const firstTime = !savedMap[cur.id];
+            savedMap[cur.id] = val;
+            saveMap();
+            if (firstTime && typeof window.addXp === 'function') window.addXp(5);
+            fbEl.className = 'p-2.5 rounded-lg text-xs bg-emerald-50 text-emerald-900 dark:bg-emerald-900/30 dark:text-emerald-200 font-medium';
+            fbEl.innerHTML = `✅ <strong>Chuẩn cấu trúc Band ${cur.band}!</strong> Câu của bạn đã được lưu lại.${firstTime ? ' (+5 XP)' : ''}${notes.length ? ' <br>💡 Góp ý nhỏ: ' + notes.join(' ') : ''}`;
+          } else {
+            fbEl.className = 'p-2.5 rounded-lg text-xs bg-rose-50 text-rose-900 dark:bg-rose-900/30 dark:text-rose-200';
+            fbEl.innerHTML = `❌ <strong>Chưa khớp khung cấu trúc:</strong> ${res.hint}${notes.length ? ' ' + notes.join(' ') : ''}`;
+          }
+        });
+      }
+      const nextBtn = host.querySelector('#v38NextPatBtn');
+      if (nextBtn) {
+        nextBtn.addEventListener('click', () => {
+          const idx = PATTERNS.findIndex((p) => p.id === cur.id);
+          const next = PATTERNS[(idx + 1) % PATTERNS.length];
+          activeLevel = next.level;
+          activePatternId = next.id;
+          render();
+        });
+      }
+    }
+
+    render();
+  }
+
+  // =========================================================================
+  // v38 MODULE 2: TINH HOA PHƯƠNG PHÁP CAO THỦ IELTS VIỆT NAM
+  // (Huy Forum / Forum Flash · IELTS Ngọc Bách · DOL Linearthinking)
+  // =========================================================================
+  function initVnMastersHub() {
+    const host = document.getElementById('v38VnMastersHub');
+    if (!host) return;
+
+    let activeTab = 'huy';
+    let dolStep = 0;
+
+    const DOL_LADDER = [
+      {
+        band: 'Bước 1 · Band 5.0 (1 câu đúng khung S-V-O)',
+        en: 'Public transport reduces traffic jams.',
+        vi: 'Viết 1 câu ĐÚNG ngữ pháp trước — tuyệt đối không cố viết câu dài khi chưa chắc khung S + V + O.',
+        tag: 'Linearthinking: Simplify'
+      },
+      {
+        band: 'Bước 2 · Band 6.5 (Cụ thể hóa — Specify)',
+        en: 'Investing in reliable public transport significantly reduces daily traffic congestion in major cities.',
+        vi: 'Cụ thể hóa (Specify): "Public transport" → "Investing in reliable public transport"; "traffic jams" → "daily traffic congestion in major cities".',
+        tag: 'Linearthinking: Specify'
+      },
+      {
+        band: 'Bước 3 · Band 7.5 (2 câu liên kết — Read/Write Connection)',
+        en: 'Investing in reliable public transport significantly reduces daily traffic congestion in major cities. As a result, commuters spend less time on the road and urban air quality improves noticeably.',
+        vi: 'Nối nguyên nhân → hệ quả trực tiếp (As a result), câu sau móc chặt vào ý câu trước, không bị nhảy cóc ý.',
+        tag: 'Linearthinking: Connection'
+      },
+      {
+        band: 'Bước 4 · Band 8.0+ (Hoàn thiện đoạn luận điểm sắc nét)',
+        en: 'Investing in reliable public transport significantly reduces daily traffic congestion in major cities. When trains and buses run punctually at affordable fares, commuters are far more likely to leave private cars at home. Consequently, cities experience not only smoother traffic flow but also a measurable drop in carbon emissions.',
+        vi: 'Đủ 3 tầng: Luận điểm rõ → Cơ chế cụ thể (When...) → Hệ quả kép (not only... but also...). Đơn giản, mạch lạc, không nhồi từ hiếm!',
+        tag: 'Chuẩn Ngọc Bách × DOL 8.0+'
+      }
+    ];
+
+    function render() {
+      let bodyHtml = '';
+      if (activeTab === 'huy') {
+        bodyHtml = `
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
+            <div class="p-3.5 rounded-xl surface-muted space-y-1.5">
+              <div class="font-bold text-amber-700 dark:text-amber-300">⚡ 1. Phản xạ Flash 3 Giây</div>
+              <p class="text-muted leading-relaxed">Nguyên tắc cốt lõi của <strong>Huy Forum (Forum Flash)</strong>: Nhìn nghĩa tiếng Việt hoặc ý tưởng → <strong>bật ra từ/cụm tiếng Anh trong dưới 3 giây</strong>. Nếu phải ngẫm quá 3 giây, từ đó chưa vào trí nhớ chủ động để dùng khi Speaking/Writing.</p>
+            </div>
+            <div class="p-3.5 rounded-xl surface-muted space-y-1.5">
+              <div class="font-bold text-amber-700 dark:text-amber-300">🧩 2. Học theo Cụm Ý (Idea Chunks)</div>
+              <p class="text-muted leading-relaxed">Không học từ đơn lẻ rời rạc. Học theo <strong>Từ loại + Collocation ăn khớp</strong> (vd: <em>mitigate (v) + climate risks</em> thay vì chỉ nhớ <em>mitigate = giảm nhẹ</em>) để ghép câu không bị sai văn phong.</p>
+            </div>
+            <div class="p-3.5 rounded-xl surface-muted space-y-1.5">
+              <div class="font-bold text-amber-700 dark:text-amber-300">🔁 3. Quét ngắn – Lặp siêu tốc</div>
+              <p class="text-muted leading-relaxed">Mỗi phiên chỉ quét nhanh 15–20 từ trong 3 phút. Từ nào bật được trong 3s → cho qua ngay; từ nào khựng lại → giữ lại ôn tiếp cho đến khi thành phản xạ tự nhiên.</p>
+            </div>
+          </div>
+          <div class="flex flex-wrap items-center justify-between gap-2 p-3 rounded-xl bg-amber-50/80 dark:bg-amber-900/20 border border-amber-300/60 dark:border-amber-700/50 text-xs">
+            <span><strong>Thực hành ngay:</strong> Mở chế độ <strong>⚡ Forum Flash 3s</strong> trực tiếp trên kho 6.631 từ vựng (có đếm ngược 3 giây + từ loại + đọc giọng Anh)!</span>
+            <button type="button" id="v38LaunchFlashBtn" class="px-3.5 py-1.5 rounded-lg bg-amber-600 text-white font-bold hover:bg-amber-700 transition">⚡ Mở Forum Flash 3s ngay</button>
+          </div>
+        `;
+      } else if (activeTab === 'ngocbach') {
+        bodyHtml = `
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
+            <div class="p-3.5 rounded-xl surface-muted space-y-2">
+              <div class="font-bold text-teal-700 dark:text-teal-300">📘 3 Nguyên tắc vàng IELTS Ngọc Bách</div>
+              <ul class="space-y-1.5 text-muted list-disc pl-4 leading-relaxed">
+                <li><strong>Đơn giản:</strong> Không viết câu 4–5 dòng rối rắm. Câu gọn, rõ chủ–vị nhưng chính xác 100% luôn đạt điểm cao hơn câu dài đầy lỗi ngữ pháp.</li>
+                <li><strong>Hiệu quả:</strong> Học 1 bộ <strong>Topic Vocabulary</strong> (Education, Environment, Work, Health...) có sẵn ví dụ thực chiến để <strong>xài chung cho cả Writing Task 2 lẫn Speaking Part 3</strong>.</li>
+                <li><strong>Dễ áp dụng:</strong> Tránh bẫy nhồi từ hiếm (C2 cổ điển) sai ngữ cảnh — thay vào đó dùng đúng <em>Collocation tự nhiên</em> và <em>ý tưởng rõ ràng</em>.</li>
+              </ul>
+            </div>
+            <div class="p-3.5 rounded-xl surface-muted space-y-2">
+              <div class="font-bold text-teal-700 dark:text-teal-300">⚖️ So sánh: Nhồi từ khó (6.0) vs Ngọc Bách Style (8.0+)</div>
+              <div class="p-2.5 rounded-lg bg-rose-50/70 dark:bg-rose-900/20 border border-rose-200 dark:border-rose-800/50">
+                <div class="font-bold text-rose-700 dark:text-rose-300">❌ Nhồi từ sai ngữ cảnh (Band 6.0):</div>
+                <div class="italic mt-0.5">"Indubitably, the proliferation of vehicular locomotion exacerbates metropolitan atmospheric contamination."</div>
+              </div>
+              <div class="p-2.5 rounded-lg bg-emerald-50/70 dark:bg-emerald-900/20 border border-emerald-200 dark:border-emerald-800/50">
+                <div class="font-bold text-emerald-700 dark:text-emerald-300">✅ Đơn giản · Tự nhiên · Chuẩn Collocation (Band 8.0+):</div>
+                <div class="italic mt-0.5">"Clearly, the growing number of private vehicles has severely worsened air pollution in major cities."</div>
+                <button type="button" id="v38SpeakNbBtn" class="mt-1.5 px-2 py-0.5 rounded bg-emerald-700 text-white text-[10px] font-bold">🔊 Nghe câu chuẩn Band 8.0</button>
+              </div>
+            </div>
+          </div>
+        `;
+      } else {
+        const curStep = DOL_LADDER[dolStep];
+        bodyHtml = `
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
+            <div class="p-3 rounded-xl surface-muted space-y-1">
+              <div class="font-bold text-indigo-700 dark:text-indigo-300">🔍 1. Simplify (Reading)</div>
+              <p class="text-muted leading-relaxed">Gặp câu Reading dài 40 từ? Cắt bỏ mệnh đề phụ &amp; trạng ngữ, chỉ giữ lại <strong>S – V – O cốt lõi</strong> để hiểu 100% ý chính mà không cần dịch từng chữ.</p>
+            </div>
+            <div class="p-3 rounded-xl surface-muted space-y-1">
+              <div class="font-bold text-indigo-700 dark:text-indigo-300">🔗 2. Read Connection</div>
+              <p class="text-muted leading-relaxed">Đọc mối liên kết giữa Câu 1 → Câu 2 (giải thích, tương phản, hay bổ sung?) để giải cực nhanh dạng <em>Matching Headings</em> và <em>True/False/Not Given</em>.</p>
+            </div>
+            <div class="p-3 rounded-xl surface-muted space-y-1">
+              <div class="font-bold text-indigo-700 dark:text-indigo-300">🎯 3. Specify (Writing/Speaking)</div>
+              <p class="text-muted leading-relaxed">Đề bài càng trừu tượng ("society", "modern life") càng phải <strong>cụ thể hóa</strong> thành đối tượng đời thực (học sinh, người đi làm, gia đình trẻ) để không bao giờ bị bí ý.</p>
+            </div>
+          </div>
+
+          <div class="space-y-2.5 pt-1">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="text-xs font-bold">🪜 Bậc thang 4 bước nâng cấp câu (Bấm từng bước để xem cách phát triển):</div>
+              <div class="flex flex-wrap gap-1">
+                ${DOL_LADDER.map((st, idx) => `<button type="button" data-v38-dol="${idx}" class="v38-pill ${idx === dolStep ? 'active' : ''}">Bước ${idx + 1}</button>`).join('')}
+              </div>
+            </div>
+            <div class="v38-ladder-step active space-y-1.5 text-xs">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <span class="font-bold text-teal-800 dark:text-teal-200">${curStep.band}</span>
+                <div class="flex items-center gap-2">
+                  <span class="font-mono text-[10px] px-2 py-0.5 rounded bg-indigo-100 text-indigo-800 dark:bg-indigo-900/50 dark:text-indigo-200 font-bold">${curStep.tag}</span>
+                  <button type="button" id="v38SpeakDolBtn" class="px-2 py-0.5 rounded bg-teal-700 text-white text-[10px] font-bold">🔊 Nghe câu</button>
+                </div>
+              </div>
+              <div class="font-serif text-sm font-medium italic leading-relaxed">"${curStep.en}"</div>
+              <div class="text-[11.5px] text-muted">${curStep.vi}</div>
+            </div>
+          </div>
+        `;
+      }
+
+      host.innerHTML = `
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+          <div>
+            <span class="font-mono px-2 py-0.5 rounded bg-amber-100 text-amber-900 dark:bg-amber-900/50 dark:text-amber-200 text-[10px] font-bold">TINH HOA PHƯƠNG PHÁP CAO THỦ IELTS VIỆT NAM</span>
+            <h3 class="font-serif text-lg font-bold mt-1">🇻🇳 Học Theo Huy Forum Flash · IELTS Ngọc Bách · DOL Linearthinking</h3>
+            <p class="text-xs text-muted">Chắt lọc những tư duy thực chiến hiệu quả nhất cho người Việt: Phản xạ 3 giây, Đơn giản – Hiệu quả, và Tư duy Tuyến tính.</p>
+          </div>
+          <div class="flex flex-wrap gap-1.5 shrink-0">
+            <button type="button" data-v38-mtab="huy" class="v38-pill ${activeTab === 'huy' ? 'active' : ''}">⚡ Huy Forum Flash</button>
+            <button type="button" data-v38-mtab="ngocbach" class="v38-pill ${activeTab === 'ngocbach' ? 'active' : ''}">📘 IELTS Ngọc Bách</button>
+            <button type="button" data-v38-mtab="dol" class="v38-pill ${activeTab === 'dol' ? 'active' : ''}">🧠 DOL Linearthinking</button>
+          </div>
+        </div>
+        ${bodyHtml}
+      `;
+
+      host.querySelectorAll('[data-v38-mtab]').forEach((b) => {
+        b.addEventListener('click', () => { activeTab = b.dataset.v38Mtab; render(); });
+      });
+      host.querySelectorAll('[data-v38-dol]').forEach((b) => {
+        b.addEventListener('click', () => { dolStep = Number(b.dataset.v38Dol) || 0; render(); });
+      });
+      const launchFlash = host.querySelector('#v38LaunchFlashBtn');
+      if (launchFlash) {
+        launchFlash.addEventListener('click', () => {
+          const vocabTabBtn = document.querySelector('[data-tab="vocab"]');
+          if (vocabTabBtn) vocabTabBtn.click();
+          setTimeout(() => {
+            const fBtn = document.getElementById('forumFlashBtn');
+            if (fBtn) fBtn.click();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+          }, 120);
+        });
+      }
+      const speakNb = host.querySelector('#v38SpeakNbBtn');
+      if (speakNb) {
+        speakNb.addEventListener('click', () => {
+          if (typeof window.speakText === 'function') {
+            window.speakText('Clearly, the growing number of private vehicles has severely worsened air pollution in major cities.', 'en-GB', 0.92);
+          }
+        });
+      }
+      const speakDol = host.querySelector('#v38SpeakDolBtn');
+      if (speakDol) {
+        speakDol.addEventListener('click', () => {
+          if (typeof window.speakText === 'function') window.speakText(DOL_LADDER[dolStep].en, 'en-GB', 0.92);
+        });
+      }
+    }
+
+    render();
+  }
+
+  // =========================================================================
+  // v38 MODULE 3: FORUM FLASH 3 GIÂY (PHẢN XẠ TỪ VỰNG KIỂU HUY FORUM)
+  // =========================================================================
+  function initForumFlash3s() {
+    const toggleBtn = document.getElementById('forumFlashBtn');
+    const bar = document.getElementById('forumFlashBar');
+    if (!toggleBtn || !bar) return;
+
+    let running = false;
+    let deck = [];
+    let idx = 0;
+    let revealed = false;
+    let timer = null;
+    let leftMs = 3000;
+    let streak = 0;
+    let hits = 0;
+    let total = 0;
+
+    function stopTimer() {
+      if (timer) { clearInterval(timer); timer = null; }
+    }
+
+    function buildDeck() {
+      const list = (typeof window.getFilteredVocab === 'function') ? window.getFilteredVocab() : [];
+      const nowTs = Date.now();
+      let srs = {};
+      try { srs = (JSON.parse(localStorage.getItem('lexiband_75_v2') || '{}') || {}).srs || {}; } catch (_) {}
+      const dueOrNew = list.filter((w) => {
+        const r = srs[w.id];
+        return !r || Number(r.due) <= nowTs;
+      });
+      const pool = (dueOrNew.length >= 10 ? dueOrNew : list).slice();
+      for (let i = pool.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        const tmp = pool[i]; pool[i] = pool[j]; pool[j] = tmp;
+      }
+      deck = pool.slice(0, 40);
+      idx = 0;
+    }
+
+    function revealCurrent(autoSpeak) {
+      stopTimer();
+      revealed = true;
+      renderCard();
+      const w = deck[idx];
+      if (autoSpeak && w && typeof window.speakText === 'function') {
+        window.speakText(w.word, 'en-GB', 0.95);
+      }
+    }
+
+    function startCard() {
+      stopTimer();
+      if (!deck.length) buildDeck();
+      if (!deck.length) return;
+      if (idx >= deck.length) { buildDeck(); }
+      revealed = false;
+      leftMs = 3000;
+      renderCard();
+      timer = setInterval(() => {
+        leftMs -= 100;
+        const fill = bar.querySelector('#v38FlashFill');
+        const secEl = bar.querySelector('#v38FlashSec');
+        if (fill) fill.style.transform = `scaleX(${Math.max(0, leftMs / 3000)})`;
+        if (secEl) secEl.textContent = `${Math.max(0, leftMs / 1000).toFixed(1)}s`;
+        if (leftMs <= 0) {
+          revealCurrent(true);
+        }
+      }, 100);
+    }
+
+    function renderCard() {
+      const w = deck[idx];
+      if (!w) return;
+      const pm = (typeof window.getPosMeta === 'function') ? window.getPosMeta(w) : { label: w.pos || 'vocab', cls: 'surface-muted' };
+
+      bar.innerHTML = `
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-2">
+            <span class="px-2 py-0.5 rounded bg-amber-100 text-amber-900 dark:bg-amber-900/50 dark:text-amber-200 text-[10px] font-bold">⚡ FORUM FLASH 3 GIÂY (HUY FORUM STYLE)</span>
+            <span class="font-mono text-[11px] font-bold text-muted">Chuỗi: 🔥 ${streak} · Chuẩn: ${hits}/${total}</span>
+          </div>
+          <button type="button" id="v38FlashClose" class="px-2 py-1 rounded-md surface-muted text-xs font-semibold text-rose-600">✕ Đóng</button>
+        </div>
+
+        <div class="v38-flash-track"><div id="v38FlashFill" class="v38-flash-fill" style="transform: scaleX(${revealed ? 0 : Math.max(0, leftMs / 3000)})"></div></div>
+
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div class="space-y-1 min-w-0">
+            <div class="flex flex-wrap items-center gap-1.5">
+              <span class="font-mono text-[10px] font-bold px-2 py-0.5 rounded ${pm.cls}">${pm.label}</span>
+              <span class="font-mono text-[10px] px-2 py-0.5 rounded bg-teal-50 text-teal-700 dark:bg-teal-900/40 dark:text-teal-200">Band ${w.band}</span>
+              <span class="text-[10px] text-muted">${w.topic}</span>
+              <span id="v38FlashSec" class="font-mono text-[11px] font-extrabold text-amber-700 dark:text-amber-300 ml-1">${revealed ? 'Đã mở!' : (leftMs / 1000).toFixed(1) + 's'}</span>
+            </div>
+            <div class="text-sm sm:text-base font-bold">Nghĩa Việt: <span class="text-teal-800 dark:text-teal-200">${w.meaning}</span></div>
+            ${revealed ? `
+              <div class="pt-1 space-y-0.5">
+                <div class="font-serif text-xl font-bold text-indigo-700 dark:text-indigo-300">${w.word} <span class="font-mono text-xs text-muted font-normal">${w.ipa || ''}</span></div>
+                ${w.col ? `<div class="text-xs text-muted"><strong>Collocation:</strong> ${w.col}</div>` : ''}
+                ${w.ex ? `<div class="text-xs italic text-muted">"${w.ex}"</div>` : ''}
+              </div>
+            ` : `<div class="text-xs text-muted italic">👉 Nghĩ nhanh và nói to từ/cụm tiếng Anh trong đầu trước khi hết 3 giây!</div>`}
+          </div>
+
+          <div class="flex flex-wrap items-center gap-1.5 shrink-0">
+            ${!revealed
+              ? `<button type="button" id="v38FlashReveal" class="px-3.5 py-2 rounded-lg bg-amber-600 text-white text-xs font-bold hover:bg-amber-700">👁️ Hiện đáp án</button>`
+              : `
+                <button type="button" id="v38FlashSpeak" class="px-2.5 py-2 rounded-lg surface-muted text-xs font-semibold">🔊 Nghe</button>
+                <button type="button" id="v38FlashHit" class="px-3 py-2 rounded-lg bg-emerald-600 text-white text-xs font-bold hover:bg-emerald-700">⚡ Bật được (+5 XP)</button>
+                <button type="button" id="v38FlashMiss" class="px-3 py-2 rounded-lg bg-rose-600 text-white text-xs font-bold hover:bg-rose-700">🔄 Chưa kịp</button>
+              `
+            }
+          </div>
+        </div>
+      `;
+
+      const closeBtn = bar.querySelector('#v38FlashClose');
+      if (closeBtn) closeBtn.addEventListener('click', () => { running = false; stopTimer(); bar.classList.add('hidden'); });
+      const revBtn = bar.querySelector('#v38FlashReveal');
+      if (revBtn) revBtn.addEventListener('click', () => revealCurrent(true));
+      const spkBtn = bar.querySelector('#v38FlashSpeak');
+      if (spkBtn) spkBtn.addEventListener('click', () => { if (typeof window.speakText === 'function') window.speakText(w.word, 'en-GB', 0.92); });
+      const hitBtn = bar.querySelector('#v38FlashHit');
+      if (hitBtn) hitBtn.addEventListener('click', () => {
+        streak++; hits++; total++;
+        if (typeof window.addXp === 'function') window.addXp(5);
+        idx++; startCard();
+      });
+      const missBtn = bar.querySelector('#v38FlashMiss');
+      if (missBtn) missBtn.addEventListener('click', () => {
+        streak = 0; total++;
+        deck.push(w);
+        idx++; startCard();
+      });
+    }
+
+    toggleBtn.addEventListener('click', () => {
+      running = !running;
+      if (!running) {
+        stopTimer();
+        bar.classList.add('hidden');
+        return;
+      }
+      bar.classList.remove('hidden');
+      buildDeck();
+      startCard();
+    });
+  }
+
   function boot() {
     openTabFromHash();
     window.addEventListener('hashchange', openTabFromHash);
     initUpdateBanner();
     initLiveAiVoiceCoach();
     initSrsReviewReminder();
+    initSentenceWorkshop();
+    initVnMastersHub();
+    initForumFlash3s();
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
   else boot();
