@@ -476,4 +476,170 @@ dialog.v39-dialog::backdrop {
   }
 }
 
+/* =========================================================================
+   LexiBand v40 — Modern Web Guidance Styles & Linguistic Badges
+   ========================================================================= */
+
+/* View Transitions API — subtle crossfade & reduced-motion safety */
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  ::view-transition-old(root),
+  ::view-transition-new(root) {
+    animation-duration: 0.16s;
+  }
+}
+
+/* Accessible native <details> accordion with smooth ::details-content transition */
+details.v40-acc > summary {
+  list-style: none;
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  user-select: none;
+}
+details.v40-acc > summary::-webkit-details-marker {
+  display: none;
+}
+details.v40-acc > summary::before {
+  content: "▾";
+  display: inline-block;
+  font-size: 0.85em;
+  line-height: 1;
+  transition: transform 0.2s ease;
+  transform: rotate(-90deg);
+  color: #0f766e;
+  flex-shrink: 0;
+}
+.dark details.v40-acc > summary::before {
+  color: #5eead4;
+}
+details.v40-acc[open] > summary::before {
+  transform: rotate(0deg);
+}
+@media (prefers-reduced-motion: no-preference) {
+  @supports (interpolate-size: allow-keywords) {
+    :root {
+      interpolate-size: allow-keywords;
+    }
+    details.v40-acc::details-content {
+      block-size: 0;
+      overflow-y: clip;
+      contain: layout;
+      transition: block-size 0.24s ease, content-visibility 0.24s allow-discrete;
+      transition-behavior: allow-discrete;
+    }
+    details.v40-acc[open]::details-content {
+      block-size: auto;
+    }
+  }
+}
+
+/* Cambridge-style Grammar Sub-Tag & Register Pills */
+.v40-gram-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 1px 6px;
+  border-radius: 5px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 10px;
+  font-weight: 700;
+  background: rgba(14, 165, 233, 0.12);
+  color: #0369a1;
+  border: 1px solid rgba(14, 165, 233, 0.3);
+  white-space: nowrap;
+}
+.dark .v40-gram-pill {
+  background: rgba(56, 189, 248, 0.16);
+  color: #7dd3fc;
+  border-color: rgba(56, 189, 248, 0.35);
+}
+
+.v40-reg-academic,
+.v40-reg-spoken,
+.v40-reg-core {
+  display: inline-flex;
+  align-items: center;
+  padding: 1px 6px;
+  border-radius: 999px;
+  font-size: 10px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.v40-reg-academic {
+  background: rgba(16, 185, 129, 0.14);
+  color: #047857;
+  border: 1px solid rgba(16, 185, 129, 0.35);
+}
+.dark .v40-reg-academic {
+  background: rgba(16, 185, 129, 0.2);
+  color: #6ee7b7;
+}
+.v40-reg-spoken {
+  background: rgba(244, 63, 94, 0.13);
+  color: #be123c;
+  border: 1px solid rgba(244, 63, 94, 0.35);
+}
+.dark .v40-reg-spoken {
+  background: rgba(244, 63, 94, 0.2);
+  color: #fda4af;
+}
+.v40-reg-core {
+  background: rgba(100, 116, 139, 0.12);
+  color: #475569;
+  border: 1px solid rgba(100, 116, 139, 0.28);
+}
+.dark .v40-reg-core {
+  background: rgba(148, 163, 184, 0.16);
+  color: #cbd5e1;
+}
+
+/* Reading S-V-O Simplifier interactive hover cue */
+#readPassage.v40-svo-on p,
+#readPassage.v40-svo-on div:not(:empty) {
+  cursor: pointer;
+  border-radius: 6px;
+  transition: background-color 0.14s ease, outline-color 0.14s ease;
+}
+#readPassage.v40-svo-on p:hover {
+  background-color: rgba(13, 148, 136, 0.1);
+  outline: 1.5px dashed rgba(13, 148, 136, 0.45);
+  outline-offset: 3px;
+}
+
+/* Listening Computer-Delivered Gap-Fill input feedback */
+.v40-gf-input:focus {
+  outline: 2px solid #0284c7;
+  outline-offset: 1px;
+}
+.v40-gf-ok {
+  border-color: #059669 !important;
+  background-color: rgba(16, 185, 129, 0.14) !important;
+  color: #065f46 !important;
+  font-weight: 700;
+}
+.dark .v40-gf-ok {
+  color: #6ee7b7 !important;
+}
+.v40-gf-bad {
+  border-color: #e11d48 !important;
+  background-color: rgba(244, 63, 94, 0.12) !important;
+  color: #9f1239 !important;
+  font-weight: 700;
+}
+.dark .v40-gf-bad {
+  color: #fda4af !important;
+}
+
+/* Speaking ending-sound radar highlight */
+.v40-end-sound {
+  cursor: help;
+}
+
+
 

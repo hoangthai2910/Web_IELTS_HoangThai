@@ -5,6 +5,7 @@
   const LS_POS_DONE = 'lexiband_v39_pos_done';
   const LS_READ_NOTES = 'lexiband_v39_read_notes';
   const LS_SURGERY_DONE = 'lexiband_v39_surgery_done';
+  const LS_PREPTRAP_DONE = 'lexiband_v40_preptrap_done';
 
   function escHtml(s) {
     return String(s == null ? '' : s)
@@ -291,6 +292,70 @@
     { id: 'pf45', s: 'The two systems differ ___ in terms of cost and long-term maintenance.', root: 'SUBSTANTIAL', clue: 'Bổ nghĩa cho động từ "differ" → cần TRẠNG TỪ (adv)', ans: 'substantially', opts: ['substance', 'substantial', 'substantially', 'substantive'], exp: '"differ substantially" (khác biệt đáng kể).' }
   ];
 
+  // v40: Quick-reference trap lists (Cambridge IELTS Grammar Traps)
+  const PREP_TRAP_UNCOUNT = [
+    'advice', 'information', 'equipment', 'furniture', 'luggage', 'baggage', 'research', 'evidence',
+    'knowledge', 'progress', 'feedback', 'news', 'traffic', 'pollution', 'waste', 'rubbish',
+    'money', 'homework', 'housework', 'software', 'hardware', 'machinery', 'infrastructure',
+    'accommodation', 'behaviour', 'electricity', 'unemployment', 'poverty', 'health', 'transport'
+  ];
+  const PREP_TRAP_TRANSITIVE = [
+    ['discuss', 'about'], ['mention', 'about'], ['emphasize', 'on'], ['affect', 'on/to'],
+    ['approach', 'to'], ['enter', 'into'], ['reach', 'at/to'], ['marry', 'with'],
+    ['attend', 'to/at'], ['comprise', 'of'], ['lack', 'of (khi là V)'], ['contact', 'with'],
+    ['address', 'about'], ['request', 'for'], ['resemble', 'to/with'], ['await', 'for'],
+    ['answer', 'to'], ['consider', 'about'], ['join', 'in/to'], ['visit', 'to']
+  ];
+  const PREP_TRAP_DEPS = [
+    'impact / effect + ON', 'rely / depend + ON', 'focus / concentrate + ON', 'insist + ON',
+    'spend (time/money) + ON', 'access + TO', 'solution / key + TO', 'contribute / lead + TO',
+    'vulnerable / immune + TO', 'detrimental / beneficial + TO', 'object / adapt + TO', 'prior + TO',
+    'prefer A + TO B', 'addicted / committed + TO', 'invest / result / participate + IN', 'rise / decline + IN',
+    'proficient / interested + IN', 'cope / comply / deal + WITH', 'familiar / associated + WITH', 'compatible + WITH',
+    'responsible / account + FOR', 'demand / need / desire + FOR', 'substitute / compensate + FOR', 'blamed / praised + FOR',
+    'aware / capable / short + OF', 'consist / approve / independent + OF', 'prevent / protect / suffer + FROM', 'benefit / differ / stem + FROM',
+    'concerned / enthusiastic + ABOUT', 'debate / argue / worry + ABOUT'
+  ];
+
+  // 35 Interactive [C]/[U], [T] & Dependent Preposition Drills
+  const PREP_TRAP_DRILLS = [
+    { id: 'pt1', cat: '[T] Động từ', s: 'The committee will discuss ___ the new zoning law tomorrow.', opts: ['(không giới từ)', 'about', 'on', 'over'], ans: '(không giới từ)', exp: '"discuss" là ngoại động từ [T] + tân ngữ trực tiếp: discuss the issue (CẤM discuss about).' },
+    { id: 'pt2', cat: '[U] Không đếm được', s: 'Many websites provide unreliable ___ about nutrition.', opts: ['information', 'informations', 'an information', 'many informations'], ans: 'information', exp: '"information" là danh từ [U] không đếm được — không thêm -s và không dùng "an".' },
+    { id: 'pt3', cat: 'Giới từ', s: 'Air pollution has a severe impact ___ children’s respiratory health.', opts: ['on', 'to', 'in', 'with'], ans: 'on', exp: 'Cụm chuẩn Band 8.0: "have an impact / effect ON something".' },
+    { id: 'pt4', cat: '[T] Động từ', s: 'Social media algorithms heavily affect ___ teenagers’ sleep patterns.', opts: ['(không giới từ)', 'on', 'to', 'at'], ans: '(không giới từ)', exp: '"affect" là động từ [T] (KHÔNG đi với on). Chỉ danh từ "effect" mới đi với "on"!' },
+    { id: 'pt5', cat: '[U] Không đếm được', s: 'The university bought modern laboratory ___ last semester.', opts: ['equipment', 'equipments', 'an equipment', 'several equipments'], ans: 'equipment', exp: '"equipment" là [U] — dùng "pieces of equipment" nếu muốn đếm số lượng.' },
+    { id: 'pt6', cat: 'Giới từ', s: 'Low-income families often lack equal access ___ quality healthcare.', opts: ['to', 'with', 'for', 'into'], ans: 'to', exp: 'Danh từ "access" luôn đi với giới từ "TO" (access to education/healthcare).' },
+    { id: 'pt7', cat: '[T] Động từ', s: 'In her essay, she emphasized ___ the role of early reading.', opts: ['(không giới từ)', 'on', 'about', 'for'], ans: '(không giới từ)', exp: '"emphasize" [T] + O trực tiếp. Chỉ danh từ "emphasis" mới đi với "on" (put emphasis on).' },
+    { id: 'pt8', cat: '[U] Không đếm được', s: 'Scientists conducted extensive ___ on microplastics in rivers.', opts: ['research', 'researches', 'a research', 'many research'], ans: 'research', exp: '"research" là [U] — dùng "conduct research" hoặc "a study / studies".' },
+    { id: 'pt9', cat: 'Giới từ', s: 'Excessive sugar intake is detrimental ___ long-term dental health.', opts: ['to', 'for', 'with', 'on'], ans: 'to', exp: 'Collocation vàng: "be detrimental TO" (có hại cho).' },
+    { id: 'pt10', cat: '[T] Động từ', s: 'The speaker briefly mentioned ___ the rising cost of urban housing.', opts: ['(không giới từ)', 'about', 'on', 'to'], ans: '(không giới từ)', exp: '"mention" là ngoại động từ [T]: mention a problem (không dùng "mention about").' },
+    { id: 'pt11', cat: '[U] Không đếm được', s: 'Good career ___ can save graduates years of trial and error.', opts: ['advice', 'advices', 'an advice', 'many advices'], ans: 'advice', exp: '"advice" là [U] — muốn đếm dùng "a piece of advice".' },
+    { id: 'pt12', cat: 'Giới từ', s: 'Small businesses must comply ___ strict local safety regulations.', opts: ['with', 'to', 'for', 'on'], ans: 'with', exp: 'Cụm cố định: "comply WITH" (tuân thủ).' },
+    { id: 'pt13', cat: 'Giới từ', s: 'Most coastal towns rely heavily ___ seasonal tourism revenue.', opts: ['on', 'of', 'in', 'with'], ans: 'on', exp: 'Cụm cố định: "rely ON / depend ON" (tuyệt đối không dùng "depend of").' },
+    { id: 'pt14', cat: '[U] Không đếm được', s: 'Heavy city ___ delays morning buses by up to forty minutes.', opts: ['traffic', 'traffics', 'a traffic', 'many traffic'], ans: 'traffic', exp: '"traffic" là [U] — dùng "heavy traffic" hoặc "traffic jams" (đếm được).' },
+    { id: 'pt15', cat: 'Giới từ', s: 'Elderly citizens are particularly vulnerable ___ extreme heatwaves.', opts: ['to', 'for', 'with', 'of'], ans: 'to', exp: 'Cụm chuẩn: "be vulnerable TO" (dễ bị tổn thương trước).' },
+    { id: 'pt16', cat: '[T] Động từ', s: 'The train finally reached ___ the central station at midnight.', opts: ['(không giới từ)', 'to', 'at', 'in'], ans: '(không giới từ)', exp: '"reach" là [T] + địa điểm trực tiếp (không có "to/at"). Khác với "arrive at/in".' },
+    { id: 'pt17', cat: '[U] Không đếm được', s: 'Students have made remarkable ___ in writing coherence this month.', opts: ['progress', 'progresses', 'a progress', 'many progresses'], ans: 'progress', exp: '"progress" là [U] — dùng "make significant progress".' },
+    { id: 'pt18', cat: 'Giới từ', s: 'There is still no simple solution ___ affordable city housing.', opts: ['to', 'for', 'of', 'with'], ans: 'to', exp: 'Danh từ "solution / answer / key" luôn đi với giới từ "TO".' },
+    { id: 'pt19', cat: '[T] Động từ', s: 'When we entered ___ the lecture hall, the debate had started.', opts: ['(không giới từ)', 'into', 'to', 'inside of'], ans: '(không giới từ)', exp: '"enter" (bước vào nơi chốn) là [T] không giới từ. Chỉ dùng "enter into" khi ký thỏa thuận/hợp đồng!' },
+    { id: 'pt20', cat: '[U] Không đếm được', s: 'Affordable student ___ near campuses is increasingly scarce.', opts: ['accommodation', 'accommodations (Anh)', 'an accommodation', 'many accommodation'], ans: 'accommodation', exp: 'Trong IELTS Anh-Anh (UK), "accommodation" luôn là [U] không thêm -s.' },
+    { id: 'pt21', cat: 'Giới từ', s: 'Many commuters prefer cycling ___ driving during rush hour.', opts: ['to', 'than', 'over than', 'from'], ans: 'to', exp: 'Cấu trúc chuẩn: "prefer A TO B" (tuyệt đối không dùng "prefer A than B").' },
+    { id: 'pt22', cat: '[U] Không đếm được', s: 'The police found compelling ___ linking emissions to local illness.', opts: ['evidence', 'evidences', 'an evidence', 'many evidences'], ans: 'evidence', exp: '"evidence" là [U] — dùng "compelling / clear evidence" (không thêm -s).' },
+    { id: 'pt23', cat: 'Giới từ', s: 'Governments should invest more ___ renewable energy infrastructure.', opts: ['in', 'on', 'into', 'for'], ans: 'in', exp: 'Cụm chuẩn: "invest money IN something" (đầu tư vào).' },
+    { id: 'pt24', cat: '[T] Động từ', s: 'The final course comprises ___ four modules and a research essay.', opts: ['(không giới từ)', 'of', 'with', 'from'], ans: '(không giới từ)', exp: '"comprise" [T] KHÔNG đi với "of" (khác với "consist of" và "be comprised of").' },
+    { id: 'pt25', cat: 'Giới từ', s: 'Poor urban planning often results ___ severe flooding during storms.', opts: ['in', 'from', 'to', 'into'], ans: 'in', exp: '"result IN" = dẫn đến kết quả. Phân biệt "result FROM" = bắt nguồn từ nguyên nhân!' },
+    { id: 'pt26', cat: 'Giới từ', s: 'The sudden drop in sales resulted ___ higher inflation rates.', opts: ['from', 'in', 'by', 'of'], ans: 'from', exp: '"result FROM" = xuất phát từ nguyên nhân (ngược hướng với "result in").' },
+    { id: 'pt27', cat: '[U] Không đếm được', s: 'She received constructive ___ from her IELTS speaking tutor.', opts: ['feedback', 'feedbacks', 'a feedback', 'many feedbacks'], ans: 'feedback', exp: '"feedback" là [U] — không bao giờ thêm -s.' },
+    { id: 'pt28', cat: 'Giới từ', s: 'Strict bans can prevent factories ___ dumping chemical waste.', opts: ['from', 'of', 'to', 'against'], ans: 'from', exp: 'Cấu trúc: "prevent somebody/something FROM + V-ing".' },
+    { id: 'pt29', cat: '[T] Động từ', s: 'Urban planners must approach ___ transport reform systematically.', opts: ['(không giới từ)', 'to', 'with', 'for'], ans: '(không giới từ)', exp: '"approach" khi là động từ [T] không dùng "to". Chỉ danh từ "approach" mới đi với "to" (an approach to).' },
+    { id: 'pt30', cat: 'Giới từ', s: 'Young graduates must quickly adapt ___ rapidly changing workplaces.', opts: ['to', 'with', 'for', 'in'], ans: 'to', exp: 'Cụm cố định: "adapt TO" (thích nghi với).' },
+    { id: 'pt31', cat: '[U] Không đếm được', s: 'Modern ___ enables remote teams to collaborate seamlessly.', opts: ['software', 'softwares', 'a software', 'many softwares'], ans: 'software', exp: '"software" là [U] — không thêm -s.' },
+    { id: 'pt32', cat: 'Giới từ', s: 'Local councils are responsible ___ maintaining public libraries.', opts: ['for', 'of', 'to', 'with'], ans: 'for', exp: 'Cụm cố định: "be responsible FOR + N/V-ing".' },
+    { id: 'pt33', cat: 'Giới từ', s: 'The survey showed a sharp rise ___ online grocery orders.', opts: ['in', 'of', 'on', 'for'], ans: 'in', exp: 'Task 1 mẫu: "a rise / increase / drop / decline IN + danh từ" (dùng "of" khi đi với con số!).' },
+    { id: 'pt34', cat: '[U] Không đếm được', s: 'Public ___ has deteriorated rapidly due to chronic underfunding.', opts: ['infrastructure', 'infrastructures', 'an infrastructure', 'many infrastructure'], ans: 'infrastructure', exp: '"infrastructure" thường dùng dạng [U] số ít trong IELTS Writing.' },
+    { id: 'pt35', cat: 'Giới từ', s: 'Consumers are increasingly aware ___ the carbon footprint of fast fashion.', opts: ['of', 'about', 'for', 'with'], ans: 'of', exp: 'Cụm cố định: "be aware OF" (nhận thức về).' }
+  ];
+
   function initPosAndWordFamilyLab() {
     const host = document.getElementById('vocab-poslab-view');
     if (!host) return;
@@ -302,6 +367,9 @@
     let drillMode = 'quiz';
     let drillStreak = 0;
     let drillDone = loadJson(LS_POS_DONE, {});
+    let ptIdx = 0;
+    let ptStreak = 0;
+    let ptDone = loadJson(LS_PREPTRAP_DONE, {});
 
     function render() {
       const allV = getVocabAll();
@@ -311,6 +379,7 @@
         posCounts[p] = (posCounts[p] || 0) + 1;
       });
       const doneCount = Object.keys(drillDone).length;
+      const ptDoneCount = Object.keys(ptDone).length;
 
       let panelHtml = '';
       if (subTab === 'map') {
@@ -432,6 +501,54 @@
               <button type="button" id="v39PfNext" class="px-3.5 py-1.5 rounded-lg bg-teal-700 text-white text-xs font-bold hover:bg-teal-800">Câu tiếp →</button>
             </div>
           </div>`;
+      } else if (subTab === 'preptrap') {
+        const pt = PREP_TRAP_DRILLS[ptIdx % PREP_TRAP_DRILLS.length];
+        panelHtml = `
+          <div class="space-y-4">
+            <div class="surface-card p-5 space-y-4 max-w-3xl mx-auto border-l-4 border-amber-500">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div class="flex items-center gap-2 flex-wrap">
+                  <span class="font-mono text-[10.5px] font-bold px-2 py-0.5 rounded bg-amber-100 text-amber-900 dark:bg-amber-900/50 dark:text-amber-200">${escHtml(pt.cat)} · Câu ${ptIdx + 1}/${PREP_TRAP_DRILLS.length}</span>
+                  <span class="font-mono text-[10.5px] font-bold px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 dark:bg-emerald-900/50 dark:text-emerald-200">✓ Đã làm ${ptDoneCount}/${PREP_TRAP_DRILLS.length}</span>
+                  <span class="font-mono text-[10.5px] font-bold px-2 py-0.5 rounded bg-rose-100 text-rose-800 dark:bg-rose-900/50 dark:text-rose-200">🔥 Chuỗi ${ptStreak}</span>
+                </div>
+              </div>
+              <div class="p-4 rounded-xl surface-muted border space-y-2" style="border-color:var(--border-subtle)">
+                <div class="text-[11px] font-bold text-amber-800 dark:text-amber-300">⚠️ Chọn đáp án đúng để né bẫy ngữ pháp Cambridge ([C]/[U], [T] cấm giới từ, hoặc giới từ đi kèm):</div>
+                <div class="font-serif text-lg leading-relaxed">${escHtml(pt.s).replace('___', '<span class="inline-block px-3 py-0.5 mx-1 rounded bg-amber-100 text-amber-900 dark:bg-amber-900/50 dark:text-amber-200 font-mono font-bold">______</span>')}</div>
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                ${pt.opts.map(opt => `<button type="button" data-ptopt="${escHtml(opt)}" class="p-3 rounded-xl surface-card border text-left font-mono text-sm font-semibold hover:border-amber-600 transition" style="border-color:var(--border-subtle)">${escHtml(opt)}</button>`).join('')}
+              </div>
+              <div id="v40PtFeedback" class="hidden p-3.5 rounded-xl text-xs leading-relaxed"></div>
+              <div class="flex items-center justify-between pt-1">
+                <button type="button" id="v40PtPrev" class="px-3 py-1.5 rounded-lg surface-muted text-xs font-semibold">← Câu trước</button>
+                <button type="button" id="v40PtHear" class="px-3 py-1.5 rounded-lg bg-teal-50 text-teal-800 dark:bg-teal-900/40 dark:text-teal-200 text-xs font-semibold">🔊 Nghe câu chuẩn</button>
+                <button type="button" id="v40PtNext" class="px-3.5 py-1.5 rounded-lg bg-teal-700 text-white text-xs font-bold hover:bg-teal-800">Câu tiếp →</button>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-3.5 text-xs">
+              <details class="v40-acc surface-card p-3.5 border-l-4 border-rose-500" open>
+                <summary class="font-bold cursor-pointer">🚫 Top 30 Danh từ [U] cấm thêm -s</summary>
+                <div class="pt-2.5 flex flex-wrap gap-1.5">
+                  ${PREP_TRAP_UNCOUNT.map(u => `<button type="button" data-wf-say="${escHtml(u)}" class="px-2 py-0.5 rounded bg-rose-50 text-rose-800 dark:bg-rose-950/40 dark:text-rose-200 font-mono text-[11px] font-semibold hover:opacity-80">🔊 ${escHtml(u)}</button>`).join('')}
+                </div>
+              </details>
+              <details class="v40-acc surface-card p-3.5 border-l-4 border-amber-500" open>
+                <summary class="font-bold cursor-pointer">⛔ Top 20 Động từ [T] cấm giới từ thừa</summary>
+                <div class="pt-2.5 space-y-1 max-h-60 overflow-y-auto pr-1">
+                  ${PREP_TRAP_TRANSITIVE.map(([v, bad]) => `<div class="flex items-center justify-between gap-2 py-1 border-b text-[11px]" style="border-color:var(--border-subtle)"><button type="button" data-wf-say="${escHtml(v)}" class="font-mono font-bold text-teal-800 dark:text-teal-200">✓ ${escHtml(v)} + O</button><span class="text-rose-600 dark:text-rose-400 line-through font-mono">${escHtml(v)} ${escHtml(bad)}</span></div>`).join('')}
+                </div>
+              </details>
+              <details class="v40-acc surface-card p-3.5 border-l-4 border-sky-500" open>
+                <summary class="font-bold cursor-pointer">🔗 Top 30 Cụm Giới Từ Vàng IELTS</summary>
+                <div class="pt-2.5 flex flex-wrap gap-1.5">
+                  ${PREP_TRAP_DEPS.map(dep => `<span class="px-2 py-1 rounded bg-sky-50 text-sky-900 dark:bg-sky-950/40 dark:text-sky-200 font-mono text-[10.5px] font-semibold">${escHtml(dep)}</span>`).join('')}
+                </div>
+              </details>
+            </div>
+          </div>`;
       } else {
         // Tab D: MochiMochi 5-Level Memory Depth
         const rawSt = loadJson(LS_STATE_KEY, {});
@@ -489,14 +606,15 @@
         <div class="surface-card p-4 space-y-3 border-l-4 border-indigo-600">
           <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-2">
             <div>
-              <span class="font-mono text-[10px] font-bold px-2 py-0.5 rounded bg-indigo-100 text-indigo-800 dark:bg-indigo-900/50 dark:text-indigo-200">POS &amp; WORD FAMILY STUDIO · CHUẨN CAMBRIDGE × MOCHI</span>
-              <h3 class="font-serif text-lg font-bold mt-1">🔤 Chuyên Sâu Từ Loại, 130+ Gia Đình Từ &amp; Bài Tập Word Form</h3>
+              <span class="font-mono text-[10px] font-bold px-2 py-0.5 rounded bg-indigo-100 text-indigo-800 dark:bg-indigo-900/50 dark:text-indigo-200">POS &amp; WORD FAMILY STUDIO v40 · CHUẨN CAMBRIDGE × MOCHI</span>
+              <h3 class="font-serif text-lg font-bold mt-1">🔤 Chuyên Sâu Từ Loại, 130+ Gia Đình Từ, Word Form &amp; Bẫy [C]/[U]</h3>
             </div>
           </div>
           <div class="v39-subtablist" role="tablist" aria-label="Phân mục Từ loại và Gia đình từ">
             <button type="button" role="tab" aria-selected="${subTab === 'map'}" data-possub="map" class="v39-subtab">🧭 Bản đồ 8 Từ loại</button>
             <button type="button" role="tab" aria-selected="${subTab === 'family'}" data-possub="family" class="v39-subtab">🌳 Gia đình từ (${WORD_FAMILY_MATRIX.length}+)</button>
-            <button type="button" role="tab" aria-selected="${subTab === 'drill'}" data-possub="drill" class="v39-subtab">🎯 Bài tập Word Form (${doneCount}/${WORD_FORM_DRILLS.length})</button>
+            <button type="button" role="tab" aria-selected="${subTab === 'drill'}" data-possub="drill" class="v39-subtab">🎯 Word Form (${doneCount}/${WORD_FORM_DRILLS.length})</button>
+            <button type="button" role="tab" aria-selected="${subTab === 'preptrap'}" data-possub="preptrap" class="v39-subtab">🔗 Bẫy [C]/[U] &amp; Giới Từ (${ptDoneCount}/${PREP_TRAP_DRILLS.length})</button>
             <button type="button" role="tab" aria-selected="${subTab === 'mochi'}" data-possub="mochi" class="v39-subtab">📊 5 Cấp nhớ Mochi</button>
           </div>
         </div>
@@ -578,6 +696,49 @@
         safeSpeak(d.s.replace('___', d.ans), 'en-GB', 0.9);
       });
 
+      // v40: [C]/[U], [T] & Dependent Preposition Trap Drill handlers
+      host.querySelectorAll('[data-ptopt]').forEach(b => b.addEventListener('click', () => {
+        const pt = PREP_TRAP_DRILLS[ptIdx % PREP_TRAP_DRILLS.length];
+        const picked = b.dataset.ptopt;
+        const ok = picked === pt.ans;
+        const fb = host.querySelector('#v40PtFeedback');
+        const spokenSentence = pt.s.replace('___', pt.ans === '(không giới từ)' ? '' : pt.ans).replace(/\s+/g, ' ').trim();
+        host.querySelectorAll('[data-ptopt]').forEach(x => {
+          if (x.dataset.ptopt === pt.ans) x.classList.add('border-emerald-600', 'bg-emerald-50', 'dark:bg-emerald-900/30');
+        });
+        if (ok) {
+          ptStreak++;
+          const first = !ptDone[pt.id];
+          if (first) {
+            ptDone[pt.id] = 1;
+            saveJson(LS_PREPTRAP_DONE, ptDone);
+            safeAddXp(10);
+          }
+          if (fb) {
+            fb.className = 'p-3.5 rounded-xl text-xs bg-emerald-50 text-emerald-900 dark:bg-emerald-900/30 dark:text-emerald-200 border border-emerald-300 dark:border-emerald-700 leading-relaxed';
+            fb.innerHTML = `✅ <strong>Chính xác!${first ? ' (+10 XP)' : ''}</strong> — ${escHtml(pt.exp)}<br/>Câu chuẩn: <em class="font-semibold">"${escHtml(spokenSentence)}"</em>`;
+          }
+          safeSpeak(spokenSentence, 'en-GB', 0.92);
+        } else {
+          ptStreak = 0;
+          b.classList.add('border-rose-500', 'bg-rose-50', 'dark:bg-rose-900/30');
+          if (fb) {
+            fb.className = 'p-3.5 rounded-xl text-xs bg-rose-50 text-rose-900 dark:bg-rose-900/30 dark:text-rose-200 border border-rose-300 dark:border-rose-700 leading-relaxed';
+            fb.innerHTML = `❌ <strong>Bị dính bẫy rồi!</strong> Đáp án đúng là <strong>${escHtml(pt.ans)}</strong>. ${escHtml(pt.exp)}`;
+          }
+        }
+      }));
+      const ptPrev = host.querySelector('#v40PtPrev');
+      if (ptPrev) ptPrev.addEventListener('click', () => { ptIdx = (ptIdx - 1 + PREP_TRAP_DRILLS.length) % PREP_TRAP_DRILLS.length; render(); });
+      const ptNext = host.querySelector('#v40PtNext');
+      if (ptNext) ptNext.addEventListener('click', () => { ptIdx = (ptIdx + 1) % PREP_TRAP_DRILLS.length; render(); });
+      const ptHear = host.querySelector('#v40PtHear');
+      if (ptHear) ptHear.addEventListener('click', () => {
+        const pt = PREP_TRAP_DRILLS[ptIdx % PREP_TRAP_DRILLS.length];
+        const spokenSentence = pt.s.replace('___', pt.ans === '(không giới từ)' ? '' : pt.ans).replace(/\s+/g, ' ').trim();
+        safeSpeak(spokenSentence, 'en-GB', 0.9);
+      });
+
       const goldenBtn = host.querySelector('#v39GoldenReviewBtn');
       if (goldenBtn) goldenBtn.addEventListener('click', () => {
         const dueChk = document.getElementById('filterDueOnly');
@@ -601,11 +762,28 @@
       if (e.target === dlg) dlg.close();
     });
 
+    function estimateSyllables(word) {
+      const first = String(word || '').toLowerCase().trim().split(/\s+/)[0].replace(/[^a-z]/g, '');
+      if (!first) return 0;
+      if (first.length <= 3) return 1;
+      const cleaned = first.replace(/(?:[^laeiouy]es|ed|[^laeiouy]e)$/, '').replace(/^y/, '');
+      const m = cleaned.match(/[aeiouy]{1,2}/g);
+      return Math.max(1, m ? m.length : 1);
+    }
+
     window.openWordDetailModal = (w) => {
       if (!w) return;
       const pm = (typeof window.getPosMeta === 'function') ? window.getPosMeta(w) : { code: w.pos || 'n', label: w.pos || 'Word', cls: 'surface-muted' };
+      const rm = (typeof window.getRegMeta === 'function') ? window.getRegMeta(w) : { code: w.reg || 'core', label: '🌐 4 Kỹ năng', cls: 'v40-reg-core' };
       const st = loadJson(LS_STATE_KEY, {});
       const isStarred = !!(st.starred && st.starred[w.id]);
+      const syll = estimateSyllables(w.word);
+      const isMulti = /\s/.test(String(w.word || '').trim());
+      const regAdvice = rm.code === 'academic'
+        ? '🎓 Dùng tốt cho IELTS Writing Academic (Task 1 & Task 2) và Reading học thuật.'
+        : rm.code === 'spoken'
+          ? '🗣️ Chỉ dùng cho Speaking — tránh đưa trực tiếp vào Writing Task 2 để không bị trừ LR văn phong!'
+          : '🌐 Từ vựng nền tảng đa năng — dùng tự nhiên ở cả 4 kỹ năng IELTS.';
 
       const familyHtml = w.family
         ? w.family.split('·').map(seg => {
@@ -625,11 +803,16 @@
             <div class="space-y-1">
               <div class="flex flex-wrap items-center gap-1.5">
                 <span class="font-mono text-[10px] font-bold px-2 py-0.5 rounded bg-white/20">${escHtml(pm.label)}</span>
+                ${w.gram ? `<span class="font-mono text-[10px] font-bold px-2 py-0.5 rounded bg-sky-300/25 text-sky-100 border border-sky-200/30">${escHtml(w.gram)}</span>` : ''}
                 <span class="font-mono text-[10px] font-bold px-2 py-0.5 rounded bg-amber-400 text-slate-950">Band ${escHtml(w.band)}</span>
+                <span class="text-[10px] font-bold px-2 py-0.5 rounded ${rm.code === 'spoken' ? 'bg-rose-500/80 text-white' : rm.code === 'academic' ? 'bg-emerald-500/80 text-white' : 'bg-white/20 text-white'}">${escHtml(rm.label)}</span>
                 <span class="text-[10px] opacity-85">${escHtml(w.topic)}</span>
               </div>
               <h3 class="font-serif text-2xl sm:text-3xl font-bold leading-tight">${escHtml(w.word)}</h3>
-              <div class="font-mono text-xs text-teal-100">${escHtml(w.ipa || 'Nhấn loa để nghe phát âm chuẩn')}</div>
+              <div class="flex flex-wrap items-center gap-2 font-mono text-xs text-teal-100">
+                <span>${escHtml(w.ipa || 'Nhấn loa để nghe phát âm chuẩn')}</span>
+                ${!isMulti && syll > 0 ? `<span class="px-1.5 py-0.5 rounded bg-white/15 text-[10px]">🎵 ~${syll} âm tiết${syll >= 3 ? ' (lưu ý trọng âm ˈ)' : ''}</span>` : ''}
+              </div>
             </div>
             <button type="button" id="v39MdClose" aria-label="Đóng" class="w-8 h-8 rounded-lg bg-white/15 hover:bg-white/25 font-bold text-sm">✕</button>
           </div>
@@ -643,9 +826,10 @@
               <button type="button" id="v39MdStar" class="ml-auto px-3 py-1.5 rounded-lg ${isStarred ? 'bg-amber-400 text-slate-950' : 'surface-muted'} font-bold">${isStarred ? '★ Đã lưu' : '☆ Lưu SRS'}</button>
             </div>
 
-            <div class="p-3 rounded-xl surface-muted border" style="border-color:var(--border-subtle)">
-              <div class="text-[10px] font-mono uppercase text-muted">Nghĩa tiếng Việt</div>
-              <div class="text-sm font-bold text-teal-800 dark:text-teal-200 mt-0.5">${escHtml(w.meaning)}</div>
+            <div class="p-3 rounded-xl surface-muted border space-y-1.5" style="border-color:var(--border-subtle)">
+              <div class="text-[10px] font-mono uppercase text-muted">Nghĩa tiếng Việt &amp; Hướng dẫn văn phong (Register)</div>
+              <div class="text-sm font-bold text-teal-800 dark:text-teal-200">${escHtml(w.meaning)}</div>
+              <div class="text-[11px] font-medium ${rm.code === 'spoken' ? 'text-rose-700 dark:text-rose-300' : rm.code === 'academic' ? 'text-emerald-700 dark:text-emerald-300' : 'text-muted'}">${escHtml(regAdvice)}</div>
             </div>
 
             <div class="space-y-1.5">
@@ -653,7 +837,7 @@
               <div class="space-y-1.5">${familyHtml}</div>
             </div>
 
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
               <div class="p-2.5 rounded-xl surface-muted">
                 <div class="text-[10px] font-mono uppercase text-muted">Collocation ăn điểm</div>
                 <div class="font-semibold mt-0.5">${escHtml(w.col || '—')}</div>
@@ -661,6 +845,10 @@
               <div class="p-2.5 rounded-xl surface-muted">
                 <div class="text-[10px] font-mono uppercase text-muted">Đồng nghĩa / Paraphrase</div>
                 <div class="font-semibold mt-0.5">${escHtml(w.syn || '—')}</div>
+              </div>
+              <div class="p-2.5 rounded-xl surface-muted border border-rose-200/60 dark:border-rose-900/50">
+                <div class="text-[10px] font-mono uppercase text-rose-700 dark:text-rose-300 font-bold">↔ Trái nghĩa (Antonym)</div>
+                <div class="font-semibold mt-0.5">${w.ant ? `<button type="button" data-md-fam="${escHtml(String(w.ant).split(/[,/]/)[0].trim())}" class="text-left hover:underline text-rose-800 dark:text-rose-200">🔊 ${escHtml(w.ant)}</button>` : '—'}</div>
               </div>
             </div>
 
@@ -674,6 +862,10 @@
             </div>` : ''}
 
             ${w.tip ? `<div class="p-2.5 rounded-xl bg-amber-50/70 dark:bg-amber-950/25 border border-amber-200 dark:border-amber-800/60 leading-relaxed">💡 ${escHtml(w.tip)}</div>` : ''}
+
+            <button type="button" id="v40MdAskAiBtn" class="w-full py-2.5 px-4 rounded-xl bg-gradient-to-r from-[#0F4C4F] to-[#1D7A5E] hover:opacity-95 text-white font-bold text-xs flex items-center justify-center gap-2 shadow-sm transition">
+              🎓 Nhờ Thầy AI đặt 3 câu Band 5.5 → 7.0 → 8.5 cho "${escHtml(w.word)}"
+            </button>
           </div>
         </div>
       `;
@@ -693,6 +885,21 @@
         const nowS = !!(cur.starred && cur.starred[w.id]);
         starBtn.textContent = nowS ? '★ Đã lưu' : '☆ Lưu SRS';
         starBtn.className = `ml-auto px-3 py-1.5 rounded-lg ${nowS ? 'bg-amber-400 text-slate-950' : 'surface-muted'} font-bold`;
+      };
+      const aiBtn = dlg.querySelector('#v40MdAskAiBtn');
+      if (aiBtn) aiBtn.onclick = () => {
+        dlg.close();
+        const modal = document.getElementById('aiTutorModal');
+        const tabChat = document.getElementById('tutorTabChat');
+        const inp = document.getElementById('tutorChatInput');
+        const form = document.getElementById('tutorChatForm');
+        if (modal) modal.classList.remove('hidden');
+        if (tabChat) tabChat.click();
+        if (inp && form) {
+          inp.value = `Thầy đặt 3 câu nâng band cho từ ${w.word}`;
+          if (typeof form.requestSubmit === 'function') form.requestSubmit();
+          else form.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
+        }
       };
       if (typeof dlg.showModal === 'function') dlg.showModal();
       else dlg.setAttribute('open', '');
@@ -917,17 +1124,73 @@
 
       const goodBox = document.getElementById('essayGoodWordsBox');
       if (goodBox) {
+        // v40: Auto-Polished Band 8.0 Preview (fixes common VN grammar traps & upgrades weak words)
+        let polished = raw;
+        polished = polished.replace(/\b(although|even though|though)\b([^.?!]{1,120}),?\s*\bbut\b\s*/gi, '$1$2, ');
+        polished = polished.replace(/\bbecause\b([^.?!]{1,120}),?\s*\bso\b\s*/gi, 'Because$1, ');
+        polished = polished.replace(/\bin nowadays\b/gi, 'Nowadays');
+        polished = polished.replace(/\bmany peoples\b/gi, 'many individuals');
+        polished = polished.replace(/\bpeoples are\b/gi, 'people are');
+        polished = polished.replace(/\bmore\s+(easier|better|worse|cheaper|bigger|higher|lower|faster|slower|stronger|weaker)\b/gi, '$1');
+        polished = polished.replace(/\bi am not agree\b/gi, 'I disagree');
+        polished = polished.replace(/\bi am agree\b/gi, 'I concur');
+        polished = polished.replace(/\bdepend of\b/gi, 'rely on');
+        polished = polished.replace(/\bdiscuss about\b/gi, 'discuss');
+        polished = polished.replace(/\bcan able to\b/gi, 'can');
+        polished = polished.replace(/(^|[.!?]\s+)have\s+(many|a lot of|several|some)\b/gi, '$1There are $2');
+        polished = polished.replace(/\baccording to me\b/gi, 'From my perspective');
+        polished = polished.replace(/\bmore and more\b/gi, 'an increasing number of');
+        polished = polished.replace(/\bmake a research\b/gi, 'conduct research');
+        polished = polished.replace(/\bdo a mistake\b/gi, 'make a mistake');
+        polished = polished.replace(/\bbig rain\b/gi, 'heavy rain');
+        const expandMap = { "don't": 'do not', "can't": 'cannot', "won't": 'will not', "isn't": 'is not', "aren't": 'are not', "doesn't": 'does not', "didn't": 'did not', "wouldn't": 'would not', "couldn't": 'could not', "shouldn't": 'should not', "it's": 'it is', "that's": 'that is' };
+        Object.entries(expandMap).forEach(([k, v]) => {
+          polished = polished.replace(new RegExp(`\\b${k}\\b`, 'gi'), v);
+        });
+        polished = polished.replace(/(?:^|([\s,(]))i(?=[\s,.!?])/g, '$1I');
+        foundWeak.slice(0, 14).forEach(([ww, sug]) => {
+          const esc = ww.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+          const firstSug = sug.split('/')[0].trim();
+          polished = polished.replace(new RegExp(`\\b${esc}\\b`, 'i'), firstSug);
+        });
+        const changedPolish = polished.trim() !== raw.trim();
+
         goodBox.innerHTML = `
-          <div class="pt-2 space-y-1.5">
+          <div class="pt-2 space-y-2.5">
             <div class="text-[11px] text-muted font-mono">Độ dài: <strong>${wc}/${target}</strong> từ · Đoạn: <strong>${paras}</strong> · TB từ/câu: <strong>${avgLen.toFixed(1)}</strong> · Câu phức: <strong>${complexCount}</strong> · Đa dạng từ (TTR): <strong>${Math.round(ttr * 100)}%</strong></div>
             ${foundGood.length
               ? `<div class="font-semibold text-emerald-700 dark:text-emerald-300">Cụm Band 7.5+ đã dùng (${foundGood.length}):</div><div class="flex flex-wrap gap-1">${foundGood.map(w => `<span class="essay-hl-good">${escHtml(w)}</span>`).join('')}</div>`
               : `<div class="text-muted">Gợi ý: Bổ sung cụm nối học thuật như <em>Moreover, Conversely, mitigate, imperative, is likely to</em>.</div>`}
-            <div class="pt-2">
-              <div class="text-[10.5px] font-bold uppercase text-muted mb-1">📄 Bài viết đã chấm lỗi trực tiếp (rê chuột vào gạch lượn sóng đỏ để xem cách sửa):</div>
-              <div class="p-3 rounded-xl surface-muted border text-xs leading-7 font-serif" style="border-color:var(--border-subtle)">${annotated}</div>
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-2.5 pt-1">
+              <div>
+                <div class="text-[10.5px] font-bold uppercase text-muted mb-1">📄 Bài viết đã chấm lỗi trực tiếp (rê chuột xem cách sửa):</div>
+                <div class="p-3 rounded-xl surface-muted border text-xs leading-7 font-serif max-h-60 overflow-y-auto" style="border-color:var(--border-subtle)">${annotated}</div>
+              </div>
+              <div class="space-y-1.5">
+                <div class="flex flex-wrap items-center justify-between gap-1">
+                  <span class="text-[10.5px] font-bold uppercase text-emerald-700 dark:text-emerald-300">✨ Bản Gọt Lỗi &amp; Nâng Cấp Tự Động (Band 8.0 Preview)</span>
+                  <div class="flex gap-1">
+                    <button type="button" id="v40ApplyPolishBtn" class="px-2 py-0.5 rounded bg-emerald-700 text-white text-[10.5px] font-bold hover:bg-emerald-800">📋 Áp dụng vào khung viết</button>
+                    <button type="button" id="v40ListenPolishBtn" class="px-2 py-0.5 rounded surface-muted text-[10.5px] font-semibold">🔊 Nghe bản nâng cấp</button>
+                  </div>
+                </div>
+                <div class="p-3 rounded-xl bg-emerald-50/70 dark:bg-emerald-950/30 border border-emerald-200 dark:border-emerald-800 text-xs leading-7 font-serif max-h-60 overflow-y-auto whitespace-pre-wrap">${escHtml(polished)}</div>
+                ${!changedPolish ? '<div class="text-[10.5px] text-emerald-700 dark:text-emerald-300">✓ Bài viết đã khá sạch lỗi mẫu & từ yếu cơ bản!</div>' : ''}
+              </div>
             </div>
           </div>`;
+
+        const applyBtn = goodBox.querySelector('#v40ApplyPolishBtn');
+        if (applyBtn) applyBtn.onclick = () => {
+          const area = document.getElementById('writeArea');
+          if (!area) return;
+          area.value = polished;
+          area.dispatchEvent(new Event('input'));
+          window.v39AnalyzeEssayPro(area.value.trim(), wp);
+          safeToast('Đã áp dụng bản gọt lỗi & nâng cấp Band 8.0 vào khung viết!', 'success');
+        };
+        const listenBtn = goodBox.querySelector('#v40ListenPolishBtn');
+        if (listenBtn) listenBtn.onclick = () => safeSpeak(polished.slice(0, 1200), 'en-GB', 0.92);
       }
 
       box.classList.remove('hidden');
@@ -1254,6 +1517,21 @@
     let prepTimer = null;
     let prepLeft = 60;
     let recObj = null;
+    let ppfNotes = { past: '', present: '', action: '', future: '' };
+    const SPEAK_IDIOMS = [
+      'to be honest, it was a real eye-opener',
+      'at first, it felt like climbing a steep hill',
+      'it has really stood me in good stead',
+      'little by little, it became second nature'
+    ];
+
+    function highlightEndings(text) {
+      return escHtml(text || '').replace(/\b([A-Za-z]{2,})(ed|s|t|k)\b/g, (m, stem, end) => {
+        const lower = m.toLowerCase();
+        if (['is', 'as', 'it', 'at', 'was', 'has', 'his', 'its', 'but', 'not', 'yet', 'out', 'that', 'what', 'this'].includes(lower)) return m;
+        return `<span class="v40-end-sound" title="Chú ý bật rõ âm cuối /-${end}/">${stem}<u class="font-extrabold text-amber-700 dark:text-amber-300 decoration-2">${end}</u></span>`;
+      });
+    }
 
     function scoreSpeaking(text, durSec) {
       const words = (text.match(/[A-Za-z'-]+/g) || []);
@@ -1264,6 +1542,7 @@
       const ttr = uniq / wc;
       const fillers = (text.match(/\b(um|uh|er|erm|like|you know)\b/gi) || []).length;
       const complex = (text.match(/\b(although|however|whereas|because|which|who|if|while|moreover|therefore|actually|honestly|to be honest)\b/gi) || []).length;
+      const endingCount = (text.match(/\b[A-Za-z]{3,}(?:ed|s|t|k)\b/gi) || []).length;
 
       let fc = 5.5 + (wc >= 35 ? 1.0 : 0) + (wpm >= 110 && wpm <= 165 ? 1.0 : 0) - Math.min(1.5, fillers * 0.35);
       let lr = 5.5 + (ttr >= 0.65 ? 1.0 : 0.3) + (complex >= 2 ? 0.5 : 0);
@@ -1273,7 +1552,7 @@
       lr = roundHalfBand(Math.min(8.5, Math.max(4.0, lr)));
       gra = roundHalfBand(Math.min(8.5, Math.max(4.0, gra)));
       pr = roundHalfBand(Math.min(8.5, Math.max(4.0, pr)));
-      return { fc, lr, gra, pr, ov: roundHalfBand((fc + lr + gra + pr) / 4), wc, wpm, fillers, ttr: Math.round(ttr * 100), complex };
+      return { fc, lr, gra, pr, ov: roundHalfBand((fc + lr + gra + pr) / 4), wc, wpm, fillers, ttr: Math.round(ttr * 100), complex, endingCount };
     }
 
     function render(report = null) {
@@ -1282,8 +1561,8 @@
       host.innerHTML = `
         <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-2">
           <div>
-            <span class="font-mono text-[10px] font-bold px-2 py-0.5 rounded bg-rose-100 text-rose-800 dark:bg-rose-900/50 dark:text-rose-200">VIRTUAL SPEAKING ROOM · PREP.VN STYLE</span>
-            <h3 class="font-serif text-lg font-bold mt-1">🎤 Phòng Thi Nói Ảo (Giám Khảo Hỏi &amp; Chấm 4 Tiêu Chí)</h3>
+            <span class="font-mono text-[10px] font-bold px-2 py-0.5 rounded bg-rose-100 text-rose-800 dark:bg-rose-900/50 dark:text-rose-200">VIRTUAL SPEAKING ROOM v40 · PREP.VN STYLE</span>
+            <h3 class="font-serif text-lg font-bold mt-1">🎤 Phòng Thi Nói Ảo (Giám Khảo Hỏi, Mind-Map PPF &amp; Radar Âm Cuối)</h3>
           </div>
           <div class="flex gap-1.5">
             ${[1, 2, 3].map(p => `<button type="button" data-vs-part="${p}" class="v38-pill ${p === part ? 'active' : ''}">Part ${p}</button>`).join('')}
@@ -1301,6 +1580,24 @@
           </div>
           <div class="font-serif text-sm sm:text-base font-bold leading-snug">${escHtml(cur.q)}</div>
         </div>
+
+        ${part === 2 ? `
+          <div class="p-3.5 rounded-xl bg-amber-50/70 dark:bg-amber-950/25 border border-amber-200 dark:border-amber-800/60 space-y-2.5 text-xs">
+            <div class="flex flex-wrap items-center justify-between gap-1">
+              <span class="font-bold text-amber-900 dark:text-amber-200">🗺️ Nháp Mind-Map 1 phút (PPF × 5W1H) — ghim khi đang nói:</span>
+              <span class="text-[10px] font-mono text-muted">Chỉ ghi từ khóa, không viết nguyên câu</span>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2">
+              <input data-ppf="past" value="${escHtml(ppfNotes.past)}" placeholder="⏪ Past (When/Where/Who)" class="px-2.5 py-1.5 rounded-lg surface-card border text-[11px]" style="border-color:var(--border-subtle)" />
+              <input data-ppf="present" value="${escHtml(ppfNotes.present)}" placeholder="🎯 Core (What skill/Why)" class="px-2.5 py-1.5 rounded-lg surface-card border text-[11px]" style="border-color:var(--border-subtle)" />
+              <input data-ppf="action" value="${escHtml(ppfNotes.action)}" placeholder="⚡ How / Challenge" class="px-2.5 py-1.5 rounded-lg surface-card border text-[11px]" style="border-color:var(--border-subtle)" />
+              <input data-ppf="future" value="${escHtml(ppfNotes.future)}" placeholder="🚀 Future / Feeling" class="px-2.5 py-1.5 rounded-lg surface-card border text-[11px]" style="border-color:var(--border-subtle)" />
+            </div>
+            <div class="flex flex-wrap items-center gap-1.5">
+              <span class="text-[10px] font-bold text-muted uppercase">Chèn Idiom Band 8.0:</span>
+              ${SPEAK_IDIOMS.map(id => `<button type="button" data-vs-idiom="${escHtml(id)}" class="px-2 py-0.5 rounded-full bg-white/85 dark:bg-slate-900/70 border border-amber-300 dark:border-amber-700 text-[10.5px] font-semibold hover:bg-amber-200 dark:hover:bg-amber-900/50 transition">+ "${escHtml(id)}"</button>`).join('')}
+            </div>
+          </div>` : ''}
 
         <div class="space-y-2">
           <textarea id="vsTranscript" rows="3" placeholder="Bấm '🎙 Bắt đầu nói' để gỡ băng giọng nói tự động, HOẶC tự gõ câu trả lời tiếng Anh của bạn tại đây để giám khảo chấm 4 tiêu chí..." class="w-full p-3 rounded-xl surface-card border text-xs sm:text-sm leading-relaxed" style="border-color:var(--border-subtle)">${escHtml(transcript)}</textarea>
@@ -1320,15 +1617,27 @@
               <div class="v39-band-card surface-muted"><div class="text-[9.5px] text-muted">GRA</div><div class="font-mono font-bold text-base">${report.gra.toFixed(1)}</div></div>
               <div class="v39-band-card surface-muted"><div class="text-[9.5px] text-muted">PR</div><div class="font-mono font-bold text-base">${report.pr.toFixed(1)}</div></div>
             </div>
-            <div class="text-[11px] font-mono text-muted">Số từ: <strong>${report.wc}</strong> · Tốc độ: <strong>${report.wpm} WPM</strong> (chuẩn 120–155) · Fillers: <strong>${report.fillers}</strong> · Đa dạng từ: <strong>${report.ttr}%</strong> · Từ nối/câu phức: <strong>${report.complex}</strong></div>
+            <div class="text-[11px] font-mono text-muted">Số từ: <strong>${report.wc}</strong> · Tốc độ: <strong>${report.wpm} WPM</strong> (chuẩn 120–155) · Fillers: <strong>${report.fillers}</strong> · Đa dạng từ: <strong>${report.ttr}%</strong> · Từ nối/câu phức: <strong>${report.complex}</strong> · Radar âm cuối: <strong>${report.endingCount} từ</strong></div>
+            <div class="p-3 rounded-xl surface-muted border text-xs space-y-1" style="border-color:var(--border-subtle)">
+              <div class="font-bold text-amber-800 dark:text-amber-300">🔊 Radar Âm Cuối (-s / -ed / -t / -k) trong bài nói của bạn:</div>
+              <div class="font-serif leading-relaxed">${highlightEndings(transcript)}</div>
+            </div>
             <div class="p-3 rounded-xl bg-emerald-50/70 dark:bg-emerald-950/30 border border-emerald-200 dark:border-emerald-800 text-xs space-y-1">
-              <div class="flex items-center justify-between"><strong class="text-emerald-800 dark:text-emerald-200">✨ Phiên bản nâng cấp Band 8.0+ tham khảo:</strong><button type="button" id="vsSayModel" class="px-2 py-0.5 rounded bg-emerald-700 text-white text-[10.5px] font-bold">🔊 Nghe</button></div>
-              <div class="font-serif italic leading-relaxed">"${escHtml(cur.model)}"</div>
+              <div class="flex items-center justify-between"><strong class="text-emerald-800 dark:text-emerald-200">✨ Phiên bản nâng cấp Band 8.0+ (đã đánh dấu âm cuối):</strong><button type="button" id="vsSayModel" class="px-2 py-0.5 rounded bg-emerald-700 text-white text-[10.5px] font-bold">🔊 Nghe</button></div>
+              <div class="font-serif italic leading-relaxed">"${highlightEndings(cur.model)}"</div>
             </div>
           </div>` : ''}
       `;
 
       host.querySelectorAll('[data-vs-part]').forEach(b => b.onclick = () => { part = Number(b.dataset.vsPart); qIdx = 0; transcript = ''; clearInterval(prepTimer); prepLeft = 60; render(); });
+      host.querySelectorAll('[data-ppf]').forEach(inp => inp.oninput = () => { ppfNotes[inp.dataset.ppf] = inp.value; });
+      host.querySelectorAll('[data-vs-idiom]').forEach(btn => btn.onclick = () => {
+        const taEl = host.querySelector('#vsTranscript');
+        const phrase = btn.dataset.vsIdiom;
+        transcript = (transcript ? transcript.trim() + ' ' : '') + phrase;
+        if (taEl) { taEl.value = transcript; taEl.focus(); }
+        safeToast('Đã chèn Idiom Band 8.0!', 'info');
+      });
       host.querySelector('#vsAskUk').onclick = () => safeSpeak(cur.q, 'en-GB', 0.92);
       host.querySelector('#vsAskAu').onclick = () => safeSpeak(cur.q, 'en-AU', 0.92);
       const pBtn = host.querySelector('#vsPrepBtn');

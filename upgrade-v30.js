@@ -27,7 +27,7 @@
     if (!('serviceWorker' in navigator)) return;
     const banner = document.createElement('div');
     banner.id = 'lb30-update-banner';
-    banner.innerHTML = '<span>✨ Đã có bản LexiBand v39 mới!</span><button type="button" id="lb30-reload">Cập nhật ngay</button>';
+    banner.innerHTML = '<span>✨ Đã có bản LexiBand v40 mới!</span><button type="button" id="lb30-reload">Cập nhật ngay</button>';
     document.body.appendChild(banner);
     let waiting = null;
     banner.querySelector('#lb30-reload').onclick = () => {
@@ -72,17 +72,22 @@
     const word = String(w.word || '').trim();
     const meaning = String(w.meaning || w.vi || '').trim();
     const ipa = String(w.ipa || '').trim();
-    const vtype = String(w.type || w.pos || '').trim();
+    const vtype = String(w.pos || w.type || '').trim();
+    const gram = String(w.gram || '').trim();
+    const fam = String(w.family || '').trim();
+    const ant = String(w.ant || '').trim();
     const col = String(w.col || w.collocation || '').trim();
     const syn = String(w.syn || '').trim();
     const ex = String(w.ex || w.example || '').trim();
     const tip = String(w.tip || '').trim();
 
     const viParts = [`Từ đang học (${modeLabel}) là "${word}"`];
-    if (vtype) viParts.push(`(${vtype})`);
+    if (vtype) viParts.push(`(${vtype}${gram ? ' · ' + gram : ''})`);
     if (meaning) viParts.push(`nghĩa là: ${meaning}.`);
+    if (fam) viParts.push(`Gia đình từ: ${fam}.`);
     if (col) viParts.push(`Cụm đi kèm: ${col}.`);
-    if (syn) viParts.push(`${syn}.`);
+    if (syn) viParts.push(`Đồng nghĩa: ${syn}.`);
+    if (ant) viParts.push(`Trái nghĩa: ${ant}.`);
     if (tip) viParts.push(tip);
 
     return {
@@ -98,12 +103,20 @@
     const tab = getActiveTabId();
 
     if (tab === 'vocab') {
-      // 1. Check exact visible Vocab sub-mode so AI Teacher ALWAYS matches the word on screen!
       if (isVisible('vocab-deep-view') && window.__activeDeepWord) {
         return buildVocabCoachPayload(window.__activeDeepWord, 'Học sâu gõ câu');
       }
       if (isVisible('vocab-typing-view') && window.__activeTypingWord) {
         return buildVocabCoachPayload(window.__activeTypingWord, 'Gõ từ chính tả');
+      }
+      if (isVisible('vocab-poslab-view')) {
+        return {
+          tag: '🔤 Xưởng Từ loại & Word Family',
+          vi: 'Ở đây em nắm chắc 8 từ loại, nhãn ngữ pháp [C]/[U]/[T]/[I], 131 gia đình từ, 45 bài Word Form và 35 bẫy giới từ. Muốn phân biệt cặp từ nào, bấm Khung chat hỏi thầy ngay nhé!',
+          en: 'Sustainable development requires consistent environmental regulation.',
+          pronTarget: 'Sustainable development requires consistent environmental regulation.',
+          displayEn: 'Chọn từ bất kỳ trong bảng Word Family hoặc bấm Bẫy [C]/[U] để luyện phản xạ!'
+        };
       }
       if (isVisible('vocab-quiz-view')) {
         const qw = cleanTxt(document.getElementById('quizWordDisplay'));
@@ -142,8 +155,8 @@
         }
       }
       return {
-        tag: '📚 Từ vựng & Cụm từ',
-        vi: 'Kho 6.572 từ & cụm từ chuẩn IELTS và đời thực (0 trùng lặp). Chọn thẻ Flashcard hoặc Gõ sâu câu rồi bấm Giảng bài này để thầy giảng đúng từ đang mở nhé!',
+        tag: '📚 Từ vựng & Cụm từ (6.631 mục)',
+        vi: 'Kho 6.631 từ & cụm từ chuẩn IELTS và đời thực (0 trùng lặp), đầy đủ IPA Anh-Anh, nhãn ngữ pháp [C]/[U]/[T]/[I], Văn phong Academic/Spoken, Gia đình từ và Từ trái nghĩa. Chọn thẻ rồi bấm Giảng bài này nhé!',
         en: 'Consistent daily active recall is the fastest path to IELTS Band 8.0.',
         pronTarget: 'Consistent daily active recall is the fastest path to IELTS Band 8.0.',
         displayEn: 'Consistent daily active recall is the fastest path to IELTS Band 8.0.'
@@ -157,7 +170,7 @@
       const firstLine = transcript ? transcript.split(/(?<=[.!?])\s+/)[0].slice(0, 180) : '';
       return {
         tag: '🎧 Listening Lab',
-        vi: `Bài nghe hiện tại: ${title || 'IELTS Listening'}. ${tip || 'Mẹo phòng thi thật: Nghe kỹ từ bẫy đổi ý (on second thoughts, actually, instead) và đổi giọng Anh/Úc/Mỹ để làm quen đề thật.'}`,
+        vi: `Bài nghe hiện tại: ${title || 'IELTS Listening'}. ${tip || 'Mẹo phòng thi thật: Nghe kỹ từ bẫy đổi ý (actually, sorry, instead) và luyện Điền từ Form/Note bên dưới.'}`,
         en: firstLine || 'On second thoughts, let us reserve Friday morning instead of Thursday.',
         pronTarget: firstLine || 'On second thoughts, let us reserve Friday morning instead of Thursday.',
         displayEn: firstLine || (title ? `Đang mở: ${title}` : 'Đổi giọng UK / AU / US để luyện tai sát đề thi IELTS thật.')
@@ -170,7 +183,7 @@
       const firstSentence = firstPara ? (firstPara.split(/(?<=[.!?])\s+/)[0] || firstPara.slice(0, 180)) : '';
       return {
         tag: '📖 Reading Lab',
-        vi: `Bài đọc hiện tại: ${title || 'IELTS Academic Reading'}. Chiến thuật không bị ngợp: Đọc câu hỏi trước, tìm Paraphrase thay vì tìm đúng mặt chữ, và không bao giờ suy diễn ngoài bài với Not Given.`,
+        vi: `Bài đọc hiện tại: ${title || 'IELTS Academic Reading'}. Bật nút "🧠 X-Ray Cấu trúc" hoặc "🔬 Tách S-V-O" để đọc hiểu kiểu DOL Linearthinking mà không bị ngợp!`,
         en: firstSentence || 'Always match meaning through paraphrases rather than hunting for identical words.',
         pronTarget: firstSentence || 'Always match meaning through paraphrases rather than hunting for identical words.',
         displayEn: firstSentence || 'Scan keywords → verify Paraphrase → distinguish False vs Not Given.'
@@ -184,7 +197,7 @@
       const vStr = vocabChips.length ? `Cụm từ ăn điểm nên lồng ghép: ${vocabChips.join(', ')}.` : 'Dành 5 phút lập dàn ý 2 luận điểm chính rõ ràng trước khi viết.';
       return {
         tag: '✍️ Writing Lab',
-        vi: `Mẹo phòng thi Writing cho đề hiện tại: Ưu tiên trả lời đúng trọng tâm đề, chia rõ đoạn và dùng cấu trúc câu phức tự nhiên. ${vStr}`,
+        vi: `Mẹo phòng thi Writing cho đề hiện tại: Theo dõi thanh Radar 5 trụ cột phía trên khung viết, giữ văn phong học thuật (không dùng don't/kids/stuff). ${vStr}`,
         en: prompt ? prompt.slice(0, 200) : 'A compelling argument can be made that balanced policy strikes a delicate compromise.',
         pronTarget: 'A compelling argument can be made that balanced policy strikes a delicate compromise.',
         displayEn: vocabChips.length ? `Từ vựng gợi ý: ${vocabChips.join(' · ')}` : (prompt ? prompt.slice(0, 180) + '...' : '')
@@ -199,7 +212,7 @@
       const firstSampleSentence = sample ? (sample.split(/(?<=[.!?])\s+/)[0] || sample.slice(0, 180)) : '';
       return {
         tag: '🗣️ Speaking Studio',
-        vi: `Chuẩn thi Speaking: Nói tự nhiên, rõ âm cuối (-s/-ed/-t), ngắt nhịp đều thay vì nói quá nhanh. ${tip ? 'Gợi ý: ' + tip : ''}`,
+        vi: `Chuẩn thi Speaking: Nói tự nhiên, rõ âm cuối (-s/-ed/-t/-k), dùng sổ nháp PPF cho Part 2 ngay trên Phòng Thi Nói Ảo! ${tip ? 'Gợi ý: ' + tip : ''}`,
         en: sample ? sample.slice(0, 260) : (q || 'To be completely candid, speaking naturally matters far more than memorizing rare words.'),
         pronTarget: firstSampleSentence || 'To be completely candid, speaking naturally matters far more than memorizing rare words.',
         displayEn: firstSampleSentence || (q ? `Câu hỏi: ${q.split('\n')[0]}` : 'Bấm Mic để thử đọc mẫu & chấm phát âm ngay!')
@@ -211,17 +224,57 @@
       const title = cleanTxt(firstCard ? firstCard.querySelector('h3') : null);
       const high = cleanTxt(firstCard ? firstCard.querySelector('.text-sage-700 + p, .font-medium') : null);
       return {
-        tag: '📐 Cấu trúc câu Band 7.5–8.5+',
-        vi: `Trong 20 cấu trúc câu nâng cao này, mỗi bài viết chỉ cần dùng chính xác 2–3 cấu trúc (Having + V3, Whereby, That of/Those of, Đảo ngữ, Câu chẻ) là đủ chạm Band 8.0 GRA. ${title ? 'Đang xem: ' + title + '.' : ''}`,
+        tag: '📐 Cấu trúc câu & Sửa lỗi (3.0→8.5+)',
+        vi: `Luyện kết hợp 20 cấu trúc Tự đặt câu, 20 ca Bác Sĩ Sửa Lỗi Câu (Sentence Surgery) và phương pháp Huy Forum Flash · Ngọc Bách · DOL Linearthinking. ${title ? 'Đang xem: ' + title + '.' : ''}`,
         en: high || 'Having invested heavily in rail infrastructure for a decade, the city curtailed peak-hour gridlock.',
         pronTarget: high || 'Having invested heavily in rail infrastructure for a decade, the city curtailed peak-hour gridlock.',
         displayEn: high || 'Having invested heavily in rail infrastructure for a decade, the city curtailed peak-hour gridlock.'
       };
     }
 
+    if (tab === 'foundation') {
+      return {
+        tag: '🌱 Nền tảng 0.0 → 3.5',
+        vi: 'Giai đoạn xóa mù gốc: Chạm nghe 44 âm IPA, phân biệt 6 cặp âm người Việt hay nhầm, và thuộc 7 khung câu sống còn trước khi nhảy lên Band 5.0.',
+        en: 'Clear pronunciation starts with mastering vowel length and final consonant sounds.',
+        pronTarget: 'Clear pronunciation starts with mastering vowel length and final consonant sounds.',
+        displayEn: 'Chạm từng ký hiệu IPA để nghe chuẩn Anh-Anh & bấm Mic đọc thử!'
+      };
+    }
+
+    if (tab === 'mocktest') {
+      return {
+        tag: '🏆 Phòng Thi Thử 4 Kỹ Năng',
+        vi: 'Đặt đồng hồ áp lực thi thật! Làm trọn Listening → Reading → Writing → Speaking rồi bấm Nộp bài để nhận biểu đồ Band chính thức.',
+        en: 'Stay calm, manage your pacing, and never leave a question blank on the exam.',
+        pronTarget: 'Stay calm, manage your pacing, and never leave a question blank on the exam.',
+        displayEn: 'Mẹo phòng thi máy tính 2026: Dùng Highlight/Note trong Reading và chừa 3 phút soát chính tả Writing.'
+      };
+    }
+
+    if (tab === 'coachv3') {
+      return {
+        tag: '🎓 Master Coach V3.0',
+        vi: '6 Module Boss giúp phát hiện ảo tưởng tiến bộ, dự báo ngày đạt Band mục tiêu, chọn giám khảo đa nhân cách và lưu 5 sổ tay tri thức.',
+        en: 'Deliberate practice on your weakest criterion unlocks the fastest band jump.',
+        pronTarget: 'Deliberate practice on your weakest criterion unlocks the fastest band jump.',
+        displayEn: 'Bấm Họp 5 Chuyên gia hoặc kích hoạt Giao thức Vỡ Trần khi bị kẹt Band!'
+      };
+    }
+
+    if (tab === 'mindset' || tab === 'planner') {
+      return {
+        tag: tab === 'mindset' ? '🧠 Tư duy IELTS 8.0' : '🗓️ Kế hoạch 12 tuần',
+        vi: 'Học đều mỗi ngày 15–30 phút bền bỉ hơn hẳn học dồn cuối tuần. Hãy bám đúng cột mốc từng tuần và ôn từ ở Thời điểm Vàng.',
+        en: 'Steady daily consistency outperforms occasional bursts of motivation.',
+        pronTarget: 'Steady daily consistency outperforms occasional bursts of motivation.',
+        displayEn: 'Tick hoàn thành nhiệm vụ mỗi ngày để giữ chuỗi Streak và tích lũy XP!'
+      };
+    }
+
     return {
-      tag: '🎓 Thầy AI IELTS 8.0',
-      vi: 'Chào em! Để học hiệu quả mà không bị ngợp, hãy mở tab "🎯 15p" để hoàn thành 3 bước nhẹ hôm nay, hoặc bấm tab "⚖️ Giám khảo" để chấm sát nút cả 4 kỹ năng nhé!',
+      tag: '🎓 Thầy AI IELTS 8.0 · v40',
+      vi: 'Chào em! Hôm nay em đang ở Tổng quan. Hãy mở tab "🎯 15p" để hoàn thành 3 bước nhẹ, hoặc bấm Khung chat để thầy chẩn đoán điểm yếu từ lịch sử học SRS của em!',
       en: 'Consistent daily practice beats last-minute cramming every single time.',
       pronTarget: 'Consistent daily practice beats last-minute cramming every single time.',
       displayEn: 'Mở bất kỳ tab kỹ năng hoặc thẻ từ nào — thầy sẽ giảng đúng nội dung đang hiện trên màn hình!'
@@ -269,7 +322,7 @@
     card.setAttribute('aria-live', 'polite');
     card.innerHTML = `
       <div class="lb31-head">
-        <div class="lb31-head-title"><span>🎓</span><span>Thầy AI &amp; Giám Khảo IELTS 2025</span></div>
+        <div class="lb31-head-title"><span>🎓</span><span>Thầy AI &amp; Giám Khảo IELTS 2026</span></div>
         <button type="button" class="lb31-close" id="lb31-close-btn" aria-label="Đóng">✕</button>
       </div>
       <div class="lb31-tabs" role="tablist">
@@ -353,7 +406,7 @@
       <div class="lb31-pane" data-lbpane-body="focus">
         <div class="lb31-body">
           <div class="lb31-ctx-tag">🌿 Lộ trình nhẹ 15 phút / ngày — Không bị ngợp</div>
-          <div style="font-size:11.5px;opacity:0.85;">Chỉ cần hoàn thành 3 bước nhỏ hôm nay thay vì cố học hết 6.542 từ:</div>
+          <div style="font-size:11.5px;opacity:0.85;">Chỉ cần hoàn thành 3 bước nhỏ hôm nay thay vì cố học hết 6.631 từ:</div>
           <div class="lb31-prog-bar"><div class="lb31-prog-fill" id="lb31-prog-fill"></div></div>
           <div class="lb31-step">
             <input type="checkbox" id="lb31-f1" ${focusState.s1 ? 'checked' : ''} />
