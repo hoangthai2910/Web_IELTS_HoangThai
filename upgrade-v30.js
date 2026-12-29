@@ -27,7 +27,7 @@
     if (!('serviceWorker' in navigator)) return;
     const banner = document.createElement('div');
     banner.id = 'lb30-update-banner';
-    banner.innerHTML = '<span>✨ Đã có bản LexiBand v38 mới!</span><button type="button" id="lb30-reload">Cập nhật ngay</button>';
+    banner.innerHTML = '<span>✨ Đã có bản LexiBand v39 mới!</span><button type="button" id="lb30-reload">Cập nhật ngay</button>';
     document.body.appendChild(banner);
     let waiting = null;
     banner.querySelector('#lb30-reload').onclick = () => {

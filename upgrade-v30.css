@@ -333,3 +333,147 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
   background: rgba(15, 118, 110, 0.09);
 }
 
+/* v39: Accessible Sub-Tabs, CSS Custom Highlight X-Ray, Native Dialog, Sentence Surgery, Task 1 Diagrams */
+.v39-subtablist {
+  display: flex;
+  overflow-x: auto;
+  gap: 4px;
+  border-bottom: 1px solid rgba(148, 163, 184, 0.3);
+  padding-bottom: 2px;
+}
+.v39-subtab {
+  position: relative;
+  flex: none;
+  padding: 7px 12px;
+  font-size: 12px;
+  font-weight: 700;
+  border: none;
+  background: transparent;
+  color: inherit;
+  opacity: 0.72;
+  cursor: pointer;
+  white-space: nowrap;
+  border-radius: 8px 8px 0 0;
+  transition: opacity 0.15s ease;
+}
+.v39-subtab:hover { opacity: 1; }
+.v39-subtab[aria-selected="true"] {
+  opacity: 1;
+  color: #0f766e;
+}
+.dark .v39-subtab[aria-selected="true"] { color: #5eead4; }
+.v39-subtab[aria-selected="true"]::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 -2px;
+  border-block-end: 3px solid #0f766e;
+}
+.dark .v39-subtab[aria-selected="true"]::after {
+  border-block-end-color: #5eead4;
+}
+
+/* CSS Custom Highlight API for DOL Linearthinking X-Ray (with fallback <mark>) */
+::highlight(v39-xray-contrast) {
+  background-color: rgba(251, 191, 36, 0.38);
+  color: #0f172a;
+  text-decoration: underline dashed #b45309;
+}
+::highlight(v39-xray-cause) {
+  background-color: rgba(56, 189, 248, 0.32);
+  color: #0f172a;
+  text-decoration: underline dotted #0369a1;
+}
+::highlight(v39-xray-trap) {
+  background-color: rgba(244, 63, 94, 0.25);
+  color: #0f172a;
+  text-decoration: underline wavy #be123c;
+}
+mark.v39-xray-fallback.v39-xray-contrast { background: rgba(251, 191, 36, 0.42); color: inherit; text-decoration: underline dashed #b45309; border-radius: 3px; padding: 0 2px; }
+mark.v39-xray-fallback.v39-xray-cause { background: rgba(56, 189, 248, 0.32); color: inherit; text-decoration: underline dotted #0369a1; border-radius: 3px; padding: 0 2px; }
+mark.v39-xray-fallback.v39-xray-trap { background: rgba(244, 63, 94, 0.25); color: inherit; text-decoration: underline wavy #be123c; border-radius: 3px; padding: 0 2px; }
+
+.v39-xray-leg-contrast { background: rgba(251, 191, 36, 0.35); border-bottom: 2px dashed #b45309; padding: 1px 6px; border-radius: 4px; font-weight: 600; }
+.v39-xray-leg-cause { background: rgba(56, 189, 248, 0.28); border-bottom: 2px dotted #0369a1; padding: 1px 6px; border-radius: 4px; font-weight: 600; }
+.v39-xray-leg-trap { background: rgba(244, 63, 94, 0.22); border-bottom: 2px wavy #be123c; padding: 1px 6px; border-radius: 4px; font-weight: 600; }
+
+/* Listening distractor highlight */
+.v39-distractor {
+  text-decoration: underline wavy #d97706;
+  background: rgba(251, 191, 36, 0.18);
+  border-radius: 3px;
+  padding: 0 2px;
+  font-weight: 600;
+  cursor: help;
+}
+
+/* Writing examiner error & band cards */
+.v39-err-wavy {
+  text-decoration: underline wavy #dc2626;
+  text-underline-offset: 3px;
+  background: rgba(239, 68, 68, 0.12);
+  border-radius: 3px;
+  padding: 0 2px;
+  cursor: help;
+}
+.v39-band-card {
+  border-radius: 10px;
+  padding: 8px 6px;
+  border: 1px solid rgba(148, 163, 184, 0.25);
+}
+
+/* Sentence Surgery clickable tokens */
+.v39-tok-btn {
+  padding: 7px 11px;
+  border-radius: 9px;
+  border: 1.5px solid rgba(148, 163, 184, 0.4);
+  background: rgba(255, 255, 255, 0.85);
+  font-family: ui-serif, Georgia, serif;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: transform 0.12s ease, border-color 0.15s ease;
+}
+.dark .v39-tok-btn { background: rgba(15, 23, 32, 0.8); color: #f1f5f9; }
+.v39-tok-btn:hover { border-color: #e11d48; transform: translateY(-1px); }
+.v39-tok-hit { border-color: #059669 !important; background: rgba(16, 185, 129, 0.2) !important; color: #065f46 !important; }
+.dark .v39-tok-hit { color: #6ee7b7 !important; }
+.v39-tok-wrong { border-color: #e11d48 !important; background: rgba(244, 63, 94, 0.18) !important; text-decoration: line-through; }
+
+/* Task 1 Process Flowchart */
+.v39-proc-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+  gap: 8px;
+}
+.v39-proc-step {
+  position: relative;
+  padding: 9px 10px;
+  border-radius: 10px;
+  border: 1px solid rgba(15, 118, 110, 0.35);
+  background: rgba(15, 118, 110, 0.08);
+}
+
+/* Native <dialog> Word Detail Modal */
+dialog.v39-dialog {
+  background: transparent;
+  border: none;
+  padding: 0;
+  max-height: 90vh;
+  overflow-y: auto;
+  color: inherit;
+}
+dialog.v39-dialog::backdrop {
+  background: rgba(15, 23, 42, 0.58);
+  backdrop-filter: blur(3px);
+}
+@media (prefers-reduced-motion: no-preference) {
+  dialog.v39-dialog[open] {
+    animation: v39DlgIn 0.2s ease-out;
+  }
+  @keyframes v39DlgIn {
+    from { opacity: 0; transform: translateY(10px) scale(0.97); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+  }
+}
+
+
