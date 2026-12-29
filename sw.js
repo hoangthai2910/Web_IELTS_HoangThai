@@ -1,11 +1,11 @@
-const CACHE = 'lexiband-pro-v36';
+const CACHE = 'lexiband-pro-v37';
 const CORE_ASSETS = [
   './',
   './index.html',
   './index-v30-standalone.html',
   './manifest.json',
-  './upgrade-v30.css?v=36',
-  './upgrade-v30.js?v=36',
+  './upgrade-v30.css?v=37',
+  './upgrade-v30.js?v=37',
   './icon-192.png',
   './icon-512.png',
   './icon.svg'
