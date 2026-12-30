@@ -645,25 +645,35 @@ details.v40-acc[open] > summary::before {
    LexiBand v41 — AIO English Paper-Craft UI, Frosted Keys & Karaoke Studio
    ========================================================================= */
 
-/* Subtle organic warm paper grain on light mode, clean slate ink on dark mode */
-body.aio-paper-shell {
-  background-color: var(--surface-bg);
+/* Subtle organic warm book-paper canvas on light mode, clean slate ink on dark mode */
+html:not(.dark) body.aio-paper-shell {
+  background-color: #efe9db !important;
   background-image:
-    radial-gradient(rgba(18, 97, 100, 0.03) 1px, transparent 0),
-    radial-gradient(rgba(180, 140, 80, 0.035) 1px, transparent 0);
-  background-size: 26px 26px;
-  background-position: 0 0, 13px 13px;
+    radial-gradient(rgba(120, 96, 56, 0.075) 1px, transparent 0),
+    radial-gradient(rgba(18, 97, 100, 0.04) 1px, transparent 0),
+    linear-gradient(180deg, #f3ede0 0%, #ebe3d1 100%);
+  background-size: 22px 22px, 34px 34px, 100% 100%;
+  background-position: 0 0, 11px 11px, 0 0;
+  background-attachment: fixed;
+}
+html:not(.dark) .aio-sidebar {
+  background-color: #f5efe2 !important;
+  border-right-color: #d8ceba !important;
+}
+html:not(.dark) .aio-top-header {
+  background-color: rgba(244, 238, 224, 0.92) !important;
+  border-bottom-color: #d8ceba !important;
 }
 .dark body.aio-paper-shell {
   background-image: radial-gradient(rgba(148, 163, 184, 0.04) 1px, transparent 0);
 }
 
-/* Neutralize noisy left colored accent stripes into clean AIO paper cards */
+/* Clean warm-ivory paper cards */
 body.aio-paper-shell .surface-card {
   border-radius: 16px;
   border-width: 1px;
   border-color: var(--border-subtle);
-  box-shadow: 0 1px 2px rgba(23, 29, 31, 0.035), 0 8px 24px -14px rgba(23, 29, 31, 0.07);
+  box-shadow: 0 1px 2px rgba(42, 34, 20, 0.045), 0 8px 24px -14px rgba(42, 34, 20, 0.09);
 }
 .dark body.aio-paper-shell .surface-card {
   box-shadow: 0 1px 2px rgba(0, 0, 0, 0.32), 0 10px 26px -14px rgba(0, 0, 0, 0.55);
@@ -671,9 +681,9 @@ body.aio-paper-shell .surface-card {
 
 /* Frosted white tactile keys ("phím trắng trong nhẹ mắt" from AIO English) */
 .aio-key-pill {
-  background: rgba(255, 255, 255, 0.88);
-  border: 1px solid rgba(205, 199, 184, 0.72);
-  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.9) inset, 0 1.5px 3px rgba(23, 29, 31, 0.05);
+  background: rgba(255, 253, 248, 0.92);
+  border: 1px solid rgba(194, 182, 158, 0.8);
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.95) inset, 0 1.5px 3px rgba(42, 34, 20, 0.06);
   color: var(--text-primary);
 }
 .aio-key-pill:hover {

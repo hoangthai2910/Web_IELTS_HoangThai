@@ -1,8 +1,8 @@
 {
   "id": "./",
-  "name": "LexiBand 8.0 v30 — IELTS 4 Kỹ Năng Toàn Diện",
+  "name": "LexiBand 8.0 — Học IELTS Toàn Diện",
   "short_name": "LexiBand 8.0",
-  "description": "Học IELTS Band 0.0 đến 8.5+: Luyện gõ sâu 3 tầng (Từ/Cụm/Câu), Reading Lab 3 Passages (T/F/NG + Matching Headings + Dẫn chứng), Listening Dictation 10 bài, Writing 4 Tiêu chí (TR/CC/LR/GRA), Speaking A-R-E + Ghi âm & WPM, Đổi giọng đa thiết bị (Xiaomi/Samsung/Honor Pad/ASUS).",
+  "description": "Học IELTS Band 0.0 đến 8.5+ theo phong cách AIO English: Sổ từ dạng ô, Gõ câu Cấp tốc/Chi tiết, Video Karaoke 4 chế độ, Đọc & Dịch 3 tầng gợi ý, Thầy AI 4.0.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
@@ -11,7 +11,7 @@
     "minimal-ui"
   ],
   "orientation": "any",
-  "background_color": "#FBFBF8",
+  "background_color": "#EFE9DB",
   "theme_color": "#0F4C4F",
   "categories": [
     "education",

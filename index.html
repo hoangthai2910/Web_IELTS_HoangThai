@@ -68,13 +68,13 @@
   </script>
   <style>
     :root {
-      --surface-bg: #f7f5ef;
-      --surface-card: #ffffff;
-      --surface-muted: #efece4;
-      --border-subtle: #e3dfd4;
-      --border-strong: #cdc7b8;
-      --text-primary: #171d1f;
-      --text-secondary: #535e62;
+      --surface-bg: #efe9db;
+      --surface-card: #fbf8f1;
+      --surface-muted: #e6dfd0;
+      --border-subtle: #d8ceba;
+      --border-strong: #c2b69e;
+      --text-primary: #1f2421;
+      --text-secondary: #5a574d;
       --accent: #126164;
     }
     .dark {
@@ -287,11 +287,11 @@
   
     /* === v18 UI/UX PRO MAX DESIGN SYSTEM === */
     :root {
-      --shadow-card: 0 1px 2px rgba(22, 28, 30, 0.04), 0 4px 12px rgba(22, 28, 30, 0.03);
-      --shadow-card-hover: 0 4px 10px rgba(22, 28, 30, 0.06), 0 12px 28px rgba(19, 96, 99, 0.07);
-      --shadow-float: 0 12px 32px rgba(22, 28, 30, 0.12), 0 2px 6px rgba(22, 28, 30, 0.05);
-      --glass-bg: rgba(251, 251, 248, 0.86);
-      --hero-bg: linear-gradient(135deg, #ffffff 0%, #f1f8f8 58%, #fdf6f0 100%);
+      --shadow-card: 0 1px 2px rgba(42, 34, 20, 0.05), 0 5px 14px rgba(42, 34, 20, 0.04);
+      --shadow-card-hover: 0 5px 12px rgba(42, 34, 20, 0.07), 0 12px 28px rgba(18, 97, 100, 0.08);
+      --shadow-float: 0 14px 34px rgba(42, 34, 20, 0.14), 0 2px 6px rgba(42, 34, 20, 0.06);
+      --glass-bg: rgba(244, 238, 224, 0.9);
+      --hero-bg: linear-gradient(135deg, #fbf8f1 0%, #f1ead9 58%, #f8efe0 100%);
     }
     .dark {
       --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.25), 0 4px 14px rgba(0, 0, 0, 0.18);
@@ -502,7 +502,7 @@
 
   </style>
   <script defer src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
-  <link rel="stylesheet" href="./upgrade-v30.css?v=41" />
+  <link rel="stylesheet" href="./upgrade-v30.css?v=42" />
 </head>
 <body class="antialiased min-h-screen flex flex-col lg:flex-row aio-paper-shell">
   <div id="topScrollBar" aria-hidden="true"></div>
@@ -3176,9 +3176,10 @@
       </div>
 
       <div class="space-y-2.5 text-xs leading-relaxed">
-        <div class="p-3.5 rounded-xl surface-muted space-y-1">
+        <div class="p-3.5 rounded-xl surface-muted space-y-1.5">
           <div class="font-bold text-teal-700 dark:text-teal-300">1. Honor Pad 2 / Điện thoại Android (Khuyên dùng)</div>
-          <p class="text-muted">Tải file <strong>LexiBand-8.0-App.html</strong> hoặc mở gói PWA bằng <strong>Chrome</strong> → nhấn nút <strong>⋮ (3 chấm)</strong> góc phải trên → chọn <strong>Thêm vào màn hình chính / Cài đặt ứng dụng</strong>.</p>
+          <p class="text-muted">Mở web bằng <strong>Google Chrome</strong> → nhấn nút <strong>⋮ (3 chấm)</strong> góc phải trên → chọn <strong>Thêm vào màn hình chính / Cài đặt ứng dụng</strong>.</p>
+          <p class="text-[11px] text-amber-800 dark:text-amber-300 bg-amber-500/10 rounded-lg p-2"><strong>💡 Riêng Honor Pad 2 (MagicOS) nếu cài xong không thấy icon ngoài màn hình chính:</strong> vào <strong>Cài đặt → Ứng dụng → Quản lý ứng dụng → Chrome → Quyền → Tạo lối tắt trên màn hình chính → Cho phép</strong> (và kiểm tra Ngăn kéo ứng dụng / vuốt xuống tìm <em>LexiBand</em>). Nếu Chrome hiện nút <em>"Mở ứng dụng"</em> thay vì <em>"Cài đặt"</em>, hãy gỡ <strong>LexiBand 8.0</strong> trong Cài đặt → Ứng dụng rồi cài lại.</p>
         </div>
         <div class="p-3.5 rounded-xl surface-muted space-y-1">
           <div class="font-bold text-terra-700 dark:text-terra-300">2. iPhone / iPad (Safari)</div>
@@ -8016,24 +8017,26 @@ Ultimately, short-form videos are not inherently harmful, but intentional bounda
       }
       setTimeout(runNextDeferred, 24);
 
-      // Dynamic inline Web App Manifest for installability
-      try {
-        const iconSvg = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='44' fill='%230F4C4F'/%3E%3Ctext x='96' y='112' text-anchor='middle' font-family='Georgia,serif' font-weight='700' font-size='78' fill='%23FFFFFF'%3E8.0%3C/text%3E%3C/svg%3E";
-        const manifestObj = {
-          name: 'LexiBand 8.0 — Học IELTS Toàn Diện',
-          short_name: 'LexiBand 8.0',
-          start_url: '.',
-          display: 'standalone',
-          background_color: '#FBFBF8',
-          theme_color: '#0F4C4F',
-          icons: [{ src: iconSvg, sizes: '192x192', type: 'image/svg+xml' }]
-        };
-        const mBlob = new Blob([JSON.stringify(manifestObj)], { type: 'application/manifest+json' });
-        const mLink = document.createElement('link');
-        mLink.rel = 'manifest';
-        mLink.href = URL.createObjectURL(mBlob);
-        document.head.appendChild(mLink);
-      } catch (e) {}
+      // Fallback inline manifest ONLY for local file:// standalone usage (never override real ./manifest.json on HTTPS)
+      if (location.protocol === 'file:') {
+        try {
+          const iconSvg = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='44' fill='%230F4C4F'/%3E%3Ctext x='96' y='112' text-anchor='middle' font-family='Georgia,serif' font-weight='700' font-size='78' fill='%23FFFFFF'%3E8.0%3C/text%3E%3C/svg%3E";
+          const manifestObj = {
+            name: 'LexiBand 8.0 — Học IELTS Toàn Diện',
+            short_name: 'LexiBand 8.0',
+            start_url: '.',
+            display: 'standalone',
+            background_color: '#EFE9DB',
+            theme_color: '#0F4C4F',
+            icons: [{ src: iconSvg, sizes: '192x192', type: 'image/svg+xml' }]
+          };
+          const mBlob = new Blob([JSON.stringify(manifestObj)], { type: 'application/manifest+json' });
+          const mLink = document.createElement('link');
+          mLink.rel = 'manifest';
+          mLink.href = URL.createObjectURL(mBlob);
+          document.head.appendChild(mLink);
+        } catch (e) {}
+      }
 
       // Audio Test button
       const runAudioTest = () => {
@@ -14079,9 +14082,9 @@ In my view, framing this issue as an either-or choice is misguided. Governments 
 
   <dialog id="v39WordModal" class="v39-dialog rounded-2xl p-0 max-w-xl w-[94vw] shadow-2xl border" aria-label="Chi tiết từ vựng chuẩn Từ điển"></dialog>
   <dialog id="v41QuickCaptureDialog" class="v39-dialog rounded-2xl p-0 max-w-xl w-[94vw] shadow-2xl border" aria-label="Bắt từ ở mọi nơi &amp; Tạo bộ từ thông minh"></dialog>
-  <script src="./upgrade-v30.js?v=41" defer></script>
-  <script src="./upgrade-v39.js?v=41" defer></script>
-  <script src="./upgrade-v40.js?v=41" defer></script>
-  <script src="./upgrade-v41.js?v=41" defer></script>
+  <script src="./upgrade-v30.js?v=42" defer></script>
+  <script src="./upgrade-v39.js?v=42" defer></script>
+  <script src="./upgrade-v40.js?v=42" defer></script>
+  <script src="./upgrade-v41.js?v=42" defer></script>
 </body>
 </html>

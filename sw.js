@@ -1,14 +1,13 @@
-const CACHE = 'lexiband-pro-v41';
+const CACHE = 'lexiband-pro-v42';
 const CORE_ASSETS = [
   './',
   './index.html',
-  './index-v30-standalone.html',
   './manifest.json',
-  './upgrade-v30.css?v=41',
-  './upgrade-v30.js?v=41',
-  './upgrade-v39.js?v=41',
-  './upgrade-v40.js?v=41',
-  './upgrade-v41.js?v=41',
+  './upgrade-v30.css?v=42',
+  './upgrade-v30.js?v=42',
+  './upgrade-v39.js?v=42',
+  './upgrade-v40.js?v=42',
+  './upgrade-v41.js?v=42',
   './icon-192.png',
   './icon-512.png',
   './icon.svg'
@@ -51,7 +50,7 @@ self.addEventListener('fetch', (e) => {
         const cached = await caches.match(e.request);
         if (cached) return cached;
         if (e.request.mode === 'navigate') {
-          return caches.match('./index-v30-standalone.html') || caches.match('./index.html');
+          return (await caches.match('./index.html')) || (await caches.match('./'));
         }
         return Response.error();
       })
