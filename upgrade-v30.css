@@ -641,5 +641,190 @@ details.v40-acc[open] > summary::before {
   cursor: help;
 }
 
+/* =========================================================================
+   LexiBand v41 — AIO English Paper-Craft UI, Frosted Keys & Karaoke Studio
+   ========================================================================= */
+
+/* Subtle organic warm paper grain on light mode, clean slate ink on dark mode */
+body.aio-paper-shell {
+  background-color: var(--surface-bg);
+  background-image:
+    radial-gradient(rgba(18, 97, 100, 0.03) 1px, transparent 0),
+    radial-gradient(rgba(180, 140, 80, 0.035) 1px, transparent 0);
+  background-size: 26px 26px;
+  background-position: 0 0, 13px 13px;
+}
+.dark body.aio-paper-shell {
+  background-image: radial-gradient(rgba(148, 163, 184, 0.04) 1px, transparent 0);
+}
+
+/* Neutralize noisy left colored accent stripes into clean AIO paper cards */
+body.aio-paper-shell .surface-card {
+  border-radius: 16px;
+  border-width: 1px;
+  border-color: var(--border-subtle);
+  box-shadow: 0 1px 2px rgba(23, 29, 31, 0.035), 0 8px 24px -14px rgba(23, 29, 31, 0.07);
+}
+.dark body.aio-paper-shell .surface-card {
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.32), 0 10px 26px -14px rgba(0, 0, 0, 0.55);
+}
+
+/* Frosted white tactile keys ("phím trắng trong nhẹ mắt" from AIO English) */
+.aio-key-pill {
+  background: rgba(255, 255, 255, 0.88);
+  border: 1px solid rgba(205, 199, 184, 0.72);
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.9) inset, 0 1.5px 3px rgba(23, 29, 31, 0.05);
+  color: var(--text-primary);
+}
+.aio-key-pill:hover {
+  background: #ffffff;
+  border-color: var(--accent);
+}
+.dark .aio-key-pill {
+  background: rgba(30, 39, 43, 0.9);
+  border-color: rgba(55, 70, 77, 0.85);
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.05) inset, 0 2px 4px rgba(0, 0, 0, 0.3);
+}
+.dark .aio-key-pill:hover {
+  border-color: var(--accent);
+}
+
+/* Remove default marker on header utility details */
+#v41HeaderMoreMenu > summary::-webkit-details-marker {
+  display: none;
+}
+
+/* AIO Sidebar active item: crisp pill fill + subtle elevation, never purple */
+.aio-sidebar .nav-btn {
+  display: flex;
+  align-items: center;
+  line-height: 1.25;
+}
+
+/* AIO Journey Today Roadmap Step Cards */
+.aio-journey-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(215px, 1fr));
+  gap: 0.75rem;
+}
+.aio-step-tile {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 0.65rem;
+  padding: 1rem 1.05rem;
+  border-radius: 16px;
+  background: var(--surface-card);
+  border: 1px solid var(--border-subtle);
+  box-shadow: 0 1px 2px rgba(23, 29, 31, 0.03), 0 6px 18px -12px rgba(23, 29, 31, 0.08);
+  transition: transform 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease;
+  text-align: left;
+}
+.aio-step-tile:hover {
+  transform: translateY(-2px);
+  border-color: var(--accent);
+  box-shadow: 0 10px 24px -12px rgba(18, 97, 100, 0.16);
+}
+.aio-step-tile.is-done {
+  background: linear-gradient(180deg, rgba(16, 185, 129, 0.06) 0%, var(--surface-card) 100%);
+  border-color: rgba(16, 185, 129, 0.42);
+}
+
+/* AIO Wordbook ("Sổ từ: mỗi danh sách là một ô") Square/Rounded Deck Tiles */
+.aio-deck-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+  gap: 0.85rem;
+}
+.aio-deck-tile {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 1.05rem;
+  border-radius: 16px;
+  background: var(--surface-card);
+  border: 1px solid var(--border-subtle);
+  transition: transform 0.15s ease, border-color 0.16s ease, box-shadow 0.16s ease;
+  cursor: pointer;
+}
+.aio-deck-tile:hover {
+  transform: translateY(-2px);
+  border-color: var(--accent);
+  box-shadow: 0 10px 22px -12px rgba(18, 97, 100, 0.15);
+}
+
+/* Uniform centered POS & morphology chips ("Chữ trong nhãn và chip được căn giữa cân đối") */
+.aio-chip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.18rem 0.55rem;
+  border-radius: 999px;
+  font-size: 10.5px;
+  font-weight: 600;
+  line-height: 1.2;
+  vertical-align: middle;
+  white-space: nowrap;
+}
+
+/* AIO Sentence Typing token card (Word + IPA + POS stacked cleanly) */
+.aio-tok-card {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1px;
+  padding: 0.35rem 0.55rem;
+  border-radius: 10px;
+  background: var(--surface-card);
+  border: 1px solid var(--border-subtle);
+  cursor: pointer;
+  transition: border-color 0.14s ease, transform 0.12s ease;
+}
+.aio-tok-card:hover {
+  border-color: var(--accent);
+  transform: translateY(-1px);
+}
+.aio-tok-card.is-miss {
+  border-color: rgba(225, 29, 72, 0.55);
+  background: rgba(244, 63, 94, 0.07);
+}
+
+/* AIO Karaoke Word-by-Word Highlight Token */
+.aio-karaoke-word {
+  display: inline-block;
+  padding: 1px 4px;
+  margin: 1px 0;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: background-color 0.12s ease, color 0.12s ease, transform 0.12s ease;
+}
+.aio-karaoke-word:hover {
+  background-color: rgba(18, 97, 100, 0.12);
+}
+.aio-karaoke-word.is-singing {
+  background-color: #126164;
+  color: #ffffff;
+  font-weight: 700;
+  transform: translateY(-1px);
+  box-shadow: 0 2px 8px rgba(18, 97, 100, 0.28);
+}
+.dark .aio-karaoke-word.is-singing {
+  background-color: #2dd4bf;
+  color: #092022;
+}
+
+/* Stable Flashcard Height so bottom rating buttons never jump when flipping/changing cards */
+#vocab-flashcard-view .flip-inner {
+  min-height: 382px;
+}
+@media (max-width: 639px) {
+  #vocab-flashcard-view .flip-inner {
+    min-height: 410px;
+  }
+}
+
+
 
 

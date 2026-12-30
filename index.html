@@ -68,14 +68,14 @@
   </script>
   <style>
     :root {
-      --surface-bg: #fbfbf8;
+      --surface-bg: #f7f5ef;
       --surface-card: #ffffff;
-      --surface-muted: #f3f3ee;
-      --border-subtle: #e4e4dc;
-      --border-strong: #cfcfc3;
-      --text-primary: #161c1e;
-      --text-secondary: #535f63;
-      --accent: #136063;
+      --surface-muted: #efece4;
+      --border-subtle: #e3dfd4;
+      --border-strong: #cdc7b8;
+      --text-primary: #171d1f;
+      --text-secondary: #535e62;
+      --accent: #126164;
     }
     .dark {
       --surface-bg: #101517;
@@ -502,74 +502,72 @@
 
   </style>
   <script defer src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
-  <link rel="stylesheet" href="./upgrade-v30.css?v=40" />
+  <link rel="stylesheet" href="./upgrade-v30.css?v=41" />
 </head>
-<body class="antialiased min-h-screen flex flex-col lg:flex-row">
+<body class="antialiased min-h-screen flex flex-col lg:flex-row aio-paper-shell">
   <div id="topScrollBar" aria-hidden="true"></div>
   <div id="offlineStatusBanner" class="hidden fixed top-2 left-1/2 -translate-x-1/2 z-50 px-3.5 py-1.5 rounded-full bg-slate-900 text-amber-300 text-[11px] font-semibold shadow-lg border border-amber-500/40">📡 Đang học Offline — Tiến độ vẫn tự lưu vào két máy!</div>
 
-  <!-- DESKTOP SIDEBAR -->
-  <aside class="hidden lg:flex lg:flex-col lg:w-64 lg:fixed lg:inset-y-0 surface-card rounded-none border-y-0 border-l-0 z-30">
+  <!-- DESKTOP SIDEBAR (AIO English Concise Left Rail) -->
+  <aside class="hidden lg:flex lg:flex-col lg:w-64 lg:fixed lg:inset-y-0 surface-card rounded-none border-y-0 border-l-0 z-30 aio-sidebar">
     <div class="flex items-center gap-3 px-5 py-4 border-b" style="border-color: var(--border-subtle)">
-      <div class="w-9 h-9 rounded-lg bg-teal-700 text-white flex items-center justify-center font-serif font-bold text-base tracking-tight">8.0</div>
+      <div class="w-9 h-9 rounded-xl bg-teal-700 text-white flex items-center justify-center font-serif font-bold text-base tracking-tight shadow-xs">8.0</div>
       <div class="min-w-0">
         <div class="font-serif font-bold text-base leading-none tracking-tight">LexiBand</div>
-        <div class="text-[11px] text-muted mt-1">Cơ bản → Band 7.5+</div>
+        <div class="text-[11px] text-muted mt-1">Hành trình 0.0 → 8.0+</div>
       </div>
     </div>
 
     <nav id="desktopNav" class="flex-1 px-3 py-3 space-y-0.5 overflow-y-auto" aria-label="Điều hướng chính">
-      <div class="px-3 pt-1 pb-1.5 text-[10px] font-semibold uppercase tracking-wider text-muted">Học tập cốt lõi</div>
-      <button data-tab="dashboard" class="nav-btn w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-[13px] font-medium transition">
-        <i data-lucide="compass" class="w-4 h-4 shrink-0"></i> Tổng quan &amp; Lộ trình
+      <div class="px-3 pt-1 pb-1.5 text-[10px] font-semibold uppercase tracking-wider text-muted">Hành trình &amp; Sổ từ</div>
+      <button data-tab="dashboard" class="nav-btn w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-[13px] font-medium transition">
+        <i data-lucide="compass" class="w-4 h-4 shrink-0"></i> Hành trình hôm nay
       </button>
-      <button data-tab="foundation" class="nav-btn w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-[13px] font-medium transition">
-        <i data-lucide="sprout" class="w-4 h-4 shrink-0"></i> Nền tảng 0→3.5 &amp; Giáo trình
-        <span class="ml-auto font-mono text-[10px] font-semibold px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-200">MỚI</span>
+      <button data-tab="vocab" class="nav-btn w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-[13px] font-medium transition">
+        <i data-lucide="layers" class="w-4 h-4 shrink-0"></i> Sổ từ &amp; Gõ câu
+        <span id="sidebarDueBadge" class="ml-auto font-mono text-[10px] font-semibold px-1.5 py-0.5 rounded-md bg-terra-100 text-terra-700 dark:bg-terra-700/30 dark:text-terra-200">0</span>
       </button>
-      <button data-tab="vocab" class="nav-btn w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-[13px] font-medium transition">
-        <i data-lucide="layers" class="w-4 h-4 shrink-0"></i> Kho Từ vựng SRS
-        <span id="sidebarDueBadge" class="ml-auto font-mono text-[10px] font-semibold px-1.5 py-0.5 rounded bg-terra-100 text-terra-700 dark:bg-terra-700/30 dark:text-terra-200">0</span>
-      </button>
-
-      <div class="px-3 pt-4 pb-1.5 text-[10px] font-semibold uppercase tracking-wider text-muted">4 Kỹ năng IELTS</div>
-      <button data-tab="listening" class="nav-btn w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-[13px] font-medium transition">
-        <i data-lucide="headphones" class="w-4 h-4 shrink-0"></i> Listening Studio
-      </button>
-      <button data-tab="reading" class="nav-btn w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-[13px] font-medium transition">
-        <i data-lucide="book-open-text" class="w-4 h-4 shrink-0"></i> Reading Lab
-      </button>
-      <button data-tab="writing" class="nav-btn w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-[13px] font-medium transition">
-        <i data-lucide="pen-line" class="w-4 h-4 shrink-0"></i> Writing Analyzer
-      </button>
-      <button data-tab="speaking" class="nav-btn w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-[13px] font-medium transition">
-        <i data-lucide="mic" class="w-4 h-4 shrink-0"></i> Speaking Studio
-      </button>
-      <button data-tab="mocktest" class="nav-btn w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-[13px] font-medium transition">
-        <i data-lucide="award" class="w-4 h-4 shrink-0"></i> Thi thử Mini-Test
-        <span class="ml-auto text-[10px] font-mono px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 dark:bg-amber-900/50 dark:text-amber-200 font-bold">4 KN</span>
-      </button>
-      <button data-tab="coachv3" class="nav-btn w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-[13px] font-medium transition">
-        <i data-lucide="graduation-cap" class="w-4 h-4 shrink-0"></i> Master Coach V3.0
-        <span class="ml-auto text-[10px] font-mono px-1.5 py-0.5 rounded bg-teal-100 text-teal-800 dark:bg-teal-900/50 dark:text-teal-200 font-bold">6 BOSS</span>
+      <button data-tab="foundation" class="nav-btn w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-[13px] font-medium transition">
+        <i data-lucide="sprout" class="w-4 h-4 shrink-0"></i> Phát âm IPA &amp; Gốc
+        <span class="ml-auto font-mono text-[10px] font-semibold px-1.5 py-0.5 rounded-md bg-emerald-100 text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-200">IPA</span>
       </button>
 
-      <div class="px-3 pt-4 pb-1.5 text-[10px] font-semibold uppercase tracking-wider text-muted">Nâng cấp điểm</div>
-      <button data-tab="grammar" class="nav-btn w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-[13px] font-medium transition">
-        <i data-lucide="wand-2" class="w-4 h-4 shrink-0"></i> Ngữ pháp &amp; Drills
+      <div class="px-3 pt-4 pb-1.5 text-[10px] font-semibold uppercase tracking-wider text-muted">Luyện tập 4 Kỹ năng</div>
+      <button data-tab="listening" class="nav-btn w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-[13px] font-medium transition">
+        <i data-lucide="headphones" class="w-4 h-4 shrink-0"></i> Nghe &amp; Karaoke
       </button>
-      <button data-tab="mindset" class="nav-btn w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-[13px] font-medium transition">
-        <i data-lucide="brain" class="w-4 h-4 shrink-0"></i> Tư duy 8.0 &amp; Thi thử
-        <span class="ml-auto font-mono text-[10px] font-semibold px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 dark:bg-amber-900/40 dark:text-amber-200">PRO</span>
+      <button data-tab="reading" class="nav-btn w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-[13px] font-medium transition">
+        <i data-lucide="book-open-text" class="w-4 h-4 shrink-0"></i> Đọc &amp; Dịch câu
       </button>
-      <button data-tab="planner" class="nav-btn w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-[13px] font-medium transition">
-        <i data-lucide="calendar-check" class="w-4 h-4 shrink-0"></i> Kế hoạch 12 tuần
+      <button data-tab="writing" class="nav-btn w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-[13px] font-medium transition">
+        <i data-lucide="pen-line" class="w-4 h-4 shrink-0"></i> Viết &amp; Chấm AI
+      </button>
+      <button data-tab="speaking" class="nav-btn w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-[13px] font-medium transition">
+        <i data-lucide="mic" class="w-4 h-4 shrink-0"></i> Nói &amp; Shadowing
+      </button>
+
+      <div class="px-3 pt-4 pb-1.5 text-[10px] font-semibold uppercase tracking-wider text-muted">Kiến thức &amp; Thi thử</div>
+      <button data-tab="grammar" class="nav-btn w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-[13px] font-medium transition">
+        <i data-lucide="wand-2" class="w-4 h-4 shrink-0"></i> Bản đồ Ngữ pháp
+      </button>
+      <button data-tab="mocktest" class="nav-btn w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-[13px] font-medium transition">
+        <i data-lucide="award" class="w-4 h-4 shrink-0"></i> Thi thử 4 Kỹ năng
+        <span class="ml-auto text-[10px] font-mono px-1.5 py-0.5 rounded-md bg-amber-100 text-amber-800 dark:bg-amber-900/50 dark:text-amber-200 font-bold">4 KN</span>
+      </button>
+      <button data-tab="coachv3" class="nav-btn w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-[13px] font-medium transition">
+        <i data-lucide="graduation-cap" class="w-4 h-4 shrink-0"></i> Huấn luyện V3
+      </button>
+      <button data-tab="mindset" class="nav-btn w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-[13px] font-medium transition">
+        <i data-lucide="brain" class="w-4 h-4 shrink-0"></i> Tư duy Band 8.0
+      </button>
+      <button data-tab="planner" class="nav-btn w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-[13px] font-medium transition">
+        <i data-lucide="calendar-check" class="w-4 h-4 shrink-0"></i> Lịch 12 tuần
       </button>
     </nav>
 
     <!-- Focus Timer (Pomodoro) -->
     <div class="p-3 border-t" style="border-color: var(--border-subtle)">
-      <div class="surface-muted rounded-lg p-3 space-y-2">
+      <div class="surface-muted rounded-xl p-3 space-y-2">
         <div class="flex items-center justify-between">
           <span class="text-[11px] font-semibold flex items-center gap-1.5">
             <i data-lucide="timer" class="w-3.5 h-3.5 text-teal-600 dark:text-teal-400"></i> Học sâu
@@ -581,8 +579,8 @@
         </div>
         <div id="pomoDisplay" class="font-mono text-2xl font-bold tabular-nums text-center tracking-tight">25:00</div>
         <div class="flex gap-1.5">
-          <button id="pomoToggleBtn" class="flex-1 text-[11px] font-semibold py-1.5 rounded-md bg-teal-700 text-white hover:bg-teal-800 transition">Bắt đầu</button>
-          <button id="pomoResetBtn" aria-label="Đặt lại đồng hồ" class="px-2 text-[11px] font-medium py-1.5 rounded-md surface-card hover:opacity-80 transition">
+          <button id="pomoToggleBtn" class="flex-1 text-[11px] font-semibold py-1.5 rounded-lg bg-teal-700 text-white hover:bg-teal-800 transition">Bắt đầu</button>
+          <button id="pomoResetBtn" aria-label="Đặt lại đồng hồ" class="px-2 text-[11px] font-medium py-1.5 rounded-lg surface-card hover:opacity-80 transition">
             <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
           </button>
         </div>
@@ -592,87 +590,87 @@
 
   <!-- MAIN AREA -->
   <div class="flex-1 min-w-0 w-full max-w-full overflow-x-clip lg:pl-64 flex flex-col min-h-screen pb-20 lg:pb-10">
-    <!-- Top Header -->
-    <header class="sticky top-0 z-20 glass-bar safe-top border-b px-3.5 sm:px-6 lg:px-8 py-2.5 flex items-center justify-between gap-2.5" style="border-color: var(--border-subtle)">
+    <!-- Top Header (AIO Clean Single-Row Paper Bar) -->
+    <header class="sticky top-0 z-20 glass-bar safe-top border-b px-3.5 sm:px-6 lg:px-8 py-2.5 flex items-center justify-between gap-2.5 aio-top-header" style="border-color: var(--border-subtle)">
       <div class="flex items-center gap-2.5 min-w-0">
-        <button id="openMobileMenuBtn" type="button" aria-label="Mở thực đơn tất cả tính năng" class="lg:hidden w-9 h-9 rounded-lg bg-teal-700 text-white flex items-center justify-center font-bold text-base shrink-0 shadow-sm active:scale-95 transition">☰</button>
+        <button id="openMobileMenuBtn" type="button" aria-label="Mở thực đơn tất cả tính năng" class="lg:hidden w-9 h-9 rounded-xl bg-teal-700 text-white flex items-center justify-center font-bold text-base shrink-0 shadow-xs active:scale-95 transition">☰</button>
         <div class="min-w-0">
-          <h1 id="pageTitle" class="font-serif text-base sm:text-lg font-bold tracking-tight truncate">Tổng quan &amp; Lộ trình 0 → 7.5+</h1>
-          <p id="pageSubtitle" class="hidden sm:block text-[11px] text-muted truncate">SM-2 Spaced Repetition · Active Recall · Dictation · Evidence Highlight · Auto Essay Analyzer</p>
+          <h1 id="pageTitle" class="font-serif text-base sm:text-lg font-bold tracking-tight truncate">Hành trình &amp; Lộ trình 0 → 8.0+</h1>
+          <p id="pageSubtitle" class="hidden md:block text-[11px] text-muted truncate">Gõ câu nhớ sâu · Sổ từ ô vuông · Video Karaoke · Luyện dịch 3 gợi ý · Thầy AI 4.0</p>
         </div>
       </div>
       <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
-        <div class="hidden md:flex items-center gap-1.5 px-2.5 py-1 rounded-md surface-muted text-[11px] font-semibold font-mono">
-          <i data-lucide="flame" class="w-3.5 h-3.5 text-terra-500"></i>
-          <span id="headerStreak">1 ngày</span>
+        <!-- AIO Streak + XP Capsule -->
+        <div class="hidden sm:flex items-center gap-2 px-2.5 py-1 rounded-full aio-key-pill text-[11px] font-semibold font-mono">
+          <span class="inline-flex items-center gap-1"><i data-lucide="flame" class="w-3.5 h-3.5 text-terra-500"></i><span id="headerStreak">1 ngày</span></span>
+          <span class="opacity-30">|</span>
+          <span id="headerXpBadge" class="inline-flex items-center gap-1 text-amber-800 dark:text-amber-200"><span>⚡</span><span id="headerXpText">0 XP · Lv.1</span></span>
         </div>
-        <div class="hidden sm:flex items-center gap-1.5 px-2.5 py-1 rounded-md surface-muted text-[11px] font-semibold font-mono">
+        <div class="hidden xl:flex items-center gap-1 px-2.5 py-1 rounded-full aio-key-pill text-[11px] font-semibold font-mono">
           <i data-lucide="check-circle-2" class="w-3.5 h-3.5 text-sage-600 dark:text-sage-400"></i>
           <span id="headerMastered">0/6.631</span>
         </div>
-        <div id="headerXpBadge" title="Điểm kinh nghiệm &amp; Cấp độ học viên" class="hidden xl:flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-amber-50 text-amber-800 border border-amber-200 dark:bg-amber-900/30 dark:text-amber-200 dark:border-amber-700 text-[11px] font-semibold font-mono">
-          <span>⚡</span><span id="headerXpText">0 XP · Lv.1</span>
-        </div>
-        <button id="headerPomoBtn" type="button" title="Bấm chạy/dừng Pomodoro 25 phút · Bấm đúp để đặt lại" class="hidden sm:flex items-center gap-1 px-2 py-1.5 rounded-md surface-muted hover:opacity-85 transition text-[11px] font-mono font-semibold">
-          <span>🍅</span><span id="headerPomoText">25:00</span>
-        </button>
-        <button id="audioSpeedBtn" type="button" title="Đổi tốc độ đọc toàn app (0.75x → 0.9x → 1.0x → 1.15x)" class="flex items-center gap-1 px-2 py-1.5 rounded-md surface-muted hover:opacity-85 transition text-[11px] font-mono font-semibold">
-          <span>🔊</span><span id="audioSpeedText">0.9x</span>
-        </button>
-        <button id="v23VoiceModeBtn" type="button" title="Chuyển nguồn giọng đọc: Tự động / Chuẩn HD (khắc phục lỗi đổi giọng trên Xiaomi nội địa) / Giọng máy Offline" class="flex items-center gap-1 px-2 py-1.5 rounded-md surface-muted hover:opacity-85 transition text-[11px] font-semibold">
-          <span aria-hidden="true">🎙</span><span id="v23VoiceModeText" class="hidden sm:inline">Giọng: Tự động</span>
-        </button>
-        <button id="autoSavePill" type="button" title="Trạng thái tự động sao lưu (Bấm để mở Đồng bộ & Sao lưu mây)" class="hidden md:flex items-center gap-1 px-2 py-1 rounded-md bg-emerald-50 text-emerald-800 border border-emerald-200 dark:bg-emerald-900/30 dark:text-emerald-200 dark:border-emerald-700 text-[10px] font-mono font-semibold hover:opacity-85 transition">
-          <span id="autoSaveDot" class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
-          <span id="autoSaveText">Đã lưu</span>
-        </button>
-        <button id="v21PomoBtn" type="button" title="Bấm để chạy/tạm dừng Pomodoro 25 phút (+25 XP khi hoàn thành). Nhấn đúp để đặt lại." class="px-2 py-1.5 rounded-md surface-muted border text-[11px] font-mono font-bold flex items-center gap-1 hover:opacity-85 transition tabular-nums" style="border-color: var(--border-subtle)">
-          <span aria-hidden="true">🍅</span><span id="v21PomoText">25:00</span>
-        </button>
-        <button id="v21FontCycleBtn" type="button" title="Đổi cỡ chữ toàn ứng dụng (Nhỏ / Chuẩn / Lớn) cho Honor Pad 2 & Laptop" class="hidden sm:flex px-2 py-1.5 rounded-md surface-muted hover:opacity-80 transition text-[11px] font-mono font-bold items-center gap-0.5">
-          <span>Aa</span>
-        </button>
-        <button id="openV20CmdBtn" type="button" aria-label="Bảng lệnh nhanh (Alt+K)" title="Điều hướng nhanh mọi tính năng (Alt+K)" class="px-2 py-1.5 rounded-md surface-muted hover:opacity-80 transition text-[11px] font-semibold flex items-center gap-1">
-          <span aria-hidden="true">⚡</span>
-          <span class="hidden lg:inline">Lệnh nhanh</span>
-        </button>
-        <button id="openQuickDictBtn" aria-label="Tra từ điển nhanh (Ctrl+K)" title="Tra từ điển Anh↔Việt không giới hạn (Ctrl+K)" class="px-2 py-1.5 rounded-md surface-muted hover:opacity-80 transition text-[11px] font-semibold flex items-center gap-1">
+
+        <!-- Primary Everyday Actions: Quick Dict (Ctrl+K), Quick Capture (+ Bắt từ), Theme -->
+        <button id="openQuickDictBtn" aria-label="Tra từ điển chuyên sâu (Ctrl+K)" title="Từ điển chuyên sâu: gốc từ, họ từ, bất quy tắc, Anh↔Việt (Ctrl+K)" class="px-2.5 py-1.5 rounded-xl aio-key-pill text-[11px] font-semibold flex items-center gap-1.5">
           <i data-lucide="search" class="w-3.5 h-3.5 text-teal-700 dark:text-teal-300"></i>
-          <span class="hidden md:inline">Tra từ</span>
-          <kbd class="hidden xl:inline text-[9px] font-mono opacity-60 px-1 py-0.5 rounded bg-black/5 dark:bg-white/10">Ctrl+K</kbd>
+          <span class="hidden sm:inline">Từ điển</span>
+          <kbd class="hidden lg:inline text-[9px] font-mono opacity-65 px-1 py-0.5 rounded bg-black/5 dark:bg-white/10">Ctrl+K</kbd>
         </button>
-        <button id="audioDiagBtn" aria-label="Kiểm tra âm thanh" title="Kiểm tra phát âm" class="hidden sm:flex px-2 py-1.5 rounded-md surface-muted hover:opacity-80 transition text-[11px] font-semibold items-center gap-1">
-          <i data-lucide="volume-2" class="w-3.5 h-3.5 text-teal-600 dark:text-teal-300"></i>
-          <span class="hidden md:inline">Test âm</span>
+
+        <button id="v41QuickCaptureBtn" type="button" title="Bắt từ ở mọi nơi: dán câu hoặc đoạn văn để tách & lưu từ ngay" class="px-2.5 py-1.5 rounded-xl bg-teal-700 text-white text-[11px] font-semibold hover:bg-teal-800 transition flex items-center gap-1 shadow-xs">
+          <span>✨</span><span class="hidden sm:inline">Bắt từ</span>
         </button>
-        <button id="openSyncModalBtn" aria-label="Đồng bộ &amp; Sao lưu tiến độ" title="Đồng bộ dữ liệu giữa Điện thoại / Honor Pad / Laptop" class="px-2 py-1.5 rounded-md bg-teal-50 border border-teal-200 text-teal-800 dark:bg-teal-900/40 dark:text-teal-200 dark:border-teal-700 hover:opacity-90 transition text-[11px] font-semibold flex items-center gap-1">
-          <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
-          <span class="hidden sm:inline">Đồng bộ</span>
-        </button>
-        <button id="openInstallModalBtn" aria-label="Cài làm App" title="Cài lên điện thoại / Honor Pad" class="hidden sm:flex px-2 py-1.5 rounded-md bg-terra-50 border border-terra-200 text-terra-700 dark:bg-terra-900/30 dark:text-terra-200 dark:border-terra-700 hover:opacity-90 transition text-[11px] font-semibold items-center gap-1">
-          <i data-lucide="smartphone" class="w-3.5 h-3.5"></i>
-          <span class="hidden sm:inline">Cài App</span>
-        </button>
-        <button id="themeToggleBtn" aria-label="Đổi giao diện sáng/tối" title="Sáng / Tối" class="p-1.5 rounded-md surface-muted hover:opacity-80 transition">
+
+        <button id="themeToggleBtn" aria-label="Đổi giao diện sáng/tối" title="Sáng / Tối" class="p-1.5 rounded-xl aio-key-pill transition">
           <i data-lucide="moon" class="w-4 h-4"></i>
         </button>
-        <button id="openAddWordBtn" class="hidden sm:flex px-2.5 sm:px-3 py-1.5 rounded-md bg-teal-700 text-white text-xs font-semibold hover:bg-teal-800 transition items-center gap-1">
-          <i data-lucide="plus" class="w-3.5 h-3.5"></i> <span class="hidden sm:inline">Thêm từ</span>
-        </button>
+
+        <!-- Secondary Settings & Utilities Drawer/Menu (Content-First Noise Reduction) -->
+        <details id="v41HeaderMoreMenu" class="relative">
+          <summary aria-label="Cài đặt giọng đọc, đồng bộ và tiện ích" title="Giọng đọc UK/US, Pomodoro, Đồng bộ, Cỡ chữ & Tiện ích" class="list-none cursor-pointer px-2.5 py-1.5 rounded-xl aio-key-pill text-[11px] font-semibold flex items-center gap-1 select-none">
+            <span>⚙️</span><span class="hidden md:inline">Tiện ích</span>
+          </summary>
+          <div class="absolute right-0 mt-2 w-64 surface-card rounded-2xl p-3 shadow-xl border z-40 space-y-2 text-xs" style="border-color: var(--border-subtle)">
+            <div class="text-[10px] font-mono font-bold uppercase tracking-wider text-muted px-1">Giọng đọc &amp; Hiển thị</div>
+            <div class="grid grid-cols-2 gap-1.5">
+              <button id="v41AccentToggleBtn" type="button" class="px-2.5 py-1.5 rounded-lg surface-muted font-semibold text-[11px] text-left">🇬🇧 Mặc định: UK</button>
+              <button id="audioSpeedBtn" type="button" class="px-2.5 py-1.5 rounded-lg surface-muted font-mono font-semibold text-[11px] flex items-center justify-between"><span>🔊 Tốc độ</span><span id="audioSpeedText">0.9x</span></button>
+              <button id="v23VoiceModeBtn" type="button" class="px-2.5 py-1.5 rounded-lg surface-muted font-semibold text-[11px] truncate col-span-2 text-left">🎙 <span id="v23VoiceModeText">Giọng: Tự động</span></button>
+              <button id="v21FontCycleBtn" type="button" class="px-2.5 py-1.5 rounded-lg surface-muted font-mono font-bold text-[11px]">Aa Cỡ chữ</button>
+              <button id="audioDiagBtn" type="button" class="px-2.5 py-1.5 rounded-lg surface-muted font-semibold text-[11px] flex items-center justify-center gap-1"><i data-lucide="volume-2" class="w-3.5 h-3.5 text-teal-600"></i> Test âm</button>
+            </div>
+            <div class="text-[10px] font-mono font-bold uppercase tracking-wider text-muted px-1 pt-1 border-t" style="border-color: var(--border-subtle)">Tập trung &amp; Dữ liệu</div>
+            <div class="grid grid-cols-2 gap-1.5">
+              <button id="v21PomoBtn" type="button" class="px-2.5 py-1.5 rounded-lg surface-muted font-mono font-bold text-[11px] flex items-center justify-center gap-1 tabular-nums"><span>🍅</span><span id="v21PomoText">25:00</span></button>
+              <button id="openV20CmdBtn" type="button" class="px-2.5 py-1.5 rounded-lg surface-muted font-semibold text-[11px]">⚡ Lệnh nhanh</button>
+              <button id="openSyncModalBtn" type="button" class="px-2.5 py-1.5 rounded-lg bg-teal-50 text-teal-800 dark:bg-teal-900/40 dark:text-teal-200 font-semibold text-[11px] flex items-center justify-center gap-1"><i data-lucide="refresh-cw" class="w-3 h-3"></i> Đồng bộ</button>
+              <button id="openInstallModalBtn" type="button" class="px-2.5 py-1.5 rounded-lg bg-terra-50 text-terra-700 dark:bg-terra-900/30 dark:text-terra-200 font-semibold text-[11px] flex items-center justify-center gap-1"><i data-lucide="smartphone" class="w-3 h-3"></i> Cài App</button>
+              <button id="openAddWordBtn" type="button" class="px-2.5 py-1.5 rounded-lg bg-teal-700 text-white font-semibold text-[11px] col-span-2 flex items-center justify-center gap-1"><i data-lucide="plus" class="w-3.5 h-3.5"></i> Thêm từ thủ công</button>
+            </div>
+            <div class="flex items-center justify-between pt-1 px-1 text-[10px] text-muted border-t" style="border-color: var(--border-subtle)">
+              <button id="autoSavePill" type="button" class="inline-flex items-center gap-1 font-mono font-semibold text-emerald-700 dark:text-emerald-300"><span id="autoSaveDot" class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span><span id="autoSaveText">Đã lưu tự động</span></button>
+              <button id="headerPomoBtn" type="button" class="hidden"><span id="headerPomoText">25:00</span></button>
+            </div>
+          </div>
+        </details>
       </div>
     </header>
 
     <main class="flex-1 w-full max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-5 sm:py-6">
 
       <!-- ================================================================ -->
-      <!-- TAB 1: DASHBOARD                                                  -->
+      <!-- TAB 1: DASHBOARD (AIO JOURNEY HOME)                               -->
       <!-- ================================================================ -->
       <section id="tab-dashboard" class="tab-panel space-y-5">
+        <!-- v41: AIO English Style Journey Today, Quote of the Day & Check-in Hub -->
+        <div id="v41AioJourneyHub"></div>
+
         <!-- v18-uiux-pro-max: Smart 4-Skill Progress & Next-Step Focus Bar -->
         <div id="v18DailyFocusCard" class="v18-skill-hero flex flex-col lg:flex-row lg:items-center justify-between gap-4">
           <div class="space-y-1.5 min-w-0">
             <div class="flex flex-wrap items-center gap-2">
-              <span class="px-2 py-0.5 rounded-full text-[10px] font-mono font-bold uppercase tracking-wider bg-teal-700 text-white">LEXIBAND PRO · UI/UX MAX</span>
+              <span class="px-2 py-0.5 rounded-full text-[10px] font-mono font-bold uppercase tracking-wider bg-teal-700 text-white">HÀNH TRÌNH 4 KỸ NĂNG</span>
               <span id="v18FocusSubBadge" class="text-xs font-medium text-muted">Sẵn sàng nâng Band mỗi ngày</span>
             </div>
             <h2 id="v18FocusHeadline" class="font-display text-lg sm:text-xl font-bold leading-snug">Lộ trình học thông minh 0.0 → 8.5+</h2>
@@ -1197,6 +1195,8 @@
               <span class="text-[10px] text-muted">Tăng điểm Pronunciation Speaking rõ rệt</span>
             </div>
             <div id="minimalPairsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2"></div>
+            <!-- v41: AIO English "Listen Before Speak" Minimal-Pair Ear Training Challenge -->
+            <div id="v41IpaListeningQuiz" class="pt-3 border-t" style="border-color: var(--border-subtle)"></div>
           </div>
         </div>
 
@@ -1413,13 +1413,14 @@
 
         <div class="surface-card p-3.5 space-y-3">
           <div class="flex flex-wrap items-center justify-between gap-2.5">
-            <div class="flex flex-wrap items-center gap-1 p-1 rounded-lg surface-muted" role="tablist">
-              <button data-vmode="flashcard" class="vmode-btn px-2.5 py-1.5 rounded-md text-xs font-semibold transition">Thẻ SRS</button>
-              <button data-vmode="quiz" class="vmode-btn px-2.5 py-1.5 rounded-md text-xs font-semibold transition">Quiz Active Recall</button>
-              <button data-vmode="typing" class="vmode-btn px-2.5 py-1.5 rounded-md text-xs font-semibold transition">Gõ từ (Chính tả)</button>
-              <button data-vmode="deep" class="vmode-btn px-2.5 py-1.5 rounded-md text-xs font-semibold transition">🧠 Học sâu gõ câu</button>
-              <button data-vmode="poslab" class="vmode-btn px-2.5 py-1.5 rounded-md text-xs font-semibold transition">🔤 Từ loại &amp; Word Family</button>
-              <button data-vmode="list" class="vmode-btn px-2.5 py-1.5 rounded-md text-xs font-semibold transition">Bảng tra cứu</button>
+            <div class="flex flex-wrap items-center gap-1 p-1 rounded-xl surface-muted" role="tablist">
+              <button data-vmode="wordbook" class="vmode-btn px-2.5 py-1.5 rounded-lg text-xs font-semibold transition">🗂️ Sổ từ</button>
+              <button data-vmode="flashcard" class="vmode-btn px-2.5 py-1.5 rounded-lg text-xs font-semibold transition">Thẻ SRS</button>
+              <button data-vmode="deep" class="vmode-btn px-2.5 py-1.5 rounded-lg text-xs font-semibold transition">⌨️ Gõ câu</button>
+              <button data-vmode="quiz" class="vmode-btn px-2.5 py-1.5 rounded-lg text-xs font-semibold transition">Quiz</button>
+              <button data-vmode="typing" class="vmode-btn px-2.5 py-1.5 rounded-lg text-xs font-semibold transition">Chính tả</button>
+              <button data-vmode="poslab" class="vmode-btn px-2.5 py-1.5 rounded-lg text-xs font-semibold transition">🔤 Từ loại</button>
+              <button data-vmode="list" class="vmode-btn px-2.5 py-1.5 rounded-lg text-xs font-semibold transition">Bảng từ</button>
             </div>
             <div class="relative flex-1 min-w-[180px] max-w-xs">
               <i data-lucide="search" class="w-3.5 h-3.5 text-muted absolute left-2.5 top-1/2 -translate-y-1/2"></i>
@@ -1625,8 +1626,18 @@
                     <div id="fcWordFamily" class="text-indigo-100 font-mono text-[11px] mt-0.5 leading-snug"></div>
                   </div>
                   <div>
-                    <span class="text-[10px] font-mono uppercase tracking-wider text-teal-300/80">Lời dặn Giáo viên 8.0 / Mẹo nhớ</span>
+                    <div class="flex items-center justify-between gap-2">
+                      <span class="text-[10px] font-mono uppercase tracking-wider text-teal-300/80">Lời dặn Giáo viên 8.0 / Mẹo nhớ cá nhân</span>
+                      <button id="v41EditTipBtn" type="button" class="px-2 py-0.5 rounded bg-teal-900/90 hover:bg-teal-800 text-amber-200 text-[10px] font-bold transition">✏️ Sửa mẹo nhớ</button>
+                    </div>
                     <div id="fcFamily" class="text-slate-200 font-mono text-[11px] mt-0.5"></div>
+                    <div id="v41PersonalTipBox" class="hidden mt-1.5 space-y-1.5">
+                      <input id="v41PersonalTipInput" type="text" maxlength="160" placeholder="Ghi mẹo nhớ của riêng bạn cho từ này..." class="w-full px-2.5 py-1.5 rounded-lg bg-black/40 border border-teal-700 text-white text-xs outline-none focus:border-amber-300" />
+                      <div class="flex justify-end gap-1.5">
+                        <button id="v41CancelTipBtn" type="button" class="px-2 py-1 rounded bg-white/10 text-[10px] font-semibold">Đóng</button>
+                        <button id="v41SaveTipBtn" type="button" class="px-2.5 py-1 rounded bg-amber-400 text-slate-950 text-[10px] font-bold">Lưu mẹo</button>
+                      </div>
+                    </div>
                   </div>
                   <div class="bg-black/25 rounded-lg p-3 border border-teal-800/60">
                     <span class="text-[10px] font-mono uppercase tracking-wider text-teal-300/80">Ngữ cảnh chuẩn IELTS</span>
@@ -1736,34 +1747,40 @@
           </div>
         </div>
 
-        <!-- Mode 5: AIO-Style Deep Sentence Typing (Word -> Collocation -> Full Sentence) -->
+        <!-- Mode 5: AIO-Style Deep Sentence Typing (Word -> Collocation -> Full Sentence + Fast/Detailed Route) -->
         <div id="vocab-deep-view" class="hidden max-w-2xl mx-auto">
           <div class="surface-card p-4 sm:p-6 space-y-4">
             <!-- Header & Sub-mode Switcher -->
             <div class="flex flex-wrap items-center justify-between gap-2">
               <div>
                 <div class="flex items-center gap-2 flex-wrap">
-                  <span class="px-2 py-0.5 rounded-full bg-teal-100 text-teal-800 dark:bg-teal-900/50 dark:text-teal-200 text-[10px] font-bold">🧠 HỌC SÂU GÕ CÂU (3 TẦNG)</span>
+                  <span class="px-2 py-0.5 rounded-full bg-teal-100 text-teal-800 dark:bg-teal-900/50 dark:text-teal-200 text-[10px] font-bold">⌨️ HỌC QUA GÕ CÂU (CHUẨN AIO)</span>
                   <span id="deepBandTag" class="font-mono text-[11px] font-semibold text-muted">Band 0-3.5</span>
                   <span id="deepComboBadge" class="px-1.5 py-0.5 rounded bg-amber-100 text-amber-900 dark:bg-amber-900/40 dark:text-amber-200 text-[10px] font-mono font-bold">🔥 Chuỗi: 0</span>
                 </div>
-                <p class="text-[11px] text-muted mt-0.5">Gõ sâu theo 3 bước: <strong>Từ đơn → Cụm Collocation → Cả câu hoàn chỉnh</strong> để nhớ lâu gấp 3 lần.</p>
+                <p class="text-[11px] text-muted mt-0.5">Chọn lộ trình <strong>Chi tiết (3 bước)</strong> hoặc <strong>Cấp tốc (gõ thẳng câu)</strong> · Gõ sai đâu chỉ rõ IPA &amp; từ loại ở đó.</p>
               </div>
-              <div class="flex items-center gap-1 p-1 rounded-lg surface-muted text-[11px] font-semibold">
-                <button type="button" data-deep-sub="guided" class="deep-sub-btn px-2.5 py-1 rounded-md bg-teal-700 text-white transition">👁️ Nhìn &amp; Gõ</button>
-                <button type="button" data-deep-sub="listen" class="deep-sub-btn px-2.5 py-1 rounded-md text-muted hover:opacity-85 transition">🎧 Nghe &amp; Gõ</button>
-                <button type="button" data-deep-sub="combo" class="deep-sub-btn px-2.5 py-1 rounded-md text-muted hover:opacity-85 transition">🎤 Gõ &amp; Nói</button>
+              <div class="flex flex-wrap items-center gap-1.5">
+                <div id="v41DeepPathToggle" class="flex items-center gap-0.5 p-1 rounded-lg surface-muted text-[11px] font-semibold" title="Chọn lộ trình gõ câu kiểu AIO English">
+                  <button type="button" data-aio-path="detailed" class="px-2 py-1 rounded-md bg-teal-700 text-white transition">Chi tiết (3 bước)</button>
+                  <button type="button" data-aio-path="fast" class="px-2 py-1 rounded-md text-muted hover:opacity-85 transition">⚡ Cấp tốc</button>
+                </div>
+                <div class="flex items-center gap-1 p-1 rounded-lg surface-muted text-[11px] font-semibold">
+                  <button type="button" data-deep-sub="guided" class="deep-sub-btn px-2 py-1 rounded-md bg-teal-700 text-white transition">👁️ Nhìn</button>
+                  <button type="button" data-deep-sub="listen" class="deep-sub-btn px-2 py-1 rounded-md text-muted hover:opacity-85 transition">🎧 Nghe</button>
+                  <button type="button" data-deep-sub="combo" class="deep-sub-btn px-2 py-1 rounded-md text-muted hover:opacity-85 transition">🎤 Gõ &amp; Nói</button>
+                </div>
               </div>
             </div>
 
             <!-- 3-Stage Stepper -->
-            <div class="grid grid-cols-3 gap-1.5 text-center text-[11px] font-semibold">
+            <div id="v41DeepStepperRow" class="grid grid-cols-3 gap-1.5 text-center text-[11px] font-semibold">
               <div id="deepStep1Badge" class="py-1.5 px-2 rounded-lg bg-teal-700 text-white transition">1. Từ đơn</div>
               <div id="deepStep2Badge" class="py-1.5 px-2 rounded-lg surface-muted text-muted transition">2. Cụm từ</div>
               <div id="deepStep3Badge" class="py-1.5 px-2 rounded-lg surface-muted text-muted transition">3. Cả câu</div>
             </div>
 
-            <!-- Word Meta & Audio Controls -->
+            <!-- Word Meta & Audio Controls (Vietnamese translation pinned directly above input so keyboard never hides it) -->
             <div class="p-3.5 rounded-xl surface-muted space-y-2">
               <div class="flex items-center justify-between gap-2 flex-wrap">
                 <div class="flex items-center gap-2 flex-wrap">
@@ -1772,7 +1789,7 @@
                   <span id="deepProgressLabel" class="text-[11px] font-mono text-muted">1 / 2869</span>
                 </div>
                 <div class="flex items-center gap-1.5">
-                  <button id="deepSpeakUkBtn" type="button" class="px-2.5 py-1 rounded-lg bg-teal-700 hover:bg-teal-800 text-white text-xs font-semibold transition">🔊 Nghe UK</button>
+                  <button id="deepSpeakUkBtn" type="button" class="px-2.5 py-1 rounded-lg bg-teal-700 hover:bg-teal-800 text-white text-xs font-semibold transition">🔊 UK</button>
                   <button id="deepSpeakUsBtn" type="button" class="px-2.5 py-1 rounded-lg surface-card text-xs font-semibold hover:opacity-85 transition">🔊 US</button>
                   <button id="deepSpeakSlowBtn" type="button" class="px-2.5 py-1 rounded-lg surface-card text-xs font-semibold hover:opacity-85 transition">🐢 Chậm</button>
                 </div>
@@ -1804,8 +1821,9 @@
               </div>
             </div>
 
-            <!-- Result & Word-by-Word Error Correction Panel -->
+            <!-- Result & Word-by-Word Error Correction Panel (+ v41 IPA & POS token strip) -->
             <div id="deepResultBox" class="hidden p-3.5 rounded-xl border text-xs space-y-2"></div>
+            <div id="v41DeepPosBreakdown" class="hidden p-3 rounded-xl surface-muted border text-xs space-y-1.5" style="border-color: var(--border-subtle)"></div>
           </div>
         </div>
 
@@ -1836,6 +1854,9 @@
 
         <!-- Mode 6 (v39): POS & Word Family Lab -->
         <div id="vocab-poslab-view" class="hidden space-y-4"></div>
+
+        <!-- Mode 7 (v41): AIO English Style Wordbook Tiles & Multi-POS Custom Decks -->
+        <div id="vocab-wordbook-view" class="hidden space-y-4"></div>
       </section>
 
       <!-- ================================================================ -->
@@ -1942,6 +1963,9 @@
           </div>
         </div>
       
+        <!-- v41: AIO English 4-Mode Karaoke Studio (Subtitles · Dictation · Shadowing · Quiz) -->
+        <div id="v41AioKaraokeStudio" class="surface-card p-5 space-y-4"></div>
+
         <!-- v40: Listening Computer-Delivered Form & Lecture Note Gap-Fill Simulator -->
         <div id="v40ListeningGapFill" class="surface-card p-5 space-y-4 border-l-4 border-sky-600"></div>
 
@@ -2083,6 +2107,9 @@
           </div>
         </div>
       
+        <!-- v41: AIO English Sentence-by-Sentence Reading & Translation Coach (3-tier Hints + "My translation is also right!") -->
+        <div id="v41AioTranslationCoach" class="surface-card p-5 space-y-4"></div>
+
         <!-- v40: Reading Computer-Delivered Multi-Type Exam Pack (Matching Headings & Summary Gap-Fill) -->
         <div id="v40ReadingExamPack" class="surface-card p-5 space-y-4 border-l-4 border-emerald-600"></div>
 
@@ -3090,13 +3117,13 @@
     </main>
   </div>
 
-  <!-- MOBILE / TABLET BOTTOM NAVIGATION -->
+  <!-- MOBILE / TABLET BOTTOM NAVIGATION (AIO English 5-Pillar Bar) -->
   <nav id="mobileNav" class="lg:hidden fixed bottom-0 inset-x-0 glass-bar safe-bottom border-t z-30 flex items-center justify-around pt-1.5 px-1" style="border-color: var(--border-subtle)" aria-label="Điều hướng di động">
-    <button data-tab="dashboard" class="mnav-btn touch-target flex flex-col items-center justify-center gap-0.5 px-2 rounded-lg text-[10px] font-medium"><i data-lucide="compass" class="w-4 h-4"></i><span>Tổng quan</span></button>
-    <button data-tab="vocab" class="mnav-btn touch-target flex flex-col items-center justify-center gap-0.5 px-2 rounded-lg text-[10px] font-medium"><i data-lucide="layers" class="w-4 h-4"></i><span>Từ vựng</span></button>
-    <button data-tab="listening" class="mnav-btn touch-target flex flex-col items-center justify-center gap-0.5 px-2 rounded-lg text-[10px] font-medium"><i data-lucide="headphones" class="w-4 h-4"></i><span>Nghe</span></button>
-    <button data-tab="reading" class="mnav-btn touch-target flex flex-col items-center justify-center gap-0.5 px-2 rounded-lg text-[10px] font-medium"><i data-lucide="book-open-text" class="w-4 h-4"></i><span>Đọc</span></button>
-    <button id="openMoreSheetBtn" type="button" class="touch-target flex flex-col items-center justify-center gap-0.5 px-2 rounded-lg text-[10px] font-medium text-muted"><i data-lucide="grid" class="w-4 h-4"></i><span>Thêm</span></button>
+    <button data-tab="dashboard" class="mnav-btn touch-target flex flex-col items-center justify-center gap-0.5 px-2 rounded-xl text-[10px] font-medium"><i data-lucide="compass" class="w-4 h-4"></i><span>Hành trình</span></button>
+    <button data-tab="vocab" class="mnav-btn touch-target flex flex-col items-center justify-center gap-0.5 px-2 rounded-xl text-[10px] font-medium"><i data-lucide="layers" class="w-4 h-4"></i><span>Sổ từ</span></button>
+    <button id="v41MobTypingJumpBtn" type="button" class="touch-target flex flex-col items-center justify-center gap-0.5 px-2 rounded-xl text-[10px] font-medium text-muted"><i data-lucide="keyboard" class="w-4 h-4"></i><span>Gõ câu</span></button>
+    <button data-tab="listening" class="mnav-btn touch-target flex flex-col items-center justify-center gap-0.5 px-2 rounded-xl text-[10px] font-medium"><i data-lucide="headphones" class="w-4 h-4"></i><span>Karaoke</span></button>
+    <button id="openMoreSheetBtn" type="button" class="touch-target flex flex-col items-center justify-center gap-0.5 px-2 rounded-xl text-[10px] font-medium text-muted"><i data-lucide="grid" class="w-4 h-4"></i><span>Thêm</span></button>
   </nav>
 
   <!-- MOBILE "MORE" BOTTOM SHEET -->
@@ -3108,11 +3135,13 @@
         <button id="closeMoreSheetBtn" aria-label="Đóng" class="p-1.5 rounded-lg surface-muted"><i data-lucide="x" class="w-4 h-4"></i></button>
       </div>
       <div class="grid grid-cols-2 gap-2.5 text-xs font-semibold">
-        <button data-sheet-tab="foundation" class="p-3.5 rounded-xl bg-emerald-50 text-emerald-800 border border-emerald-200 dark:bg-emerald-900/30 dark:text-emerald-200 flex items-center gap-2.5 col-span-2"><i data-lucide="sprout" class="w-4 h-4"></i> Nền tảng 0→3.5, IPA &amp; Giáo trình 2026</button>
-        <button data-sheet-tab="writing" class="p-3.5 rounded-xl surface-muted flex items-center gap-2.5 hover:border-teal-600"><i data-lucide="pen-line" class="w-4 h-4 text-teal-600"></i> Writing Lab</button>
-        <button data-sheet-tab="speaking" class="p-3.5 rounded-xl surface-muted flex items-center gap-2.5 hover:border-teal-600"><i data-lucide="mic" class="w-4 h-4 text-terra-600"></i> Speaking Studio</button>
-        <button data-sheet-tab="grammar" class="p-3.5 rounded-xl surface-muted flex items-center gap-2.5 hover:border-teal-600"><i data-lucide="wand-2" class="w-4 h-4 text-sage-600"></i> Ngữ pháp &amp; Bẫy</button>
-        <button data-sheet-tab="planner" class="p-3.5 rounded-xl surface-muted flex items-center gap-2.5 hover:border-teal-600"><i data-lucide="calendar-check" class="w-4 h-4 text-teal-600"></i> Kế hoạch 12 tuần</button>
+        <button data-sheet-tab="foundation" class="p-3.5 rounded-xl bg-emerald-50 text-emerald-800 border border-emerald-200 dark:bg-emerald-900/30 dark:text-emerald-200 flex items-center gap-2.5 col-span-2"><i data-lucide="sprout" class="w-4 h-4"></i> Phát âm IPA · Gốc 0→3.5 &amp; Giáo trình 2026</button>
+        <button data-sheet-tab="reading" class="p-3.5 rounded-xl surface-muted flex items-center gap-2.5 hover:border-teal-600"><i data-lucide="book-open-text" class="w-4 h-4 text-teal-600"></i> Đọc &amp; Dịch câu</button>
+        <button data-sheet-tab="writing" class="p-3.5 rounded-xl surface-muted flex items-center gap-2.5 hover:border-teal-600"><i data-lucide="pen-line" class="w-4 h-4 text-teal-600"></i> Viết &amp; Chấm AI</button>
+        <button data-sheet-tab="speaking" class="p-3.5 rounded-xl surface-muted flex items-center gap-2.5 hover:border-teal-600"><i data-lucide="mic" class="w-4 h-4 text-terra-600"></i> Nói &amp; Shadowing</button>
+        <button data-sheet-tab="grammar" class="p-3.5 rounded-xl surface-muted flex items-center gap-2.5 hover:border-teal-600"><i data-lucide="wand-2" class="w-4 h-4 text-sage-600"></i> Bản đồ Ngữ pháp</button>
+        <button data-sheet-tab="mocktest" class="p-3.5 rounded-xl surface-muted flex items-center gap-2.5 hover:border-teal-600"><i data-lucide="award" class="w-4 h-4 text-amber-600"></i> Thi thử 4 Kỹ năng</button>
+        <button data-sheet-tab="planner" class="p-3.5 rounded-xl surface-muted flex items-center gap-2.5 hover:border-teal-600"><i data-lucide="calendar-check" class="w-4 h-4 text-teal-600"></i> Lịch 12 tuần</button>
         <button data-sheet-tab="mindset" class="p-3.5 rounded-xl bg-amber-50 text-amber-900 border border-amber-200 dark:bg-amber-900/30 dark:text-amber-200 flex items-center gap-2.5 col-span-2"><i data-lucide="brain" class="w-4 h-4"></i> Tư duy IELTS 8.0 · Kho Ý tưởng · Thi thử 10 phút</button>
       </div>
       <div class="grid grid-cols-2 gap-2.5 pt-1 text-xs font-semibold">
@@ -5152,11 +5181,11 @@ Ultimately, short-form videos are not inherently harmful, but intentional bounda
       state.vMode = mode;
       document.querySelectorAll('.vmode-btn').forEach(b => {
         const act = b.dataset.vmode === mode;
-        b.className = `vmode-btn px-2.5 py-1.5 rounded-md text-xs font-semibold transition ${
+        b.className = `vmode-btn px-2.5 py-1.5 rounded-lg text-xs font-semibold transition ${
           act ? 'surface-card shadow-sm text-teal-700 dark:text-teal-200' : 'text-muted hover:opacity-80'
         }`;
       });
-      ['flashcard', 'quiz', 'typing', 'deep', 'poslab', 'list'].forEach(m => {
+      ['wordbook', 'flashcard', 'quiz', 'typing', 'deep', 'poslab', 'list'].forEach(m => {
         const el = document.getElementById(`vocab-${m}-view`);
         if (el) el.classList.toggle('hidden', mode !== m);
       });
@@ -5166,7 +5195,8 @@ Ultimately, short-form videos are not inherently harmful, but intentional bounda
     function renderVocab() {
       const list = getFilteredVocab();
       document.getElementById('vocabCountLabel').textContent = `${list.length} từ`;
-      if (state.vMode === 'flashcard') renderFlashcard(list);
+      if (state.vMode === 'wordbook') { if (typeof window.__renderAioWordbook === 'function') window.__renderAioWordbook(list); }
+      else if (state.vMode === 'flashcard') renderFlashcard(list);
       else if (state.vMode === 'quiz') renderQuiz(list);
       else if (state.vMode === 'typing') renderTyping(list);
       else if (state.vMode === 'deep') { if (typeof window.__renderDeepTyping === 'function') window.__renderDeepTyping(list); }
@@ -5255,7 +5285,10 @@ Ultimately, short-form videos are not inherently harmful, but intentional bounda
         if (w.family) { wfEl.textContent = w.family; wfRow.classList.remove('hidden'); }
         else { wfRow.classList.add('hidden'); }
       }
-      document.getElementById('fcFamily').textContent = w.tip || '—';
+      const customTip = typeof window.__getAioCustomTip === 'function' ? window.__getAioCustomTip(w.id) : '';
+      document.getElementById('fcFamily').textContent = customTip ? `📌 Mẹo của bạn: ${customTip}` : (w.tip || 'Bấm "✏️ Sửa mẹo nhớ" để tự ghi mẹo liên tưởng riêng của bạn.');
+      const tipBox = document.getElementById('v41PersonalTipBox');
+      if (tipBox) tipBox.classList.add('hidden');
       document.getElementById('fcExample').textContent = w.ex ? `"${w.ex}"` : '';
       document.getElementById('fcExampleVi').textContent = w.exVi || '';
 
@@ -8756,9 +8789,12 @@ Ultimately, short-form videos are not inherently harmful, but intentional bounda
           }).join('');
         }
 
+        let deepRoute = localStorage.getItem('lexiband_v41_deep_path') === 'fast' ? 'fast' : 'detailed';
+
         function renderDeepStage(autoSpeak = false) {
           const w = currentWordObj();
           if (!w) return;
+          if (deepRoute === 'fast') deepStage = 3;
           window.__activeDeepWord = w;
           window.__activeDeepStage = deepStage;
           const targets = getStageTargets(w);
@@ -8772,22 +8808,26 @@ Ultimately, short-form videos are not inherently harmful, but intentional bounda
           const prevEl = document.getElementById('deepModelPreview');
           const inp = document.getElementById('deepTypingInput');
           const resBox = document.getElementById('deepResultBox');
+          const posBox = document.getElementById('v41DeepPosBreakdown');
           const hintBtn = document.getElementById('deepHintBtn');
+          const stepperRow = document.getElementById('v41DeepStepperRow');
 
+          if (stepperRow) stepperRow.classList.toggle('hidden', deepRoute === 'fast');
           if (bandEl) bandEl.textContent = `Band ${w.band || '5.0+'}`;
           const meaningTxt = w.meaning || w.vi || '';
           const pmDeep = (typeof getPosMeta === 'function') ? getPosMeta(w) : { label: w.pos || w.type || 'vocab' };
           if (posEl) posEl.textContent = pmDeep.label;
           if (ipaEl) ipaEl.textContent = w.ipa || '';
-          if (progEl) progEl.textContent = `Câu chuẩn ${deepIdx + 1} / ${deepList.length}`;
+          if (progEl) progEl.textContent = `Câu ${deepIdx + 1} / ${deepList.length}`;
           if (meanEl) {
-            if (deepStage === 1) meanEl.textContent = `Nghĩa: ${meaningTxt}`;
-            else if (deepStage === 2) meanEl.textContent = `Cụm Collocation / Ngữ cảnh của "${w.word}" (${meaningTxt})`;
-            else meanEl.textContent = `Gõ trọn câu thực tế · Nghĩa từ khóa: ${meaningTxt}${w.tip ? ' · ' + w.tip : ''}`;
+            if (deepStage === 1) meanEl.textContent = `🇻🇳 Nghĩa: ${meaningTxt}`;
+            else if (deepStage === 2) meanEl.textContent = `🇻🇳 Cụm từ của "${w.word}": ${meaningTxt}`;
+            else meanEl.textContent = `🇻🇳 ${w.exVi ? w.exVi + ' · (' + w.word + ': ' + meaningTxt + ')' : 'Nghĩa từ khóa "' + w.word + '": ' + meaningTxt}`;
           }
           if (prevEl) prevEl.innerHTML = maskTarget(target, deepSubMode, deepHintLevel);
           if (inp) { inp.value = ''; inp.focus(); }
           if (resBox) resBox.classList.add('hidden');
+          if (posBox) posBox.classList.add('hidden');
           if (hintBtn) hintBtn.textContent = `💡 Gợi ý (${Math.min(3, deepHintLevel + 1)}/3)`;
 
           // Update 3-step badges
@@ -8809,7 +8849,8 @@ Ultimately, short-form videos are not inherently harmful, but intentional bounda
 
           updateLiveDiff();
           if (autoSpeak || deepSubMode === 'listen' || deepSubMode === 'combo') {
-            speakText(target, 'en-GB', 0.9);
+            const prefAcc = localStorage.getItem('lexiband_v41_default_accent') || 'en-GB';
+            speakText(target, prefAcc, 0.9);
           }
         }
 
@@ -8817,11 +8858,13 @@ Ultimately, short-form videos are not inherently harmful, but intentional bounda
           const w = currentWordObj();
           const inp = document.getElementById('deepTypingInput');
           const resBox = document.getElementById('deepResultBox');
+          const posBox = document.getElementById('v41DeepPosBreakdown');
           if (!w || !inp || !resBox) return;
+          const prefAcc = localStorage.getItem('lexiband_v41_default_accent') || 'en-GB';
           const target = currentTargetText();
           const typed = inp.value.trim();
           if (!typed) {
-            speakText(target, 'en-GB', 0.9);
+            speakText(target, prefAcc, 0.9);
             return;
           }
           const tWords = target.split(/\s+/);
@@ -8840,38 +8883,43 @@ Ultimately, short-form videos are not inherently harmful, but intentional bounda
           const accuracy = Math.round((matchCount / Math.max(1, tWords.length)) * 100);
           resBox.classList.remove('hidden');
 
+          // v41 AIO English style: Token-level IPA & Part-of-Speech strip for every word in the sentence
+          if (posBox && typeof window.__buildAioTokenBreakdown === 'function') {
+            posBox.innerHTML = window.__buildAioTokenBreakdown(tWords, uWords);
+            posBox.classList.remove('hidden');
+          }
+
           if (accuracy === 100) {
             deepCombo++;
             const cb = document.getElementById('deepComboBadge');
             if (cb) cb.textContent = `🔥 Chuỗi: ${deepCombo}`;
             resBox.className = 'p-3.5 rounded-xl border border-emerald-300 dark:border-emerald-700 bg-emerald-50/70 dark:bg-emerald-900/20 text-xs space-y-2';
-            if (deepStage < 3) {
-              resBox.innerHTML = `<div class="font-bold text-emerald-800 dark:text-emerald-200">✅ Chuẩn 100%! (+5 XP) — Đang chuyển sang Tầng ${deepStage + 1}/3...</div><div class="flex flex-wrap gap-1">${diffHtml}</div>`;
+            if (deepRoute !== 'fast' && deepStage < 3) {
+              resBox.innerHTML = `<div class="font-bold text-emerald-800 dark:text-emerald-200">✅ Chuẩn 100%! (+5 XP) — Đang chuyển sang Bước ${deepStage + 1}/3...</div><div class="flex flex-wrap gap-1">${diffHtml}</div>`;
               if (typeof addXp === 'function') addXp(5, false);
-              speakText(target, 'en-GB', 0.95);
+              speakText(target, prefAcc, 0.95);
               setTimeout(() => {
                 deepStage++;
                 deepHintLevel = 0;
                 renderDeepStage(true);
-              }, 1100);
+              }, 950);
             } else {
-              // Completed all 3 deep stages! Update SM-2 SRS + Award +15 XP
               const nextSrs = sm2Next(state.srs[w.id], 3);
               state.srs[w.id] = { due: nextSrs.due, reps: nextSrs.reps, interval: nextSrs.interval, ease: nextSrs.ease, level: nextSrs.level };
               if (typeof addXp === 'function') addXp(15, true);
-              resBox.innerHTML = `<div class="font-bold text-emerald-800 dark:text-emerald-200">🏆 Xuất sắc! Em đã hoàn thành đủ 3 tầng học sâu cho "${w.word}" (+15 XP · Tự động lưu SRS).</div>
+              resBox.innerHTML = `<div class="font-bold text-emerald-800 dark:text-emerald-200">🏆 Chính xác 100%! Đã lưu "${w.word}" vào lịch ôn SRS (+15 XP).</div>
                 <div class="flex flex-wrap gap-1">${diffHtml}</div>
-                <div class="text-[11px] text-muted">${deepSubMode === 'combo' ? '💡 Bấm nút <strong>🎤 Đọc lại câu</strong> ở trên để chốt phát âm, hoặc bấm <strong>Từ mới →</strong> để học tiếp!' : 'Bấm <strong>Từ mới →</strong> để sang từ tiếp theo!'}</div>`;
-              speakText(target, 'en-GB', 0.95);
+                <div class="text-[11px] text-muted">${deepSubMode === 'combo' ? '💡 Bấm <strong>🎤 Đọc lại câu</strong> để chốt phát âm, hoặc bấm <strong>Từ mới →</strong>!' : 'Chạm từng thẻ từ bên dưới để nghe phát âm & xem loại từ, hoặc bấm <strong>Từ mới →</strong>!'}</div>`;
+              speakText(target, prefAcc, 0.95);
             }
           } else {
             deepCombo = 0;
             const cb = document.getElementById('deepComboBadge');
             if (cb) cb.textContent = '🔥 Chuỗi: 0';
             resBox.className = 'p-3.5 rounded-xl border border-amber-300 dark:border-amber-700 bg-amber-50/70 dark:bg-amber-900/20 text-xs space-y-2';
-            resBox.innerHTML = `<div class="font-bold text-amber-900 dark:text-amber-200">Chính xác ${accuracy}% (${matchCount}/${tWords.length} từ) — Sửa từng từ sai bên dưới rồi gõ lại nhé:</div>
+            resBox.innerHTML = `<div class="font-bold text-amber-900 dark:text-amber-200">Chính xác ${accuracy}% (${matchCount}/${tWords.length} từ) — Xem chỗ thiếu/sai kèm IPA &amp; từ loại bên dưới:</div>
               <div class="flex flex-wrap gap-1.5 items-end">${diffHtml}</div>`;
-            speakText(target, 'en-GB', 0.85);
+            speakText(target, prefAcc, 0.85);
           }
         }
 
@@ -8887,7 +8935,6 @@ Ultimately, short-form videos are not inherently harmful, but intentional bounda
           const key = `${nextList.length}:${nextList[0]?.id || ''}:${nextList[nextList.length - 1]?.id || ''}`;
           if (__deepDeckKey !== key) {
             __deepDeckKey = key;
-            // Deterministic-free Fisher-Yates shuffle so every session has rich, non-repeating variety
             for (let i = nextList.length - 1; i > 0; i--) {
               const j = Math.floor(Math.random() * (i + 1));
               const tmp = nextList[i]; nextList[i] = nextList[j]; nextList[j] = tmp;
@@ -8896,10 +8943,31 @@ Ultimately, short-form videos are not inherently harmful, but intentional bounda
             deepIdx = 0;
           }
           if (deepIdx >= deepList.length) deepIdx = 0;
-          deepStage = 1;
+          deepStage = deepRoute === 'fast' ? 3 : 1;
           deepHintLevel = 0;
           renderDeepStage(false);
         };
+
+        // Wire Fast / Detailed path toggle (AIO English v1.3.0 style)
+        document.querySelectorAll('#v41DeepPathToggle [data-aio-path]').forEach(btn => {
+          const syncPathUi = () => {
+            document.querySelectorAll('#v41DeepPathToggle [data-aio-path]').forEach(b => {
+              const act = b.getAttribute('data-aio-path') === deepRoute;
+              b.classList.toggle('bg-teal-700', act);
+              b.classList.toggle('text-white', act);
+              b.classList.toggle('text-muted', !act);
+            });
+          };
+          syncPathUi();
+          btn.addEventListener('click', () => {
+            deepRoute = btn.getAttribute('data-aio-path') === 'fast' ? 'fast' : 'detailed';
+            localStorage.setItem('lexiband_v41_deep_path', deepRoute);
+            syncPathUi();
+            deepStage = deepRoute === 'fast' ? 3 : 1;
+            deepHintLevel = 0;
+            renderDeepStage(false);
+          });
+        });
 
         // Wire controls
         document.querySelectorAll('.deep-sub-btn').forEach(btn => {
@@ -8918,9 +8986,17 @@ Ultimately, short-form videos are not inherently harmful, but intentional bounda
 
         const inp = document.getElementById('deepTypingInput');
         if (inp) {
+          let lastCompEnd = null;
+          inp.addEventListener('compositionend', (ev) => { lastCompEnd = ev.timeStamp; });
           inp.addEventListener('input', updateLiveDiff);
           inp.addEventListener('keydown', (e) => {
-            if (e.key === 'Enter') { e.preventDefault(); checkDeepAnswer(); }
+            if (e.key === 'Enter') {
+              e.preventDefault();
+              // IME-safe Enter check (Telex / VNI / Asian IMEs)
+              if (e.isComposing || e.keyCode === 229) return;
+              if (lastCompEnd !== null && Math.abs(e.timeStamp - lastCompEnd) < 50) return;
+              checkDeepAnswer();
+            }
           });
         }
         const chkBtn = document.getElementById('deepCheckBtn');
@@ -14002,8 +14078,10 @@ In my view, framing this issue as an either-or choice is misguided. Governments 
   </div>
 
   <dialog id="v39WordModal" class="v39-dialog rounded-2xl p-0 max-w-xl w-[94vw] shadow-2xl border" aria-label="Chi tiết từ vựng chuẩn Từ điển"></dialog>
-  <script src="./upgrade-v30.js?v=40" defer></script>
-  <script src="./upgrade-v39.js?v=40" defer></script>
-  <script src="./upgrade-v40.js?v=40" defer></script>
+  <dialog id="v41QuickCaptureDialog" class="v39-dialog rounded-2xl p-0 max-w-xl w-[94vw] shadow-2xl border" aria-label="Bắt từ ở mọi nơi &amp; Tạo bộ từ thông minh"></dialog>
+  <script src="./upgrade-v30.js?v=41" defer></script>
+  <script src="./upgrade-v39.js?v=41" defer></script>
+  <script src="./upgrade-v40.js?v=41" defer></script>
+  <script src="./upgrade-v41.js?v=41" defer></script>
 </body>
 </html>
