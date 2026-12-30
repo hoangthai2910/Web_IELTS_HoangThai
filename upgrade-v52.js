@@ -48,6 +48,7 @@
   }
 
   let speakRun = 0;
+  const keepUtterances = [];
   function speakHD(text, accent = 'en-GB', rate = 0.92, onDone = null) {
     const clean = String(text || '').replace(/\s+/g, ' ').trim();
     if (!clean) { if (onDone) onDone(); return; }
@@ -58,10 +59,13 @@
       return;
     }
 
-    try { window.speechSynthesis.cancel(); } catch {}
+    try {
+      window.speechSynthesis.cancel();
+      if (window.speechSynthesis.paused) window.speechSynthesis.resume();
+    } catch {}
 
     // Split longer sentences into natural breath clauses for human-like cadence
-    const clauses = clean.length > 55
+    const clauses = clean.length > 65
       ? clean.split(/(?<=[,;:.!?])\s+/).filter(Boolean)
       : [clean];
 
@@ -81,23 +85,43 @@
       u.rate = Math.min(1.25, Math.max(0.65, Number(rate) || 0.92));
       u.pitch = 1.0;
       u.volume = 1.0;
+      keepUtterances.push(u);
+      if (keepUtterances.length > 8) keepUtterances.shift();
+
+      let started = false;
+      const watchdog = setTimeout(() => {
+        if (myRun !== speakRun || started) return;
+        try { window.speechSynthesis.cancel(); } catch {}
+        if (typeof window.speakText === 'function') window.speakText(clean, accent, rate, onDone);
+      }, 1400);
+
+      u.onstart = () => {
+        started = true;
+        clearTimeout(watchdog);
+      };
       u.onend = () => {
+        clearTimeout(watchdog);
         if (myRun !== speakRun) return;
-        if (idx < clauses.length) setTimeout(speakNext, 130);
+        if (idx < clauses.length) setTimeout(speakNext, 120);
         else if (typeof onDone === 'function') onDone();
       };
-      u.onerror = () => {
+      u.onerror = (ev) => {
+        clearTimeout(watchdog);
         if (myRun !== speakRun) return;
+        const err = ev && ev.error ? String(ev.error).toLowerCase() : '';
+        if (err === 'canceled' || err === 'interrupted') return;
         if (typeof window.speakText === 'function') window.speakText(clean, accent, rate, onDone);
       };
       try {
+        if (window.speechSynthesis.paused) window.speechSynthesis.resume();
         window.speechSynthesis.speak(u);
       } catch {
+        clearTimeout(watchdog);
         if (typeof window.speakText === 'function') window.speakText(clean, accent, rate, onDone);
       }
     };
 
-    setTimeout(speakNext, 35);
+    setTimeout(speakNext, 75);
   }
   window.v52SpeakHD = speakHD;
 

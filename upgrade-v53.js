@@ -345,10 +345,13 @@
     }
 
     let lastAsyncTarget = '';
+    let manualRevealForTarget = '';
     const renderChips = () => {
       const w = window.__activeDeepWord || null;
-      const target = String(window.__activeDeepTarget || previewEl.textContent || '').replace(/[•_]+/g, ' ').replace(/\s+/g, ' ').trim();
+      const target = String(window.__activeDeepTarget || '').replace(/[•_]+/g, ' ').replace(/\s+/g, ' ').trim();
       const stage = window.__activeDeepStage || 1;
+      const resBox = document.getElementById('deepResultBox');
+      const isAnswered = !!(resBox && !resBox.classList.contains('hidden'));
 
       // For stage 2 or 3, ensure pure Vietnamese full translation (never mixed EN/VI!)
       if (stage >= 2 && target && /[a-zA-Z]{2,}/.test(target)) {
@@ -379,7 +382,20 @@
         return;
       }
 
-      strip.innerHTML = words.slice(0, 10).map((tok) => {
+      // NEVER spoil the English answer below IPA before the user checks their answer!
+      if (!isAnswered && manualRevealForTarget !== target) {
+        strip.innerHTML = `
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;padding:6px 10px;border-radius:12px;background:var(--surface-muted);border:1px dashed var(--border-strong);font-size:11.5px;color:var(--text-secondary)">
+            <span>🔒 Đáp án cụm/câu (${words.length} từ) đang ẩn để em tự nghe &amp; gõ trước</span>
+            <button type="button" class="v52-vbtn" id="v53-reveal-chips" style="padding:3px 9px;font-size:11px">👁️ Xem tách từ</button>
+          </div>
+        `;
+        const revBtn = strip.querySelector('#v53-reveal-chips');
+        if (revBtn) revBtn.onclick = () => { manualRevealForTarget = target; renderChips(); };
+        return;
+      }
+
+      strip.innerHTML = words.slice(0, 12).map((tok) => {
         const vi = lookupWordVi(tok, w);
         return `
           <button type="button" class="v53-chip" data-v53-say="${esc(tok)}" title="Bấm nghe phát âm HD từ '${esc(tok)}'">
@@ -400,6 +416,8 @@
     });
     obs.observe(previewEl, { childList: true, characterData: true, subtree: true });
     obs.observe(meanEl, { childList: true, characterData: true, subtree: true });
+    const resBoxEl = document.getElementById('deepResultBox');
+    if (resBoxEl) obs.observe(resBoxEl, { attributes: true, attributeFilter: ['class'] });
 
     // Watch visibility changes on #tab-vocab & #vocab-deep-view
     const vocabTab = document.getElementById('tab-vocab');

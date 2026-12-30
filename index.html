@@ -526,6 +526,7 @@
   <link rel="stylesheet" href="./upgrade-v55.css?v=56" />
   <link rel="stylesheet" href="./upgrade-v56.css?v=57" />
   <link rel="stylesheet" href="./upgrade-v57.css?v=58" />
+  <link rel="stylesheet" href="./upgrade-v58.css?v=59" />
 </head>
 <body class="antialiased min-h-screen flex flex-col lg:flex-row aio-paper-shell">
   <div id="topScrollBar" aria-hidden="true"></div>
@@ -4887,6 +4888,9 @@ Ultimately, short-form videos are not inherently harmful, but intentional bounda
           };
 
           window.__activeUtterance = u;
+          window.__v58Utterances = window.__v58Utterances || [];
+          window.__v58Utterances.push(u);
+          if (window.__v58Utterances.length > 8) window.__v58Utterances.shift();
           try {
             if (window.speechSynthesis.paused) window.speechSynthesis.resume();
             window.speechSynthesis.speak(u);
@@ -4896,9 +4900,8 @@ Ultimately, short-form videos are not inherently harmful, but intentional bounda
           }
         };
 
-        // Always yield 40ms when cancelling active speech so Chrome/Safari never drops the new utterance
-        if (wasSpeaking) setTimeout(speakNext, 40);
-        else speakNext();
+        // Always yield 65ms after stopAllAudio()/cancel() so Chrome/Edge/Android never drop the 2nd click
+        setTimeout(speakNext, wasSpeaking ? 85 : 65);
       };
 
       runTtsEngine();
@@ -6396,34 +6399,63 @@ Ultimately, short-form videos are not inherently harmful, but intentional bounda
         const st = document.getElementById('recordStatus');
         const audioEl = document.getElementById('recordedAudio');
         if (isRecording && mediaRecorder) {
-          mediaRecorder.stop();
+          try { mediaRecorder.stop(); } catch (_) {}
           isRecording = false;
-          btn.querySelector('span').textContent = 'Thu âm bài nói của bạn';
-          st.textContent = 'Đã lưu bản thu — bấm phát để tự nghe lại!';
+          const sp = btn.querySelector('span');
+          if (sp) sp.textContent = 'Thu âm bài nói của bạn';
+          st.textContent = '⏳ Đang xử lý bản thu...';
           return;
         }
         if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-          showToast('Trình duyệt hiện tại chưa cấp quyền microphone.', 'warn');
+          showToast('Trình duyệt hiện tại chưa hỗ trợ truy cập Microphone (hãy mở bằng Chrome/Edge trên HTTPS).', 'warn');
           return;
         }
         try {
-          const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+          if (typeof stopAllAudio === 'function') stopAllAudio();
+          await new Promise(r => setTimeout(r, 180));
+          const stream = await navigator.mediaDevices.getUserMedia({
+            audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true }
+          });
           audioChunks = [];
-          mediaRecorder = new MediaRecorder(stream);
-          mediaRecorder.ondataavailable = e => audioChunks.push(e.data);
+          const mimeCandidates = ['audio/webm;codecs=opus', 'audio/webm', 'audio/mp4', 'audio/ogg;codecs=opus', ''];
+          const pickedMime = (typeof MediaRecorder !== 'undefined' && MediaRecorder.isTypeSupported)
+            ? (mimeCandidates.find(m => !m || MediaRecorder.isTypeSupported(m)) || '')
+            : '';
+          mediaRecorder = pickedMime ? new MediaRecorder(stream, { mimeType: pickedMime }) : new MediaRecorder(stream);
+          mediaRecorder.ondataavailable = (e) => {
+            if (e && e.data && e.data.size > 0) audioChunks.push(e.data);
+          };
           mediaRecorder.onstop = () => {
-            const blob = new Blob(audioChunks, { type: 'audio/webm' });
+            stream.getTracks().forEach(t => t.stop());
+            const finalType = pickedMime || (audioChunks[0] && audioChunks[0].type) || 'audio/webm';
+            const blob = new Blob(audioChunks, { type: finalType });
+            if (blob.size < 200) {
+              st.textContent = '⚠️ Chưa thu được tiếng — kiểm tra nút Micro không bị tắt tiếng rồi thử lại nhé!';
+              return;
+            }
+            if (audioEl.src && audioEl.src.startsWith('blob:')) {
+              try { URL.revokeObjectURL(audioEl.src); } catch (_) {}
+            }
             audioEl.src = URL.createObjectURL(blob);
             audioEl.classList.remove('hidden');
-            stream.getTracks().forEach(t => t.stop());
-            addXp(15);
+            st.textContent = `✅ Đã thu thành công (${(blob.size / 1024).toFixed(1)} KB) — bấm ▶️ để tự nghe lại!`;
+            if (typeof addXp === 'function') addXp(15);
           };
-          mediaRecorder.start();
+          mediaRecorder.start(250);
           isRecording = true;
-          btn.querySelector('span').textContent = 'Dừng thu âm';
-          st.textContent = '● Đang ghi âm...';
+          const sp = btn.querySelector('span');
+          if (sp) sp.textContent = '⏹ Dừng thu âm';
+          st.textContent = '🔴 Đang ghi âm thật (nói to & rõ vào Micro)...';
         } catch (err) {
-          showToast('Không thể truy cập micro. Hãy cấp quyền hoặc luyện với đồng hồ.', 'warn');
+          const name = err && err.name ? err.name : '';
+          if (name === 'NotAllowedError' || name === 'PermissionDeniedError') {
+            st.textContent = '⚠️ Micro bị chặn quyền! Bấm biểu tượng ổ khóa 🔒 trên thanh địa chỉ → Cho phép Microphone.';
+          } else if (name === 'NotFoundError') {
+            st.textContent = '⚠️ Không tìm thấy thiết bị Micro trên máy.';
+          } else {
+            st.textContent = `⚠️ Không thể bật Micro (${name || 'lỗi thiết bị'}). Hãy đóng app khác đang dùng Mic rồi thử lại.`;
+          }
+          showToast(st.textContent, 'warn');
         }
       });
 
@@ -8738,7 +8770,7 @@ Ultimately, short-form videos are not inherently harmful, but intentional bounda
         let deepList = [];
         let deepIdx = 0;
         let deepStage = 1; // 1 = word, 2 = collocation, 3 = full sentence
-        let deepSubMode = 'guided'; // 'guided' | 'listen' | 'combo'
+        let deepSubMode = 'combo'; // 'combo' (ẩn đáp án để tự gõ) | 'listen' | 'guided'
         let deepHintLevel = 0; // 0, 1 (first letters), 2 (50% reveal), 3 (full reveal)
         let deepCombo = 0;
 
@@ -9027,15 +9059,19 @@ Ultimately, short-form videos are not inherently harmful, but intentional bounda
         });
 
         // Wire controls
+        const syncDeepSubUi = () => {
+          document.querySelectorAll('.deep-sub-btn').forEach(b => {
+            const active = (b.getAttribute('data-deep-sub') || 'guided') === deepSubMode;
+            b.classList.toggle('bg-teal-700', active);
+            b.classList.toggle('text-white', active);
+            b.classList.toggle('text-muted', !active);
+          });
+        };
+        syncDeepSubUi();
         document.querySelectorAll('.deep-sub-btn').forEach(btn => {
           btn.addEventListener('click', () => {
-            deepSubMode = btn.getAttribute('data-deep-sub') || 'guided';
-            document.querySelectorAll('.deep-sub-btn').forEach(b => {
-              const active = b === btn;
-              b.classList.toggle('bg-teal-700', active);
-              b.classList.toggle('text-white', active);
-              b.classList.toggle('text-muted', !active);
-            });
+            deepSubMode = btn.getAttribute('data-deep-sub') || 'combo';
+            syncDeepSubUi();
             deepHintLevel = 0;
             renderDeepStage(deepSubMode !== 'guided');
           });
@@ -9088,28 +9124,37 @@ Ultimately, short-form videos are not inherently harmful, but intentional bounda
           renderDeepStage(true);
         });
 
+        const sayDeep = (acc, rate) => {
+          const txt = currentTargetText();
+          if (typeof window.v52SpeakHD === 'function') window.v52SpeakHD(txt, acc, rate);
+          else speakText(txt, acc, rate);
+        };
         const ukB = document.getElementById('deepSpeakUkBtn');
         const usB = document.getElementById('deepSpeakUsBtn');
         const slB = document.getElementById('deepSpeakSlowBtn');
-        if (ukB) ukB.addEventListener('click', () => speakText(currentTargetText(), 'en-GB', 0.9));
-        if (usB) usB.addEventListener('click', () => speakText(currentTargetText(), 'en-US', 0.9));
-        if (slB) slB.addEventListener('click', () => speakText(currentTargetText(), 'en-GB', 0.68));
+        if (ukB) ukB.addEventListener('click', () => sayDeep('en-GB', 0.9));
+        if (usB) usB.addEventListener('click', () => sayDeep('en-US', 0.9));
+        if (slB) slB.addEventListener('click', () => sayDeep('en-GB', 0.68));
 
         const micB = document.getElementById('deepMicBtn');
         if (micB) micB.addEventListener('click', () => {
           const target = currentTargetText();
+          if (window.v58ProMic && typeof window.v58ProMic.toggle === 'function') {
+            window.v58ProMic.toggle(target, 'Gõ câu sâu');
+            return;
+          }
           const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
           if (!SR) {
-            if (typeof showToast === 'function') showToast('⚠️ Mở bằng Chrome để dùng Mic đọc lại câu nhé!', 'warn');
+            if (typeof showToast === 'function') showToast('⚠️ Mở bằng Chrome/Edge để dùng Mic đọc lại câu nhé!', 'warn');
             return;
           }
           stopAllAudio();
           const rec = new SR();
-          rec.lang = 'en-GB';
-          rec.interimResults = false;
+          rec.lang = 'en-US';
+          rec.interimResults = true;
           if (typeof showToast === 'function') showToast(`🎙️ Đang nghe... Em hãy đọc to câu mẫu!`, 'info');
           rec.onresult = (ev) => {
-            const heard = String(ev.results[0]?.[0]?.transcript || '').trim();
+            const heard = Array.from(ev.results).map(r => r[0]?.transcript || '').join(' ').trim();
             const tWords = target.split(/\s+/).map(normWord).filter(Boolean);
             const hSet = new Set(heard.split(/\s+/).map(normWord).filter(Boolean));
             const hit = tWords.filter(x => hSet.has(x)).length;
@@ -9117,11 +9162,9 @@ Ultimately, short-form videos are not inherently harmful, but intentional bounda
             if (pct >= 70) {
               if (typeof addXp === 'function') addXp(10, false);
               if (typeof showToast === 'function') showToast(`✅ Đọc chuẩn ${pct}%! Máy nghe: "${heard}" (+10 XP)`, 'success');
-            } else {
-              if (typeof showToast === 'function') showToast(`🔄 Đọc khớp ${pct}% ("${heard}") — nghe lại rồi đọc rõ từng từ nhé!`, 'warn');
             }
           };
-          rec.onerror = () => { if (typeof showToast === 'function') showToast('⚠️ Chưa bật được quyền Micro trên trình duyệt.', 'warn'); };
+          rec.onerror = (ev) => { if (typeof showToast === 'function') showToast(`⚠️ Lỗi Micro (${ev?.error || 'chưa cấp quyền'}).`, 'warn'); };
           try { rec.start(); } catch (_) {}
         });
       })();
@@ -14159,5 +14202,6 @@ In my view, framing this issue as an either-or choice is misguided. Governments 
   <script src="./upgrade-v55.js?v=56" defer></script>
   <script src="./upgrade-v56.js?v=57" defer></script>
   <script src="./upgrade-v57.js?v=58" defer></script>
+  <script src="./upgrade-v58.js?v=59" defer></script>
 </body>
 </html>

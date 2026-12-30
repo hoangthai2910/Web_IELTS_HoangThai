@@ -149,7 +149,7 @@
 
   /* 3. AIO "TODAY'S JOURNEY" 3-STEP CALM STRIP ON DASHBOARD */
   function mountTodayJourney() {
-    const dash = document.getElementById('section-dashboard') || document.querySelector('[data-section="dashboard"]');
+    const dash = document.getElementById('tab-dashboard') || document.getElementById('section-dashboard') || document.querySelector('[data-section="dashboard"]');
     if (!dash || document.getElementById('v51-aio-journey')) return;
 
     const box = document.createElement('section');

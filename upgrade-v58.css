@@ -1,0 +1,167 @@
+/* ==========================================================================
+   Lucas Band 8.0 — Upgrade v58:
+   1. Universal 3-Device Pro Mic Studio (Windows, Samsung Android, Honor Pad)
+   2. IELTS Ngọc Bách Pro Toolkit: Idea Bank, Task 1 Builder, 4-Criteria Checklist & Collocation Drill
+   ========================================================================== */
+
+/* 1. FLOATING PRO MIC STUDIO HUD */
+#v58-mic-hud {
+  position: fixed;
+  bottom: 20px;
+  right: 18px;
+  z-index: 10080;
+  width: min(390px, calc(100vw - 24px));
+  padding: 15px 16px;
+  border-radius: 22px;
+  border: 1.5px solid var(--accent, #0E5A54);
+  background: var(--v49-glass, var(--surface-card));
+  backdrop-filter: blur(24px) saturate(185%);
+  -webkit-backdrop-filter: blur(24px) saturate(185%);
+  box-shadow: 0 26px 64px -16px rgba(10, 26, 24, 0.45), var(--v50-rim);
+  color: var(--text-primary);
+  display: none;
+  flex-direction: column;
+  gap: 10px;
+}
+#v58-mic-hud.open {
+  display: flex;
+}
+
+.v58-mic-meter {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 4px;
+  height: 36px;
+  padding: 6px 10px;
+  border-radius: 12px;
+  background: var(--surface-muted);
+  border: 1px solid var(--border-subtle);
+}
+.v58-mic-bar {
+  width: 6px;
+  min-height: 4px;
+  height: 6px;
+  border-radius: 99px;
+  background: linear-gradient(180deg, #14B8A6, var(--accent, #0E5A54));
+  transition: height 0.08s ease;
+}
+
+.v58-mic-transcript {
+  padding: 9px 11px;
+  border-radius: 12px;
+  background: var(--surface-muted);
+  border: 1px solid var(--border-subtle);
+  font-size: 12.5px;
+  line-height: 1.5;
+  min-height: 42px;
+}
+
+/* 2. NGỌC BÁCH PRO TOOLKIT STYLES */
+.v58-section-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 5px;
+  border-radius: 15px;
+  background: var(--surface-muted);
+  border: 1px solid var(--border-subtle);
+}
+.v58-stab {
+  flex: 1 1 auto;
+  padding: 8px 12px;
+  border-radius: 11px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--text-secondary);
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+.v58-stab.active {
+  background: var(--surface-card);
+  color: var(--accent, #0E5A54);
+  border-color: var(--border-subtle);
+  box-shadow: 0 2px 8px -3px rgba(14, 90, 84, 0.22);
+}
+
+.v58-idea-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 10px;
+}
+@media (min-width: 780px) {
+  .v58-idea-grid {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+.v58-idea-card {
+  padding: 13px 15px;
+  border-radius: 16px;
+  border: 1px solid var(--border-subtle);
+  background: var(--surface-muted);
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.v58-builder-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  gap: 8px;
+}
+.v58-select {
+  width: 100%;
+  padding: 9px 11px;
+  border-radius: 12px;
+  border: 1.5px solid var(--border-strong);
+  background: var(--surface-card);
+  color: var(--text-primary);
+  font-size: 12.5px;
+  font-weight: 600;
+}
+
+.v58-check-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 7px;
+}
+@media (min-width: 760px) {
+  .v58-check-grid {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+.v58-check-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  padding: 10px 12px;
+  border-radius: 13px;
+  border: 1px solid var(--border-subtle);
+  background: var(--surface-muted);
+  font-size: 12.5px;
+  line-height: 1.45;
+  cursor: pointer;
+}
+.v58-check-item input[type="checkbox"] {
+  margin-top: 2px;
+  width: 16px;
+  height: 16px;
+  accent-color: var(--accent, #0E5A54);
+  cursor: pointer;
+}
+.v58-check-item.checked {
+  border-color: var(--accent, #0E5A54);
+  background: rgba(14, 90, 84, 0.08);
+}
+
+#v58-nb-colloc-drill {
+  border-radius: 22px;
+  padding: 18px 20px;
+  border: 1px solid var(--border-subtle);
+  background: var(--surface-card);
+  box-shadow: var(--v50-card-shadow), var(--v50-rim);
+  margin-top: 14px;
+}
