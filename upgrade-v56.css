@@ -1,0 +1,243 @@
+/* ==========================================================================
+   Lucas Band 8.0 — Upgrade v56:
+   - Global 1-Tap English Word -> Pure Vietnamese Popup + Header Toggle
+   - Thầy AI Mistake Explainer Panel inside Deep Typing
+   - Band 0.0 -> 4.5 Fast Accelerator & World-Top IELTS Methodologies
+   - Deep Annotated Vocabulary Cards (Detailed Footnotes Under Every Example)
+   ========================================================================== */
+
+/* 1. HEADER 1-TAP WORD GLOSS TOGGLE PILL */
+#v56-tap-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 5px 9px;
+  border-radius: 11px;
+  border: 1px solid var(--border-strong);
+  background: var(--surface-card);
+  color: var(--text-primary);
+  font-size: 11.5px;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: 0 2px 0 var(--border-subtle);
+  transition: all 0.15s ease;
+}
+#v56-tap-pill.active {
+  background: rgba(14, 90, 84, 0.14);
+  border-color: var(--accent, #0E5A54);
+  color: var(--accent, #0E5A54);
+}
+
+/* 2. GLOBAL 1-TAP WORD MEANING POPUP CARD (#v56-tap-pop) */
+#v56-tap-pop {
+  position: fixed;
+  z-index: 10050;
+  width: min(336px, calc(100vw - 20px));
+  padding: 14px 15px;
+  border-radius: 20px;
+  border: 1.5px solid var(--accent, #0E5A54);
+  background: var(--v49-glass, var(--surface-card));
+  backdrop-filter: blur(24px) saturate(185%);
+  -webkit-backdrop-filter: blur(24px) saturate(185%);
+  box-shadow: 0 24px 60px -14px rgba(10, 26, 24, 0.38), var(--v50-rim);
+  color: var(--text-primary);
+  display: none;
+  opacity: 1;
+  translate: 0 0;
+  transition: opacity 0.15s ease, translate 0.18s cubic-bezier(0.22, 1, 0.36, 1);
+}
+#v56-tap-pop.open {
+  display: block;
+}
+@starting-style {
+  #v56-tap-pop.open {
+    opacity: 0;
+    translate: 0 8px;
+  }
+}
+
+.v56-tp-word {
+  font-family: 'Fraunces', Georgia, serif;
+  font-size: 18px;
+  font-weight: 800;
+  color: var(--accent, #0E5A54);
+  line-height: 1.15;
+}
+.v56-tp-ipa {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11.5px;
+  color: var(--text-secondary);
+  margin-top: 2px;
+}
+.v56-tp-vi {
+  font-size: 13.5px;
+  font-weight: 700;
+  color: var(--text-primary);
+  margin-top: 8px;
+  padding: 8px 10px;
+  border-radius: 12px;
+  background: var(--surface-muted);
+  border: 1px solid var(--border-subtle);
+  line-height: 1.45;
+}
+.v56-tp-extra {
+  font-size: 11.5px;
+  color: var(--text-secondary);
+  margin-top: 7px;
+  line-height: 1.45;
+}
+.v56-tp-btns {
+  display: flex;
+  gap: 6px;
+  margin-top: 10px;
+}
+.v56-tp-btns button {
+  flex: 1;
+}
+
+/* 3. THẦY AI MISTAKE EXPLAINER PANEL INSIDE DEEP TYPING */
+#v56-ai-error-coach {
+  border-radius: 18px;
+  padding: 14px 16px;
+  border: 1.5px solid rgba(199, 107, 42, 0.35);
+  background: linear-gradient(145deg, var(--surface-card) 0%, rgba(249, 234, 224, 0.55) 140%);
+  box-shadow: 0 10px 26px -14px rgba(199, 107, 42, 0.25);
+  margin-top: 10px;
+}
+.dark #v56-ai-error-coach {
+  border-color: rgba(245, 158, 86, 0.35);
+  background: linear-gradient(145deg, var(--surface-card) 0%, rgba(199, 107, 42, 0.14) 140%);
+}
+.v56-err-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 10px;
+}
+.v56-err-item {
+  padding: 10px 12px;
+  border-radius: 13px;
+  background: var(--surface-card);
+  border: 1px solid var(--border-subtle);
+  font-size: 12.5px;
+  line-height: 1.48;
+}
+.v56-err-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  margin-bottom: 4px;
+}
+.v56-err-wrong {
+  display: inline-block;
+  padding: 1px 6px;
+  border-radius: 6px;
+  background: rgba(185, 28, 28, 0.12);
+  color: #B91C1C;
+  text-decoration: line-through;
+  font-family: 'JetBrains Mono', monospace;
+  font-weight: 700;
+}
+.v56-err-right {
+  display: inline-block;
+  padding: 1px 7px;
+  border-radius: 6px;
+  background: rgba(14, 90, 84, 0.14);
+  color: var(--accent, #0E5A54);
+  font-family: 'JetBrains Mono', monospace;
+  font-weight: 800;
+}
+.v56-err-diag {
+  color: var(--terra, #C76B2A);
+  font-weight: 700;
+  font-size: 12px;
+}
+.v56-err-tip {
+  font-size: 11.5px;
+  color: var(--text-secondary);
+  margin-top: 3px;
+}
+
+/* 4. BAND 0 -> 4.5 ACCELERATOR, TOP IELTS METHODS & ANNOTATED VOCAB FOOTNOTES */
+.v56-week-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+  gap: 10px;
+}
+.v56-week-card {
+  padding: 14px 15px;
+  border-radius: 17px;
+  border: 1px solid var(--border-subtle);
+  background: var(--surface-muted);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.v56-week-card h4 {
+  font-family: 'Fraunces', Georgia, serif;
+  font-size: 14.5px;
+  font-weight: 800;
+  color: var(--accent, #0E5A54);
+  margin: 2px 0;
+}
+.v56-week-card ul {
+  margin: 0 0 0 16px;
+  padding: 0;
+  font-size: 12px;
+  line-height: 1.55;
+  color: var(--text-primary);
+}
+
+.v56-vocab-card {
+  padding: 14px 15px;
+  border-radius: 17px;
+  border: 1px solid var(--border-subtle);
+  background: var(--surface-muted);
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  transition: border-color 0.16s ease, transform 0.16s ease;
+}
+.v56-vocab-card:hover {
+  border-color: var(--accent, #0E5A54);
+  transform: translateY(-2px);
+}
+.v56-word-about {
+  font-size: 12px;
+  padding: 7px 10px;
+  border-radius: 11px;
+  background: var(--surface-card);
+  border: 1px solid var(--border-subtle);
+  line-height: 1.48;
+}
+.v56-ex-box {
+  padding: 9px 11px;
+  border-radius: 12px;
+  background: var(--surface-card);
+  border-left: 3.5px solid var(--accent, #0E5A54);
+  font-size: 12.5px;
+  line-height: 1.52;
+}
+.v56-footnote {
+  font-size: 11.5px;
+  line-height: 1.48;
+  color: var(--text-secondary);
+  padding: 7px 10px;
+  border-radius: 10px;
+  background: rgba(200, 138, 30, 0.10);
+  border: 1px dashed rgba(200, 138, 30, 0.35);
+}
+
+/* Subtle interactive cue for tappable English passages */
+html.v56-tap-on .v56-tappable-hint {
+  text-decoration: underline dotted rgba(14, 90, 84, 0.38);
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+/* Hide extra vocab panels during AIO Clean Typing Mode */
+body.v53-typing-clean #v56-annotated-vocab {
+  display: none !important;
+}

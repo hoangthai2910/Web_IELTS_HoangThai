@@ -524,6 +524,7 @@
   <link rel="stylesheet" href="./upgrade-v53.css?v=54" />
   <link rel="stylesheet" href="./upgrade-v54.css?v=55" />
   <link rel="stylesheet" href="./upgrade-v55.css?v=56" />
+  <link rel="stylesheet" href="./upgrade-v56.css?v=57" />
 </head>
 <body class="antialiased min-h-screen flex flex-col lg:flex-row aio-paper-shell">
   <div id="topScrollBar" aria-hidden="true"></div>
@@ -8969,9 +8970,12 @@ Ultimately, short-form videos are not inherently harmful, but intentional bounda
             const cb = document.getElementById('deepComboBadge');
             if (cb) cb.textContent = '🔥 Chuỗi: 0';
             resBox.className = 'p-3.5 rounded-xl border border-amber-300 dark:border-amber-700 bg-amber-50/70 dark:bg-amber-900/20 text-xs space-y-2';
-            resBox.innerHTML = `<div class="font-bold text-amber-900 dark:text-amber-200">Chính xác ${accuracy}% (${matchCount}/${tWords.length} từ) — Xem chỗ thiếu/sai kèm IPA &amp; từ loại bên dưới:</div>
+            resBox.innerHTML = `<div class="font-bold text-amber-900 dark:text-amber-200">Chính xác ${accuracy}% (${matchCount}/${tWords.length} từ) — Xem Thầy AI giải thích từng lỗi sai bên dưới:</div>
               <div class="flex flex-wrap gap-1.5 items-end">${diffHtml}</div>`;
             speakText(target, prefAcc, 0.85);
+          }
+          if (typeof window.v56ExplainMistakes === 'function') {
+            window.v56ExplainMistakes(tWords, uWords, w, accuracy, target);
           }
         }
 
@@ -14149,5 +14153,6 @@ In my view, framing this issue as an either-or choice is misguided. Governments 
   <script src="./upgrade-v53.js?v=55" defer></script>
   <script src="./upgrade-v54.js?v=55" defer></script>
   <script src="./upgrade-v55.js?v=56" defer></script>
+  <script src="./upgrade-v56.js?v=57" defer></script>
 </body>
 </html>
