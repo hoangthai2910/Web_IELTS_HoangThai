@@ -1,0 +1,276 @@
+/* Lucas Band 8.0 — Upgrade v48: True Dedicated Multi-Page Focus Architecture (AIO / Duolingo / Prep 2026 Style) */
+
+/* Hide background clutter completely when inside a Dedicated Page */
+body.v48-page-active {
+  overflow: hidden !important;
+}
+body.v48-page-active #lb42-fab,
+body.v48-page-active #lb31-live-fab,
+body.v48-page-active #aiTutorFab,
+body.v48-page-active #lb36-srs-reminder,
+body.v48-page-active #mobileNav,
+body.v48-page-active #scrollTopBtn {
+  opacity: 0 !important;
+  pointer-events: none !important;
+  visibility: hidden !important;
+}
+
+/* Dedicated Full-Screen Page Shell */
+#v48-page-shell {
+  position: fixed;
+  inset: 0;
+  z-index: 9600;
+  display: none;
+  flex-direction: column;
+  background-color: var(--surface-bg, #F3EFE6);
+  background-image:
+    radial-gradient(ellipse 65% 45% at 15% 0%, rgba(15, 92, 94, 0.06), transparent 60%),
+    radial-gradient(ellipse 55% 40% at 88% 10%, rgba(217, 148, 38, 0.055), transparent 60%);
+  color: var(--text-primary, #1B2424);
+}
+.dark #v48-page-shell {
+  background-color: #0B1216;
+  background-image:
+    radial-gradient(ellipse 65% 45% at 15% 0%, rgba(45, 212, 191, 0.07), transparent 60%),
+    radial-gradient(ellipse 55% 40% at 88% 10%, rgba(245, 195, 81, 0.05), transparent 60%);
+}
+#v48-page-shell.open {
+  display: flex;
+  animation: v48PageEnter 0.24s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+@keyframes v48PageEnter {
+  from { opacity: 0; transform: translateY(14px) scale(0.992); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+/* Dedicated Page Top Bar (Minimal, Calm, High-Focus) */
+.v48-topbar {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: max(10px, env(safe-area-inset-top)) 16px 10px;
+  background: rgba(252, 251, 247, 0.90);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border-bottom: 1px solid var(--border-subtle, #DED5C3);
+  position: relative;
+}
+.dark .v48-topbar {
+  background: rgba(16, 25, 30, 0.90);
+  border-bottom-color: var(--border-subtle, #24353D);
+}
+.v48-back-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 13px;
+  border-radius: 11px;
+  border: 1px solid var(--border-strong, #C8BCA4);
+  background: var(--surface-card, #FCFBF7);
+  color: var(--text-primary, #1B2424);
+  font-size: 12.5px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: transform 0.14s ease, border-color 0.16s ease;
+}
+.v48-back-btn:hover { border-color: var(--accent, #0F5C5E); transform: translateX(-2px); }
+
+.v48-title-wrap {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+.v48-page-title {
+  font-family: 'Fraunces', Georgia, serif;
+  font-size: 14.5px;
+  font-weight: 700;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100%;
+}
+.v48-page-sub {
+  font-size: 11px;
+  color: var(--text-secondary, #535E5C);
+  font-family: 'JetBrains Mono', monospace;
+}
+
+/* Duolingo / AIO Style Slim Session Progress Bar */
+.v48-progress-track {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -1px;
+  height: 3px;
+  background: rgba(15, 92, 94, 0.12);
+  overflow: hidden;
+}
+.v48-progress-fill {
+  height: 100%;
+  width: 0%;
+  background: linear-gradient(90deg, #0F5C5E, #14B8A6, #F5C351);
+  transition: width 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.v48-tool-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 6px 10px;
+  border-radius: 10px;
+  border: 1px solid var(--border-subtle, #DED5C3);
+  background: var(--surface-muted, #EBE5D7);
+  color: var(--text-primary, #1B2424);
+  font-size: 11.5px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.v48-tool-btn.active {
+  background: #0D4B50;
+  color: #FDE68A;
+  border-color: #0D4B50;
+}
+
+/* Dedicated Page Content Scroll Stage */
+.v48-stage-scroll {
+  flex: 1 1 auto;
+  overflow-y: auto;
+  padding: 20px 16px max(48px, env(safe-area-inset-bottom));
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+}
+.v48-stage-inner {
+  width: 100%;
+  max-width: 820px;
+  margin: 0 auto;
+}
+#v48-page-shell.v48-wide .v48-stage-inner {
+  max-width: 1240px;
+}
+
+/* AIO-Style Deep Typing Dedicated Polish */
+#v48-page-shell .v48-stage-inner #vocab-deep-view {
+  max-width: 780px !important;
+  margin: 6px auto 0 !important;
+}
+#v48-page-shell .v48-stage-inner #vocab-deep-view > .surface-card {
+  padding: 1.5rem 1.65rem !important;
+  border-radius: 22px !important;
+  box-shadow: 0 12px 36px -14px rgba(10, 37, 44, 0.16) !important;
+}
+#v48-page-shell .v48-stage-inner #deepTypingInput {
+  font-size: 1.08rem !important;
+  padding: 0.9rem 1.1rem !important;
+  border-radius: 14px !important;
+}
+#v48-page-shell .v48-stage-inner #deepModelPreview {
+  font-size: 1.02rem !important;
+  padding: 0.85rem 1rem !important;
+}
+#v48-page-shell .v48-stage-inner #vocab-flashcard-view,
+#v48-page-shell .v48-stage-inner #vocab-quiz-view,
+#v48-page-shell .v48-stage-inner #vocab-typing-view {
+  max-width: 740px !important;
+  margin: 8px auto 0 !important;
+}
+
+/* Un-collapse any studio when opened inside Dedicated Page */
+#v48-page-shell .v47-collapsed-studio > * {
+  display: block !important;
+}
+#v48-page-shell .v47-collapse-hdr {
+  display: none !important;
+}
+#v48-page-shell .v43-box,
+#v48-page-shell .v44-panel,
+#v48-page-shell .v45-box,
+#v48-page-shell .v46-box,
+#v48-page-shell .v47-box {
+  margin-top: 0 !important;
+  box-shadow: 0 12px 34px -16px rgba(10, 37, 44, 0.16) !important;
+}
+
+/* Clean Room Launcher Strip at top of each Skill / Vocab Tab */
+.v48-launcher {
+  border-radius: 16px;
+  border: 1px solid var(--border-subtle, #DED5C3);
+  background: var(--surface-card, #FCFBF7);
+  padding: 12px 14px;
+  margin-bottom: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.v48-launcher-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.v48-launcher-title {
+  font-size: 12px;
+  font-weight: 800;
+  color: var(--accent, #0F5C5E);
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.v48-room-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+.v48-room-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 12px;
+  border-radius: 11px;
+  border: 1px solid var(--border-subtle, #DED5C3);
+  background: var(--surface-muted, #EBE5D7);
+  color: var(--text-primary, #1B2424);
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: transform 0.15s ease, border-color 0.16s ease, background-color 0.16s ease;
+}
+.v48-room-btn:hover {
+  border-color: var(--accent, #0F5C5E);
+  transform: translateY(-1px);
+}
+.v48-room-btn.pri {
+  background: linear-gradient(135deg, #0D4B50, #13646A);
+  color: #FFFDF8;
+  border-color: #0D4B50;
+}
+.v48-room-btn.gold {
+  background: linear-gradient(135deg, #F7C95A, #D99426);
+  color: #0B1B21;
+  border-color: #D99426;
+}
+
+/* Tiny Pop-out button on collapsed Zen studio headers */
+.v48-popout-mini {
+  padding: 4px 9px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 700;
+  background: linear-gradient(135deg, #0D4B50, #13646A);
+  color: #FDE68A;
+  border: none;
+  cursor: pointer;
+}
+.v48-popout-mini:hover { opacity: 0.92; }
+
+@media (max-width: 640px) {
+  .v48-stage-scroll { padding: 12px 10px max(40px, env(safe-area-inset-bottom)); }
+  .v48-page-sub { display: none; }
+  .v48-tool-btn span.v48-hide-sm { display: none; }
+}

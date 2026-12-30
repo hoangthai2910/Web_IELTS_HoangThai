@@ -1,0 +1,363 @@
+/* Lucas Band 8.0 — Upgrade v49: Ultra-Polished UI Design System (shadcn/ui Precision + 4 Curated Designer Themes) */
+
+/* =========================================================================
+   1. DESIGN TOKENS & 4 CURATED THEMES
+   ========================================================================= */
+:root,
+html[data-lucas-theme="ivory"] {
+  --surface-bg: #F5F2EB;
+  --surface-card: #FFFFFF;
+  --surface-muted: #EFECE4;
+  --border-subtle: #E5DFD0;
+  --border-strong: #CEC4AE;
+  --text-primary: #141E1F;
+  --text-secondary: #526060;
+  --accent: #0D5659;
+  --accent-2: #14807D;
+  --gold: #C88A1E;
+  --ring-accent: rgba(13, 86, 89, 0.22);
+  --v49-shadow-sm: 0 1px 2px rgba(16, 36, 38, 0.04), 0 2px 6px rgba(16, 36, 38, 0.03);
+  --v49-shadow-md: 0 4px 14px -4px rgba(16, 36, 38, 0.07), 0 12px 28px -12px rgba(16, 36, 38, 0.10);
+  --v49-shadow-lg: 0 16px 40px -12px rgba(16, 36, 38, 0.16), 0 4px 12px -4px rgba(16, 36, 38, 0.06);
+  --v49-inner-hl: inset 0 1px 0 rgba(255, 255, 255, 0.85);
+  --v49-glass: rgba(255, 255, 255, 0.82);
+  --v49-aura-1: rgba(13, 86, 89, 0.075);
+  --v49-aura-2: rgba(200, 138, 30, 0.075);
+}
+
+html[data-lucas-theme="nordic"] {
+  --surface-bg: #F4F6FA;
+  --surface-card: #FFFFFF;
+  --surface-muted: #EBEEF5;
+  --border-subtle: #DFE5EF;
+  --border-strong: #C5D0E0;
+  --text-primary: #0F172A;
+  --text-secondary: #475569;
+  --accent: #1D4E6E;
+  --accent-2: #0F766E;
+  --gold: #D97706;
+  --ring-accent: rgba(29, 78, 110, 0.22);
+  --v49-shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.04), 0 2px 6px rgba(15, 23, 42, 0.03);
+  --v49-shadow-md: 0 6px 18px -6px rgba(15, 23, 42, 0.08), 0 12px 28px -12px rgba(15, 23, 42, 0.07);
+  --v49-shadow-lg: 0 18px 42px -12px rgba(15, 23, 42, 0.16);
+  --v49-inner-hl: inset 0 1px 0 rgba(255, 255, 255, 0.92);
+  --v49-glass: rgba(255, 255, 255, 0.86);
+  --v49-aura-1: rgba(29, 78, 110, 0.065);
+  --v49-aura-2: rgba(14, 165, 233, 0.055);
+}
+
+html[data-lucas-theme="sunset"] {
+  --surface-bg: #F3EAD6;
+  --surface-card: #FBF7EC;
+  --surface-muted: #EAE0C8;
+  --border-subtle: #DDD0B4;
+  --border-strong: #C7B591;
+  --text-primary: #261E16;
+  --text-secondary: #625343;
+  --accent: #9A4A18;
+  --accent-2: #0F5C5E;
+  --gold: #C27803;
+  --ring-accent: rgba(154, 74, 24, 0.22);
+  --v49-shadow-sm: 0 1px 2px rgba(38, 30, 22, 0.05), 0 2px 6px rgba(38, 30, 22, 0.03);
+  --v49-shadow-md: 0 6px 18px -6px rgba(38, 30, 22, 0.09);
+  --v49-shadow-lg: 0 18px 42px -12px rgba(38, 30, 22, 0.18);
+  --v49-inner-hl: inset 0 1px 0 rgba(255, 252, 242, 0.85);
+  --v49-glass: rgba(251, 247, 236, 0.86);
+  --v49-aura-1: rgba(154, 74, 24, 0.07);
+  --v49-aura-2: rgba(217, 148, 38, 0.085);
+}
+
+html.dark,
+html[data-lucas-theme="midnight"] {
+  --surface-bg: #081014;
+  --surface-card: #101B21;
+  --surface-muted: #16242C;
+  --border-subtle: #1F323C;
+  --border-strong: #2E4755;
+  --text-primary: #F1F6F7;
+  --text-secondary: #94AEB5;
+  --accent: #2DD4BF;
+  --accent-2: #14B8A6;
+  --gold: #F5C351;
+  --ring-accent: rgba(45, 212, 191, 0.26);
+  --v49-shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.35);
+  --v49-shadow-md: 0 8px 24px -8px rgba(0, 0, 0, 0.55);
+  --v49-shadow-lg: 0 20px 48px -12px rgba(0, 0, 0, 0.72);
+  --v49-inner-hl: inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  --v49-glass: rgba(12, 22, 27, 0.84);
+  --v49-aura-1: rgba(45, 212, 191, 0.085);
+  --v49-aura-2: rgba(245, 195, 81, 0.065);
+}
+
+/* =========================================================================
+   2. AMBIENT CANVAS & TYPOGRAPHY REFINEMENT
+   ========================================================================= */
+body {
+  background-color: var(--surface-bg) !important;
+  background-image:
+    radial-gradient(ellipse 68% 48% at 14% 0%, var(--v49-aura-1), transparent 62%),
+    radial-gradient(ellipse 58% 42% at 88% 8%, var(--v49-aura-2), transparent 62%),
+    radial-gradient(ellipse 50% 40% at 50% 100%, var(--v49-aura-1), transparent 65%) !important;
+  background-attachment: fixed !important;
+  color: var(--text-primary);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+h1, h2, h3, .font-serif, .font-display {
+  letter-spacing: -0.015em;
+}
+
+/* Cozy / Airy Spacing Toggle */
+html.v49-airy main {
+  padding-top: 1.75rem !important;
+  padding-bottom: 3rem !important;
+}
+html.v49-airy .surface-card,
+html.v49-airy .v46-box,
+html.v49-airy .v47-box {
+  padding: 1.45rem !important;
+}
+
+/* =========================================================================
+   3. GLASSMORPHIC SIDEBAR, TOP HEADER & FLOATING MOBILE DOCK
+   ========================================================================= */
+.aio-sidebar {
+  background: var(--v49-glass) !important;
+  backdrop-filter: blur(20px) saturate(160%) !important;
+  -webkit-backdrop-filter: blur(20px) saturate(160%) !important;
+  border-right: 1px solid var(--border-subtle) !important;
+  box-shadow: 4px 0 24px -12px rgba(10, 30, 34, 0.08) !important;
+}
+
+.aio-sidebar .nav-btn {
+  position: relative;
+  border-radius: 12px !important;
+  padding-top: 0.54rem !important;
+  padding-bottom: 0.54rem !important;
+  font-weight: 600 !important;
+  transition: background-color 0.18s ease, color 0.18s ease, transform 0.16s cubic-bezier(0.22, 1, 0.36, 1) !important;
+}
+.aio-sidebar .nav-btn:hover {
+  transform: translateX(2px);
+}
+.aio-sidebar .nav-btn.bg-teal-700,
+.aio-sidebar .nav-btn.active {
+  background: linear-gradient(135deg, #0B4A4E 0%, #11686B 100%) !important;
+  color: #FFFDF7 !important;
+  box-shadow: 0 6px 16px -6px rgba(11, 74, 78, 0.52), inset 0 1px 0 rgba(255, 255, 255, 0.18) !important;
+}
+.dark .aio-sidebar .nav-btn.bg-teal-700,
+.dark .aio-sidebar .nav-btn.active {
+  background: linear-gradient(135deg, #0F5C5E 0%, #16807E 100%) !important;
+}
+
+header.aio-top-header {
+  background: var(--v49-glass) !important;
+  backdrop-filter: blur(18px) saturate(165%) !important;
+  -webkit-backdrop-filter: blur(18px) saturate(165%) !important;
+  border-bottom: 1px solid var(--border-subtle) !important;
+  box-shadow: 0 4px 20px -12px rgba(10, 30, 34, 0.10) !important;
+}
+
+/* Floating Glass Bottom Navigation for Honor Pad 2 & Mobile */
+@media (max-width: 1023px) {
+  #mobileNav {
+    left: 10px !important;
+    right: 10px !important;
+    bottom: max(8px, env(safe-area-inset-bottom)) !important;
+    border-radius: 20px !important;
+    border: 1px solid var(--border-subtle) !important;
+    background: var(--v49-glass) !important;
+    backdrop-filter: blur(20px) saturate(180%) !important;
+    -webkit-backdrop-filter: blur(20px) saturate(180%) !important;
+    box-shadow: var(--v49-shadow-lg) !important;
+    padding: 6px 8px !important;
+  }
+}
+
+/* =========================================================================
+   4. SHADCN/UI PRECISION CARDS, INPUTS, BUTTONS & FLASHCARDS
+   ========================================================================= */
+.surface-card,
+.v43-box, .v44-panel, .v45-box, .v46-box, .v47-box, .v48-launcher {
+  background-color: var(--surface-card);
+  border: 1px solid var(--border-subtle);
+  border-radius: 18px !important;
+  box-shadow: var(--v49-shadow-sm), var(--v49-inner-hl) !important;
+  transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1),
+              box-shadow 0.24s cubic-bezier(0.22, 1, 0.36, 1),
+              border-color 0.18s ease !important;
+}
+
+.surface-card:hover,
+.v46-box:hover,
+.v47-box:hover {
+  border-color: var(--border-strong);
+  box-shadow: var(--v49-shadow-md), var(--v49-inner-hl) !important;
+}
+
+/* Refined Inputs & Selects */
+input[type="text"],
+input[type="search"],
+input[type="number"],
+input[type="date"],
+select,
+textarea {
+  border-radius: 12px !important;
+  transition: border-color 0.18s ease, box-shadow 0.18s ease, background-color 0.18s ease !important;
+}
+input[type="text"]:focus,
+input[type="search"]:focus,
+input[type="number"]:focus,
+select:focus,
+textarea:focus {
+  border-color: var(--accent) !important;
+  box-shadow: 0 0 0 3.5px var(--ring-accent) !important;
+  outline: none !important;
+}
+
+/* Primary CTA Buttons with Subtle Luxury Sheen */
+.bg-teal-700,
+.v46-btn-pri,
+.v47-btn-pri,
+.v48-room-btn.pri {
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(135deg, #0B4A4E 0%, #12696C 100%) !important;
+  border-color: #0B4A4E !important;
+  box-shadow: 0 4px 14px -4px rgba(11, 74, 78, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.18) !important;
+}
+.bg-teal-700:hover,
+.v46-btn-pri:hover,
+.v47-btn-pri:hover,
+.v48-room-btn.pri:hover {
+  filter: brightness(1.06);
+  transform: translateY(-1px);
+}
+
+/* Gold Accent Buttons */
+.v46-btn-gold,
+.v47-btn-gold,
+.v48-room-btn.gold {
+  background: linear-gradient(135deg, #FAD068 0%, #DC9624 100%) !important;
+  color: #0B1B21 !important;
+  border-color: #D48E1E !important;
+  box-shadow: 0 4px 14px -4px rgba(217, 148, 38, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.42) !important;
+}
+.v46-btn-gold:hover,
+.v47-btn-gold:hover,
+.v48-room-btn.gold:hover {
+  filter: brightness(1.04);
+  transform: translateY(-1px);
+}
+
+/* 3D Flashcard Luxury Upgrade */
+#flashcardInner .flip-face:first-child {
+  border-radius: 22px !important;
+  box-shadow: var(--v49-shadow-md), var(--v49-inner-hl) !important;
+}
+#flashcardInner .flip-back {
+  border-radius: 22px !important;
+  background:
+    radial-gradient(circle at 86% 16%, rgba(245, 195, 81, 0.16), transparent 45%),
+    linear-gradient(145deg, #071A21 0%, #0E3B42 56%, #0D2234 100%) !important;
+  border: 1.5px solid rgba(245, 195, 81, 0.34) !important;
+  box-shadow: 0 18px 44px -14px rgba(6, 24, 31, 0.65) !important;
+}
+
+/* Cinematic Hero Banner & Wisdom Quote Banner Polish */
+.hero-banner {
+  border-radius: 22px !important;
+  box-shadow: 0 18px 44px -16px rgba(6, 24, 31, 0.58), inset 0 1px 0 rgba(255, 255, 255, 0.14) !important;
+}
+.v47-quote-banner {
+  border-radius: 20px !important;
+  box-shadow: var(--v49-shadow-md), var(--v49-inner-hl) !important;
+}
+
+/* =========================================================================
+   5. THEME STUDIO POPOVER & HEADER TRIGGER
+   ========================================================================= */
+#v49-theme-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 10px;
+  border-radius: 11px;
+  border: 1px solid var(--border-subtle);
+  background: var(--surface-card);
+  color: var(--text-primary);
+  font-size: 11.5px;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: var(--v49-shadow-sm);
+  transition: transform 0.15s ease, border-color 0.18s ease;
+}
+#v49-theme-btn:hover {
+  border-color: var(--accent);
+  transform: translateY(-1px);
+}
+#v49-theme-pop {
+  position: fixed;
+  top: 58px;
+  right: 16px;
+  z-index: 9998;
+  width: min(310px, calc(100vw - 24px));
+  border-radius: 20px;
+  padding: 14px;
+  background: var(--surface-card);
+  border: 1px solid var(--border-strong);
+  box-shadow: var(--v49-shadow-lg);
+  display: none;
+  flex-direction: column;
+  gap: 10px;
+}
+#v49-theme-pop.open {
+  display: flex;
+  animation: v49PopIn 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+}
+@keyframes v49PopIn {
+  from { opacity: 0; transform: translateY(-8px) scale(0.97); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+.v49-swatch-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+.v49-swatch {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 10px;
+  border-radius: 12px;
+  border: 1.5px solid var(--border-subtle);
+  background: var(--surface-muted);
+  color: var(--text-primary);
+  font-size: 11.5px;
+  font-weight: 700;
+  cursor: pointer;
+  text-align: left;
+  transition: border-color 0.16s ease, transform 0.14s ease;
+}
+.v49-swatch:hover { transform: translateY(-1px); border-color: var(--accent); }
+.v49-swatch.active {
+  border-color: var(--gold);
+  box-shadow: 0 0 0 2.5px rgba(217, 148, 38, 0.24);
+}
+.v49-dot {
+  width: 22px;
+  height: 22px;
+  border-radius: 99px;
+  flex-shrink: 0;
+  border: 2px solid rgba(255, 255, 255, 0.7);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.18);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}
