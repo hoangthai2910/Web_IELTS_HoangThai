@@ -3,15 +3,23 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta name="theme-color" content="#0F4C4F" />
+  <meta name="theme-color" content="#0E5A54" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="Lucas Band 8.0" />
   <link rel="manifest" href="./manifest.json" />
   <link rel="apple-touch-icon" sizes="192x192" href="./icon-192.png" />
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='44' fill='%230A252C'/%3E%3Crect x='14' y='14' width='164' height='164' rx='34' fill='none' stroke='%2399D3C9' stroke-width='4' stroke-opacity='0.35'/%3E%3Ctext x='96' y='112' text-anchor='middle' font-family='Georgia,serif' font-weight='700' font-size='78' fill='%23FFFFFF'%3E8.0%3C/text%3E%3Ctext x='96' y='148' text-anchor='middle' font-family='sans-serif' font-weight='600' font-size='20' letter-spacing='3' fill='%23F5C351'%3ELUCAS%3C/text%3E%3C/svg%3E" />
-  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='44' fill='%230A252C'/%3E%3Ctext x='96' y='114' text-anchor='middle' font-family='Georgia,serif' font-weight='700' font-size='78' fill='%23FFFFFF'%3E8.0%3C/text%3E%3C/svg%3E" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
+  <link rel="icon" type="image/svg+xml" href="./icon.svg" />
+  <script>
+    window.__lbDeferredPrompt = null;
+    window.addEventListener('beforeinstallprompt', function (e) {
+      e.preventDefault();
+      window.__lbDeferredPrompt = e;
+      window.dispatchEvent(new CustomEvent('lb-pwa-ready'));
+    });
+  </script>
   <title>Lucas Band 8.0 — Kho 6.751+ Từ vựng &amp; 4 Kỹ năng IELTS (0.0 → 8.5+)</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="dns-prefetch" href="https://cdn.tailwindcss.com" />
@@ -511,6 +519,7 @@
   <link rel="stylesheet" href="./upgrade-v48.css?v=49" />
   <link rel="stylesheet" href="./upgrade-v49.css?v=50" />
   <link rel="stylesheet" href="./upgrade-v50.css?v=51" />
+  <link rel="stylesheet" href="./upgrade-v51.css?v=52" />
 </head>
 <body class="antialiased min-h-screen flex flex-col lg:flex-row aio-paper-shell">
   <div id="topScrollBar" aria-hidden="true"></div>
@@ -8634,34 +8643,39 @@ Ultimately, short-form videos are not inherently harmful, but intentional bounda
           if (warnEl && isInApp) warnEl.classList.remove('hidden');
         } catch (_) {}
 
-        // 3. Capture native beforeinstallprompt for 1-Tap Install!
-        let deferredPrompt = null;
+        // 3. Capture native beforeinstallprompt for 1-Tap Install (synced with early <head> capture)!
         const readyBox = document.getElementById('nativeInstallReadyBox');
         const installBtn = document.getElementById('triggerNativeInstallBtn');
+        const syncReadyUI = () => {
+          if (readyBox && window.__lbDeferredPrompt) readyBox.classList.remove('hidden');
+        };
+        syncReadyUI();
+        window.addEventListener('lb-pwa-ready', syncReadyUI);
         window.addEventListener('beforeinstallprompt', (e) => {
           e.preventDefault();
-          deferredPrompt = e;
-          if (readyBox) readyBox.classList.remove('hidden');
+          window.__lbDeferredPrompt = e;
+          syncReadyUI();
         });
         window.addEventListener('appinstalled', () => {
-          deferredPrompt = null;
+          window.__lbDeferredPrompt = null;
           if (readyBox) readyBox.classList.add('hidden');
           if (typeof showToast === 'function') showToast('🎉 Đã cài Lucas Band 8.0 ra màn hình chính thành công!', 'success');
         });
         if (installBtn) {
           installBtn.addEventListener('click', async () => {
-            if (!deferredPrompt) {
-              if (typeof showToast === 'function') showToast('Em bấm dấu ⋮ góc phải trên Chrome → chọn "Thêm vào màn hình chính" nhé!', 'info');
+            const promptEvt = window.__lbDeferredPrompt;
+            if (!promptEvt) {
+              if (typeof showToast === 'function') showToast('Nếu máy đã từng cài bản cũ, hãy gỡ icon cũ rồi tải lại trang — hoặc bấm dấu ⋮ góc phải trên Chrome → "Cài đặt ứng dụng" nhé!', 'info');
               return;
             }
-            deferredPrompt.prompt();
-            const choice = await deferredPrompt.userChoice.catch(() => ({ outcome: 'dismissed' }));
+            promptEvt.prompt();
+            const choice = await promptEvt.userChoice.catch(() => ({ outcome: 'dismissed' }));
             if (choice && choice.outcome === 'accepted') {
               if (readyBox) readyBox.classList.add('hidden');
               const modal = document.getElementById('installAppModal');
               if (modal) modal.classList.add('hidden');
             }
-            deferredPrompt = null;
+            window.__lbDeferredPrompt = null;
           });
         }
       })();
@@ -14113,5 +14127,6 @@ In my view, framing this issue as an either-or choice is misguided. Governments 
   <script src="./upgrade-v48.js?v=49" defer></script>
   <script src="./upgrade-v49.js?v=50" defer></script>
   <script src="./upgrade-v50.js?v=51" defer></script>
+  <script src="./upgrade-v51.js?v=52" defer></script>
 </body>
 </html>

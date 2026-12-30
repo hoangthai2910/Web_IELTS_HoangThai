@@ -1,4 +1,4 @@
-const CACHE = 'lucas-band-v51';
+const CACHE = 'lucas-band-v52';
 const CORE_ASSETS = [
   './',
   './index.html',
@@ -25,6 +25,8 @@ const CORE_ASSETS = [
   './upgrade-v49.js?v=50',
   './upgrade-v50.css?v=51',
   './upgrade-v50.js?v=51',
+  './upgrade-v51.css?v=52',
+  './upgrade-v51.js?v=52',
   './icon-192.png',
   './icon-512.png',
   './icon.svg'
