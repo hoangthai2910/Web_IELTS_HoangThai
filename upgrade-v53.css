@@ -1,0 +1,143 @@
+/* ==========================================================================
+   Lucas Band 8.0 — Upgrade v53: AIO Clean Single-Focus Typing + ForumFlash Vault
+   - Hides overlapping floating FABs during Deep Typing / Flashcard / Quiz
+   - Replaces bulky duplicate v52 box with ultra-clean inline Vietnamese word chips
+   - Styles the ForumFlash Collocation + Confusable Pairs Studio
+   ========================================================================== */
+
+/* 1. AIO CLEAN SINGLE-FOCUS MODE: Hide all 3 floating FABs when typing/practicing */
+body.v53-typing-clean #lb31-live-fab,
+body.v53-typing-clean #aiTutorFab,
+body.v53-typing-clean #lb42-fab,
+body.v53-typing-clean #scrollTopBtn {
+  opacity: 0 !important;
+  pointer-events: none !important;
+  visibility: hidden !important;
+  transform: translateY(16px) !important;
+}
+
+/* Hide extra clutter below Deep Typing when user is in clean typing view */
+body.v53-typing-clean #v53-forumflash-vault {
+  display: none !important;
+}
+
+/* Replace bulky duplicate v52 card inside Deep Typing with clean inline v53 strip */
+#vocab-deep-view #v52-deep-phrase-card {
+  display: none !important;
+}
+
+/* Compact, airy AIO Deep Typing layout on mobile & Honor Pad */
+#vocab-deep-view > .surface-card {
+  padding: 1rem 1.15rem !important;
+  border-radius: 22px !important;
+}
+#vocab-deep-view #deepMeaningVi {
+  font-size: 14.5px !important;
+  line-height: 1.45 !important;
+  color: var(--text-primary) !important;
+}
+#vocab-deep-view #deepModelPreview {
+  font-size: 15px !important;
+  padding: 0.72rem 0.9rem !important;
+  border-radius: 13px !important;
+}
+
+/* 2. ULTRA-CLEAN INLINE WORD-BY-WORD VIETNAMESE CHIPS (#v53-chunk-strip) */
+#v53-chunk-strip {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: stretch;
+  gap: 6px;
+  margin-top: 8px;
+}
+.v53-chip {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: flex-start;
+  padding: 5px 9px;
+  border-radius: 11px;
+  border: 1px solid var(--border-subtle);
+  background: var(--surface-card);
+  color: var(--text-primary);
+  cursor: pointer;
+  text-align: left;
+  box-shadow: 0 1.5px 0 var(--border-subtle);
+  transition: border-color 0.15s ease, transform 0.14s ease;
+}
+.v53-chip:hover {
+  border-color: var(--accent, #0E5A54);
+  transform: translateY(-1px);
+}
+.v53-chip-en {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11.5px;
+  font-weight: 700;
+  color: var(--accent, #0E5A54);
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+.v53-chip-vi {
+  font-size: 11px;
+  color: var(--text-secondary);
+  line-height: 1.3;
+  margin-top: 1px;
+}
+
+/* Compact AIO Clean Focus Banner inside Deep Typing */
+#v53-clean-hint {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 11px;
+  color: var(--text-secondary);
+  padding: 6px 10px;
+  border-radius: 10px;
+  background: rgba(14, 90, 84, 0.07);
+  border: 1px dashed rgba(14, 90, 84, 0.24);
+}
+
+/* 3. FORUMFLASH & AIO DEEP COLLOCATION + CONFUSABLE VAULT */
+#v53-forumflash-vault {
+  border-radius: 22px;
+  padding: 18px 20px;
+  margin-top: 16px;
+  border: 1px solid var(--border-subtle);
+  background: var(--surface-card);
+  box-shadow: var(--v50-card-shadow), var(--v50-rim);
+}
+.v53-ff-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 10px;
+  margin-top: 10px;
+}
+.v53-ff-card {
+  padding: 13px 14px;
+  border-radius: 16px;
+  border: 1px solid var(--border-subtle);
+  background: var(--surface-muted);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 6px;
+  transition: border-color 0.16s ease, transform 0.16s ease;
+}
+.v53-ff-card:hover {
+  border-color: var(--accent, #0E5A54);
+  transform: translateY(-2px);
+}
+.v53-ff-pair {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-top: 6px;
+}
+.v53-ff-side {
+  padding: 8px 10px;
+  border-radius: 11px;
+  background: var(--surface-card);
+  border: 1px solid var(--border-subtle);
+  font-size: 11.5px;
+}
