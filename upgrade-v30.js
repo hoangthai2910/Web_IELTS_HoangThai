@@ -27,7 +27,7 @@
     if (!('serviceWorker' in navigator)) return;
     const banner = document.createElement('div');
     banner.id = 'lb30-update-banner';
-    banner.innerHTML = '<span>✨ Đã có bản Lucas Band 8.0 v56 (Ấn 1 chạm ra nghĩa Việt · Thầy AI sửa từng từ sai · Lộ trình 0→4.5 &amp; 7 Phương pháp Top IELTS)!</span><button type="button" id="lb30-reload">Cập nhật ngay</button>';
+    banner.innerHTML = '<span>✨ Đã có bản Lucas Band 8.0 v57 (Sửa triệt để phím &amp; nút di chuyển Windows · Kéo thả nút nổi · Bộ chọn 4 Kỹ năng IELTS Ngọc Bách × AIO)!</span><button type="button" id="lb30-reload">Cập nhật ngay</button>';
     document.body.appendChild(banner);
     let waiting = null;
     banner.querySelector('#lb30-reload').onclick = () => {

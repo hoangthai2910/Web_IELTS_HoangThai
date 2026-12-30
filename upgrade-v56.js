@@ -222,7 +222,8 @@
       // Ignore clicks on interactive controls, menus, headers, modals
       const target = e.target;
       if (!target || !target.closest) return;
-      if (target.closest('button, a, input, textarea, select, label, header, aside, nav, #v49-theme-pop, #v51-word-pop, #v56-tap-pop')) return;
+      if (e.defaultPrevented) return;
+      if (target.closest('button, a, input, textarea, select, label, header, aside, nav, [role="button"], [role="tab"], [onclick], [data-tab], [data-v54v], #flashcardInner, .v54-flip-box, .v54-subbar, .v57-win-bar, #v49-theme-pop, #v51-word-pop, #v56-tap-pop')) return;
 
       // Don't hijack drag selection
       const sel = window.getSelection();

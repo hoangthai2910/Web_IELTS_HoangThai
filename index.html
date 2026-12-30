@@ -525,6 +525,7 @@
   <link rel="stylesheet" href="./upgrade-v54.css?v=55" />
   <link rel="stylesheet" href="./upgrade-v55.css?v=56" />
   <link rel="stylesheet" href="./upgrade-v56.css?v=57" />
+  <link rel="stylesheet" href="./upgrade-v57.css?v=58" />
 </head>
 <body class="antialiased min-h-screen flex flex-col lg:flex-row aio-paper-shell">
   <div id="topScrollBar" aria-hidden="true"></div>
@@ -9618,7 +9619,10 @@ Ultimately, short-form videos are not inherently harmful, but intentional bounda
           const tag = (e.target && e.target.tagName) ? e.target.tagName.toUpperCase() : '';
           if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || (e.target && e.target.isContentEditable)) return;
           if (e.ctrlKey || e.metaKey || e.altKey) return;
-          const anyModalOpen = Array.from(document.querySelectorAll('[id$="Modal"]')).some(m => !m.classList.contains('hidden'));
+          const anyModalOpen = Array.from(document.querySelectorAll('[id$="Modal"]')).some(m => {
+            if (m.tagName === 'DIALOG') return m.hasAttribute('open');
+            return !m.classList.contains('hidden') && m.offsetParent !== null;
+          });
           if (anyModalOpen) return;
           if (e.code === 'Space') {
             e.preventDefault();
@@ -10030,9 +10034,9 @@ In conclusion, [tóm tắt lại 2 ý chính]. Therefore, [khuyến nghị ngắ
       const plClose = document.getElementById('closePlacementBtn');
       if (plClose) plClose.addEventListener('click', () => document.getElementById('placementModal').classList.add('hidden'));
 
-      // Global keyboard shortcuts: Ctrl/Cmd+K for Quick Dict, Escape to close any modal/popover
+      // Global keyboard shortcuts: Ctrl+/ or Alt+D for Quick Dict, Escape to close any modal/popover
       document.addEventListener('keydown', (e) => {
-        if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+        if (((e.ctrlKey || e.metaKey) && e.key === '/') || (e.altKey && e.key.toLowerCase() === 'd')) {
           e.preventDefault();
           openQuickDict();
           return;
@@ -14154,5 +14158,6 @@ In my view, framing this issue as an either-or choice is misguided. Governments 
   <script src="./upgrade-v54.js?v=55" defer></script>
   <script src="./upgrade-v55.js?v=56" defer></script>
   <script src="./upgrade-v56.js?v=57" defer></script>
+  <script src="./upgrade-v57.js?v=58" defer></script>
 </body>
 </html>
