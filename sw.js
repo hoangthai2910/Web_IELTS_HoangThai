@@ -1,4 +1,4 @@
-const CACHE = 'lexiband-pro-v42';
+const CACHE = 'lucas-band-v48';
 const CORE_ASSETS = [
   './',
   './index.html',
@@ -8,6 +8,17 @@ const CORE_ASSETS = [
   './upgrade-v39.js?v=42',
   './upgrade-v40.js?v=42',
   './upgrade-v41.js?v=42',
+  './upgrade-v42.js?v=43',
+  './upgrade-v43.css?v=44',
+  './upgrade-v43.js?v=44',
+  './upgrade-v44.css?v=45',
+  './upgrade-v44.js?v=45',
+  './upgrade-v45.css?v=46',
+  './upgrade-v45.js?v=46',
+  './upgrade-v46.css?v=47',
+  './upgrade-v46.js?v=47',
+  './upgrade-v47.css?v=48',
+  './upgrade-v47.js?v=48',
   './icon-192.png',
   './icon-512.png',
   './icon.svg'

@@ -7,12 +7,12 @@
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="apple-mobile-web-app-title" content="LexiBand 8.0" />
+  <meta name="apple-mobile-web-app-title" content="Lucas Band 8.0" />
   <link rel="manifest" href="./manifest.json" />
   <link rel="apple-touch-icon" sizes="192x192" href="./icon-192.png" />
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='44' fill='%230F4C4F'/%3E%3Crect x='14' y='14' width='164' height='164' rx='34' fill='none' stroke='%2399D3C9' stroke-width='4' stroke-opacity='0.35'/%3E%3Ctext x='96' y='112' text-anchor='middle' font-family='Georgia,serif' font-weight='700' font-size='78' fill='%23FFFFFF'%3E8.0%3C/text%3E%3Ctext x='96' y='148' text-anchor='middle' font-family='sans-serif' font-weight='600' font-size='20' letter-spacing='3' fill='%2399D3C9'%3ELEXIBAND%3C/text%3E%3C/svg%3E" />
-  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='44' fill='%230F4C4F'/%3E%3Ctext x='96' y='114' text-anchor='middle' font-family='Georgia,serif' font-weight='700' font-size='78' fill='%23FFFFFF'%3E8.0%3C/text%3E%3C/svg%3E" />
-  <title>LexiBand 8.0 — Kho 6.631 Từ vựng &amp; Collocation IELTS (Cơ bản → Band 8.0)</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='44' fill='%230A252C'/%3E%3Crect x='14' y='14' width='164' height='164' rx='34' fill='none' stroke='%2399D3C9' stroke-width='4' stroke-opacity='0.35'/%3E%3Ctext x='96' y='112' text-anchor='middle' font-family='Georgia,serif' font-weight='700' font-size='78' fill='%23FFFFFF'%3E8.0%3C/text%3E%3Ctext x='96' y='148' text-anchor='middle' font-family='sans-serif' font-weight='600' font-size='20' letter-spacing='3' fill='%23F5C351'%3ELUCAS%3C/text%3E%3C/svg%3E" />
+  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='44' fill='%230A252C'/%3E%3Ctext x='96' y='114' text-anchor='middle' font-family='Georgia,serif' font-weight='700' font-size='78' fill='%23FFFFFF'%3E8.0%3C/text%3E%3C/svg%3E" />
+  <title>Lucas Band 8.0 — Kho 6.751+ Từ vựng &amp; 4 Kỹ năng IELTS (0.0 → 8.5+)</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="dns-prefetch" href="https://cdn.tailwindcss.com" />
   <link rel="dns-prefetch" href="https://cdn.jsdelivr.net" />
@@ -503,6 +503,11 @@
   </style>
   <script defer src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
   <link rel="stylesheet" href="./upgrade-v30.css?v=42" />
+  <link rel="stylesheet" href="./upgrade-v43.css?v=44" />
+  <link rel="stylesheet" href="./upgrade-v44.css?v=45" />
+  <link rel="stylesheet" href="./upgrade-v45.css?v=46" />
+  <link rel="stylesheet" href="./upgrade-v46.css?v=47" />
+  <link rel="stylesheet" href="./upgrade-v47.css?v=48" />
 </head>
 <body class="antialiased min-h-screen flex flex-col lg:flex-row aio-paper-shell">
   <div id="topScrollBar" aria-hidden="true"></div>
@@ -513,7 +518,7 @@
     <div class="flex items-center gap-3 px-5 py-4 border-b" style="border-color: var(--border-subtle)">
       <div class="w-9 h-9 rounded-xl bg-teal-700 text-white flex items-center justify-center font-serif font-bold text-base tracking-tight shadow-xs">8.0</div>
       <div class="min-w-0">
-        <div class="font-serif font-bold text-base leading-none tracking-tight">LexiBand</div>
+        <div class="font-serif font-bold text-base leading-none tracking-tight">Lucas Band 8.0</div>
         <div class="text-[11px] text-muted mt-1">Hành trình 0.0 → 8.0+</div>
       </div>
     </div>
@@ -608,7 +613,7 @@
         </div>
         <div class="hidden xl:flex items-center gap-1 px-2.5 py-1 rounded-full aio-key-pill text-[11px] font-semibold font-mono">
           <i data-lucide="check-circle-2" class="w-3.5 h-3.5 text-sage-600 dark:text-sage-400"></i>
-          <span id="headerMastered">0/6.631</span>
+          <span id="headerMastered">0/6.751</span>
         </div>
 
         <!-- Primary Everyday Actions: Quick Dict (Ctrl+K), Quick Capture (+ Bắt từ), Theme -->
@@ -738,7 +743,7 @@
           <div class="relative z-10 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div class="space-y-1.5 max-w-xl">
               <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-white/15 text-[11px] font-semibold tracking-wide">
-                <span>🎯</span> Lộ trình Band 0.0 → 8.0+ · 6.631 từ &amp; cụm từ
+                <span>🎯</span> Lộ trình Band 0.0 → 8.0+ · 6.751+ từ &amp; cụm từ
               </div>
               <h2 class="font-serif text-xl sm:text-2xl font-bold leading-snug tracking-tight">Sẵn sàng bứt tốc IELTS hôm nay!</h2>
               <p class="text-xs sm:text-sm text-teal-100/90 leading-relaxed">Học theo cụm Collocation · Lặp lại ngắt quãng SM-2 · Phát âm đa tầng (UK/US) tối ưu cho Honor Pad, điện thoại &amp; laptop.</p>
@@ -1007,7 +1012,7 @@
               <i data-lucide="arrow-up-right" class="w-4 h-4 text-muted group-hover:text-teal-600"></i>
             </div>
             <div class="font-bold text-sm">Ôn từ vựng thông minh</div>
-            <p class="text-xs text-muted mt-1 leading-relaxed">6.631 từ &amp; cụm từ cốt lõi · Flashcard, Quiz, Chế độ gõ từ &amp; Bảng Paraphrase.</p>
+            <p class="text-xs text-muted mt-1 leading-relaxed">6.751+ từ &amp; cụm từ cốt lõi · Flashcard, Quiz, Chế độ gõ từ &amp; Bảng Paraphrase.</p>
           </button>
 
           <button data-goto="listening" class="surface-card p-4 text-left hover:border-teal-600 transition group">
@@ -1274,7 +1279,7 @@
           <div class="flex flex-wrap items-start justify-between gap-3">
             <div>
               <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-teal-50 text-teal-800 dark:bg-teal-900/40 dark:text-teal-200 text-[10px] font-bold uppercase tracking-wider mb-1">⭐ Giáo trình tổng hợp tối ưu 2025–2026</span>
-              <h3 class="font-serif text-lg sm:text-xl font-bold">LexiBand Master Syllabus: 1 Giáo Trình Hoàn Chỉnh Từ 0.0 → 8.0+</h3>
+              <h3 class="font-serif text-lg sm:text-xl font-bold">Lucas Band 8.0 Master Syllabus: 1 Giáo Trình Hoàn Chỉnh Từ 0.0 → 8.0+</h3>
               <p class="text-xs text-muted mt-0.5">Chắt lọc phần hay nhất của <strong>Cambridge, Collins (2026), IELTS Simon, IELTS Liz, IELTS Ngọc Bách &amp; British Council</strong> — ghép thành 4 chặng học liền mạch không bị chồng chéo.</p>
             </div>
             <div id="masterPhaseBtns" class="flex flex-wrap gap-1.5 text-xs"></div>
@@ -1394,7 +1399,7 @@
           <div class="space-y-1">
             <div class="flex items-center gap-2">
               <span class="px-2 py-0.5 rounded-full text-[10px] font-mono font-bold bg-teal-100 text-teal-800 dark:bg-teal-900/60 dark:text-teal-200">KHO TỪ VỰNG SRS</span>
-              <span id="v18VocabTotalBadge" class="text-xs font-mono font-semibold text-muted tabular-nums">6.631+ từ &amp; cụm từ</span>
+              <span id="v18VocabTotalBadge" class="text-xs font-mono font-semibold text-muted tabular-nums">6.751+ từ &amp; cụm từ</span>
             </div>
             <h2 class="font-display text-lg font-bold">Chinh phục Từ vựng &amp; Phát âm Chuẩn Band 0.0 → 8.5</h2>
           </div>
@@ -1440,7 +1445,7 @@
               <option value="8.0">Band 8.0+</option>
             </select>
             <select id="filterType" aria-label="Lọc theo nhóm" class="surface-muted rounded-md px-2.5 py-1.5 font-medium">
-              <option value="all">Tất cả Nhóm (6.631)</option>
+              <option value="all">Tất cả Nhóm (6.751+)</option>
               <option value="Word">Từ đơn (AWL/Chủ đề)</option>
               <option value="Collocation">Collocation (2.218)</option>
               <option value="Paraphrase">Paraphrase Ladder</option>
@@ -1491,6 +1496,16 @@
               <option value="Speaking Idioms">Speaking Idioms</option>
               <option value="Phrasal Verbs">Phrasal Verbs</option>
               <option value="Paraphrase Ladder">Paraphrase Ladder</option>
+              <option value="AI & Digital Ethics (2026)">🤖 AI &amp; Digital Ethics (2026)</option>
+              <option value="Climate & Green Tech (2026)">🌿 Climate &amp; Green Tech (2026)</option>
+              <option value="Mental Health & Sleep (2026)">🧠 Mental Health &amp; Sleep (2026)</option>
+              <option value="Future of Work (2026)">💼 Future of Work (2026)</option>
+              <option value="Aging & Healthcare (2026)">🏥 Aging &amp; Healthcare (2026)</option>
+              <option value="Global Economy & Fintech (2026)">💳 Global Economy &amp; Fintech (2026)</option>
+              <option value="Education & EdTech (2026)">🎓 Education &amp; EdTech (2026)</option>
+              <option value="Smart Cities & Transit (2026)">🏙️ Smart Cities &amp; Transit (2026)</option>
+              <option value="Media & Misinformation (2026)">📡 Media &amp; Misinformation (2026)</option>
+              <option value="Law & Cybersecurity (2026)">🛡️ Law &amp; Cybersecurity (2026)</option>
             </select>
             <label class="inline-flex items-center gap-1.5 font-medium text-muted cursor-pointer">
               <input id="filterDueOnly" type="checkbox" class="rounded accent-teal-700" /> Đến hạn ôn
@@ -1504,7 +1519,7 @@
           </div>
           <div class="flex flex-wrap items-center gap-1.5 text-[11px] pt-1 border-t" style="border-color:var(--border-subtle)">
             <span class="font-mono text-muted mr-1">Bộ đề GV 8.0:</span>
-            <button data-preset="all" class="preset-btn px-2 py-0.5 rounded surface-muted hover:bg-teal-50 hover:text-teal-700 font-medium">Toàn bộ (6.631)</button>
+            <button data-preset="all" class="preset-btn px-2 py-0.5 rounded surface-muted hover:bg-teal-50 hover:text-teal-700 font-medium">Toàn bộ (6.751+)</button>
             <button data-preset="zero" class="preset-btn px-2 py-0.5 rounded bg-emerald-50 text-emerald-800 border border-emerald-200 dark:bg-emerald-900/30 dark:text-emerald-200 dark:border-emerald-700 font-semibold">0→3.5 Mất gốc (100)</button>
             <button data-preset="bridge" class="preset-btn px-2 py-0.5 rounded bg-teal-50 text-teal-800 border border-teal-200 dark:bg-teal-900/30 dark:text-teal-200 dark:border-teal-700 font-semibold">3.5→4.5 Cầu nối (95)</button>
             <button data-preset="band8" class="preset-btn px-2 py-0.5 rounded surface-muted hover:bg-teal-50 hover:text-teal-700 font-medium">★ Band 8.0+ Tinh hoa</button>
@@ -3158,7 +3173,7 @@
         <div class="flex items-center gap-3">
           <div class="w-11 h-11 rounded-xl bg-teal-700 text-white font-serif font-bold text-lg flex items-center justify-center shrink-0">8.0</div>
           <div>
-            <h3 id="installAppTitle" class="font-serif text-base font-bold">Cài LexiBand 8.0 thành App</h3>
+            <h3 id="installAppTitle" class="font-serif text-base font-bold">Cài Lucas Band 8.0 thành App</h3>
             <p class="text-[11px] text-muted">Dùng toàn màn hình &amp; phát âm mượt trên Honor Pad 2, điện thoại và laptop</p>
           </div>
         </div>
@@ -3172,14 +3187,14 @@
       </div>
       <div id="nativeInstallReadyBox" class="hidden p-3.5 rounded-xl bg-emerald-50 dark:bg-emerald-900/30 border border-emerald-300 dark:border-emerald-700 space-y-2 text-center">
         <div class="text-xs font-bold text-emerald-900 dark:text-emerald-100">✅ Máy của em đã sẵn sàng cài App 1 chạm!</div>
-        <button id="triggerNativeInstallBtn" type="button" class="w-full py-2.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-bold text-xs shadow-sm transition">📲 Cài LexiBand 8.0 ra Màn hình chính ngay</button>
+        <button id="triggerNativeInstallBtn" type="button" class="w-full py-2.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-bold text-xs shadow-sm transition">📲 Cài Lucas Band 8.0 ra Màn hình chính ngay</button>
       </div>
 
       <div class="space-y-2.5 text-xs leading-relaxed">
         <div class="p-3.5 rounded-xl surface-muted space-y-1.5">
           <div class="font-bold text-teal-700 dark:text-teal-300">1. Honor Pad 2 / Điện thoại Android (Khuyên dùng)</div>
           <p class="text-muted">Mở web bằng <strong>Google Chrome</strong> → nhấn nút <strong>⋮ (3 chấm)</strong> góc phải trên → chọn <strong>Thêm vào màn hình chính / Cài đặt ứng dụng</strong>.</p>
-          <p class="text-[11px] text-amber-800 dark:text-amber-300 bg-amber-500/10 rounded-lg p-2"><strong>💡 Riêng Honor Pad 2 (MagicOS) nếu cài xong không thấy icon ngoài màn hình chính:</strong> vào <strong>Cài đặt → Ứng dụng → Quản lý ứng dụng → Chrome → Quyền → Tạo lối tắt trên màn hình chính → Cho phép</strong> (và kiểm tra Ngăn kéo ứng dụng / vuốt xuống tìm <em>LexiBand</em>). Nếu Chrome hiện nút <em>"Mở ứng dụng"</em> thay vì <em>"Cài đặt"</em>, hãy gỡ <strong>LexiBand 8.0</strong> trong Cài đặt → Ứng dụng rồi cài lại.</p>
+          <p class="text-[11px] text-amber-800 dark:text-amber-300 bg-amber-500/10 rounded-lg p-2"><strong>💡 Riêng Honor Pad 2 (MagicOS) nếu cài xong không thấy icon ngoài màn hình chính:</strong> vào <strong>Cài đặt → Ứng dụng → Quản lý ứng dụng → Chrome → Quyền → Tạo lối tắt trên màn hình chính → Cho phép</strong> (và kiểm tra Ngăn kéo ứng dụng / vuốt xuống tìm <em>Lucas Band 8.0</em>). Nếu Chrome hiện nút <em>"Mở ứng dụng"</em> thay vì <em>"Cài đặt"</em>, hãy gỡ <strong>Lucas Band 8.0</strong> trong Cài đặt → Ứng dụng rồi cài lại.</p>
         </div>
         <div class="p-3.5 rounded-xl surface-muted space-y-1">
           <div class="font-bold text-terra-700 dark:text-terra-300">2. iPhone / iPad (Safari)</div>
@@ -4906,7 +4921,7 @@ Ultimately, short-form videos are not inherently harmful, but intentional bounda
     const TAB_META = {
       foundation: ['Nền tảng 0→3.5 & Giáo trình chuẩn', '44 âm IPA tương tác · Ngữ pháp gốc S-V-O · Bản đồ giáo trình IELTS hiện đại 2025–2026'],
       dashboard: ['Tổng quan & Lộ trình 0 → 7.5+', 'SM-2 Spaced Repetition · Active Recall · Dictation · Evidence Highlight · Auto Essay Analyzer'],
-      vocab: ['Kho Từ vựng SRS (6.631 từ &amp; cụm từ)', 'Thẻ nhớ SM-2 · Quiz Active Recall · Gõ từ chính tả · Word Family & Paraphrase'],
+      vocab: ['Kho Từ vựng SRS (6.751+ từ &amp; cụm từ)', 'Thẻ nhớ SM-2 · Quiz Active Recall · Gõ từ chính tả · Word Family & Paraphrase'],
       listening: ['Listening Studio (32 bài: 0→8.5+)', 'Luyện nghe giọng UK/US · Nghe chép chính tả Dictation · Shadowing'],
       reading: ['Reading Lab (30 bài: 0→8.5+)', 'Tự tô sáng dẫn chứng · Đổi cỡ chữ đọc thoải mái · Bảng giải mã Paraphrase'],
       writing: ['Writing Analyzer (Task 1 & 2)', 'Biểu đồ số liệu Task 1 · Chèn nhanh cụm 7.5 · Phân tích tự động từ yếu & từ nối'],
@@ -4933,7 +4948,7 @@ Ultimately, short-form videos are not inherently harmful, but intentional bounda
         });
         if (tab === 'dashboard' && typeof window.__renderSmartDashboard === 'function') window.__renderSmartDashboard();
         if (tab === 'dashboard' && typeof window.__renderV20BandChart === 'function') window.__renderV20BandChart();
-        const meta = TAB_META[tab] || ['LexiBand 8.0', ''];
+        const meta = TAB_META[tab] || ['Lucas Band 8.0', ''];
         document.getElementById('pageTitle').textContent = meta[0];
         document.getElementById('pageSubtitle').textContent = meta[1];
 
@@ -6433,7 +6448,7 @@ Ultimately, short-form videos are not inherently harmful, but intentional bounda
     const MODERN_CURRICULUMS = [
       { band:'0-3.5', label:'Band 0.0 – 3.5', name:'Basic IELTS (4 kỹ năng: L/R/W/S)', pub:'Nhóm tác giả giáo trình cơ bản', skills:'Cả 4 kỹ năng', desc:'Thiết kế riêng cho người mới chưa biết gì về format IELTS, câu ngắn dễ theo, giúp vượt ngưỡng 3.0–3.5 nhanh.', app:'Dùng song song với 100 từ f001–f100 và bảng 44 IPA ngay trong tab này.', url:'https://kynguyen.edu.vn/blog/giao-trinh-ielts/' },
       { band:'0-3.5', label:'Band 3.0 – 4.5 (A2)', name:'Mindset for IELTS – Foundation', pub:'Cambridge University Press (Digital Pack 2023)', skills:'4 kỹ năng tích hợp', desc:'Khởi điểm từ band 3.0–<4.0 hướng tới 4.0–4.5+, có hệ thống bài tập online trên Cambridge One.', app:'Hoàn thành xong mỗi Unit hãy vào Kho từ vựng lọc nhóm Nền tảng & nghe Listening S1 tốc độ 0.75x.', url:'https://ielts-fighter.com/tai-lieu/mindset-for-ielts-pdf_mt1641797409.html' },
-      { band:'3.5-5.5', label:'Band 4.0 – 5.5 (A2+)', name:'Collins Get Ready for IELTS (2nd Ed., 03/2026)', pub:'Collins (ấn bản mới 2026)', skills:'Tách lẻ 4 cuốn L/R/W/S', desc:'Bản tái bản mới nhất tháng 3/2026, chia bài ngắn rõ ràng từng kỹ năng, giải thích trực quan cho người tự học.', app:'Rất hợp kết hợp chế độ Dictation & Writing khung 4 đoạn trong LexiBand.', url:'https://prepex.ai/blog/best-books-for-ielts' },
+      { band:'3.5-5.5', label:'Band 4.0 – 5.5 (A2+)', name:'Collins Get Ready for IELTS (2nd Ed., 03/2026)', pub:'Collins (ấn bản mới 2026)', skills:'Tách lẻ 4 cuốn L/R/W/S', desc:'Bản tái bản mới nhất tháng 3/2026, chia bài ngắn rõ ràng từng kỹ năng, giải thích trực quan cho người tự học.', app:'Rất hợp kết hợp chế độ Dictation & Writing khung 4 đoạn trong Lucas Band 8.0.', url:'https://prepex.ai/blog/best-books-for-ielts' },
       { band:'3.5-5.5', label:'Band 4.0 – 5.0 / 5.0 – 6.5', name:'Complete IELTS (Bands 4–5 & 5–6.5)', pub:'Cambridge University Press & Assessment', skills:'Khóa học tổng hợp B1→C1', desc:'Lộ trình bài bản kết hợp từ vựng, ngữ pháp, mẹo thi thực chiến theo từng dải điểm rõ rệt.', app:'Ôn lại từ vựng theo chủ đề Education, Environment, Technology trong Kho SRS.', url:'https://prepex.ai/blog/best-books-for-ielts' },
       { band:'3.5-5.5', label:'Band 4.0 – 6.0', name:'IELTS Vocabulary Up to Band 6.0', pub:'Pauline Cullen · Cambridge', skills:'Từ vựng + Audio L/R', desc:'Học từ vựng trong ngữ cảnh Listening/Reading kèm audio chuẩn (tên cũ: Cambridge Vocabulary for IELTS).', app:'Gõ từ trong chế độ Spelling Recall & bật Shadowing để nhớ sâu cả mặt chữ lẫn âm.', url:'https://prepex.ai/blog/best-books-for-ielts' },
       { band:'5.5-6.5', label:'Band 5.0 – 6.5+', name:'Mindset for IELTS – Level 1 & Level 2', pub:'Cambridge University Press', skills:'4 kỹ năng tích hợp', desc:'Level 1 kéo từ 4.0→5.5; Level 2 nâng từ 5.0→6.5+. Phân tích kỹ bẫy Reading T/F/NG và Writing Task 1/2.', app:'Kết hợp phòng Reading Lab (Evidence Highlight) & Writing Analyzer.', url:'https://kynguyen.edu.vn/blog/giao-trinh-ielts/' },
@@ -8020,10 +8035,10 @@ Ultimately, short-form videos are not inherently harmful, but intentional bounda
       // Fallback inline manifest ONLY for local file:// standalone usage (never override real ./manifest.json on HTTPS)
       if (location.protocol === 'file:') {
         try {
-          const iconSvg = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='44' fill='%230F4C4F'/%3E%3Ctext x='96' y='112' text-anchor='middle' font-family='Georgia,serif' font-weight='700' font-size='78' fill='%23FFFFFF'%3E8.0%3C/text%3E%3C/svg%3E";
+          const iconSvg = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='44' fill='%230A252C'/%3E%3Ctext x='96' y='112' text-anchor='middle' font-family='Georgia,serif' font-weight='700' font-size='78' fill='%23FFFFFF'%3E8.0%3C/text%3E%3C/svg%3E";
           const manifestObj = {
-            name: 'LexiBand 8.0 — Học IELTS Toàn Diện',
-            short_name: 'LexiBand 8.0',
+            name: 'Lucas Band 8.0 — Học IELTS Toàn Diện 2026',
+            short_name: 'Lucas Band 8.0',
             start_url: '.',
             display: 'standalone',
             background_color: '#EFE9DB',
@@ -8042,7 +8057,7 @@ Ultimately, short-form videos are not inherently harmful, but intentional bounda
       const runAudioTest = () => {
         const voices = loadVoicesSafe();
         showToast(voices.length ? `Phát âm thử (${voices.length} giọng có sẵn)...` : 'Đang thử phát âm qua bộ đọc dự phòng...', 'info');
-        speakText('Welcome to LexiBand eight point zero. Consistent practice builds fluency.', 'en-GB', 0.95);
+        speakText('Welcome to Lucas Band eight point zero. Consistent practice builds fluency.', 'en-GB', 0.95);
       };
       const adBtn = document.getElementById('audioDiagBtn');
       if (adBtn) adBtn.addEventListener('click', runAudioTest);
@@ -8067,10 +8082,10 @@ Ultimately, short-form videos are not inherently harmful, but intentional bounda
           const url = URL.createObjectURL(blob);
           const a = document.createElement('a');
           a.href = url;
-          a.download = 'LexiBand-8.0-App.html';
+          a.download = 'Lucas-Band-8.0-App.html';
           a.click();
           URL.revokeObjectURL(url);
-          showToast('Đã tải file App LexiBand-8.0-App.html!', 'success');
+          showToast('Đã tải file App Lucas-Band-8.0-App.html!', 'success');
         } catch (e) {
           showToast('Không thể tải file từ khung xem trước này.', 'warn');
         }
@@ -8369,7 +8384,7 @@ Ultimately, short-form videos are not inherently harmful, but intentional bounda
                 method: 'POST',
                 headers,
                 body: JSON.stringify({
-                  description: 'LexiBand 8.0 IELTS Auto-Backup (Private)',
+                  description: 'Lucas Band 8.0 IELTS Auto-Backup (Private)',
                   public: false,
                   files: { 'lexiband-backup.json': { content: payload } }
                 })
@@ -8628,7 +8643,7 @@ Ultimately, short-form videos are not inherently harmful, but intentional bounda
         window.addEventListener('appinstalled', () => {
           deferredPrompt = null;
           if (readyBox) readyBox.classList.add('hidden');
-          if (typeof showToast === 'function') showToast('🎉 Đã cài LexiBand 8.0 ra màn hình chính thành công!', 'success');
+          if (typeof showToast === 'function') showToast('🎉 Đã cài Lucas Band 8.0 ra màn hình chính thành công!', 'success');
         });
         if (installBtn) {
           installBtn.addEventListener('click', async () => {
@@ -9814,7 +9829,7 @@ In conclusion, [tóm tắt lại 2 ý chính]. Therefore, [khuyến nghị ngắ
             if (syModal) syModal.classList.add('hidden');
             showToast('Đã nạp thành công file sao lưu .JSON!', 'success');
           } catch (_) {
-            showToast('File JSON không đúng định dạng sao lưu LexiBand.', 'warn');
+            showToast('File JSON không đúng định dạng sao lưu Lucas Band 8.0.', 'warn');
           }
         };
         reader.readAsText(file);
@@ -14036,7 +14051,7 @@ In my view, framing this issue as an either-or choice is misguided. Governments 
     <div class="relative w-72 max-w-[85vw] h-full surface-card rounded-none shadow-2xl flex flex-col overflow-hidden">
       <div class="p-4 bg-gradient-to-r from-[#0F4C4F] to-[#136063] text-white flex items-center justify-between">
         <div>
-          <div class="font-serif font-bold text-base">LexiBand 8.0 Pro</div>
+          <div class="font-serif font-bold text-base">Lucas Band 8.0 Pro</div>
           <div class="text-[11px] text-teal-100/85">Tất cả 10 khu vực học IELTS</div>
         </div>
         <button id="closeMobileMenuBtn" type="button" aria-label="Đóng menu" class="w-8 h-8 rounded-lg bg-white/15 hover:bg-white/25 flex items-center justify-center font-bold">✕</button>
@@ -14075,7 +14090,7 @@ In my view, framing this issue as an either-or choice is misguided. Governments 
       <div id="v20CmdList" class="max-h-80 overflow-y-auto p-2 space-y-1"></div>
       <div class="px-4 py-2 border-t text-[11px] text-muted flex items-center justify-between" style="border-color: var(--border-subtle)">
         <span>↑↓ chọn · Enter mở nhanh</span>
-        <span class="font-mono">LexiBand Pro v26</span>
+        <span class="font-mono">Lucas Band 8.0 · 2026</span>
       </div>
     </div>
   </div>
@@ -14086,5 +14101,11 @@ In my view, framing this issue as an either-or choice is misguided. Governments 
   <script src="./upgrade-v39.js?v=42" defer></script>
   <script src="./upgrade-v40.js?v=42" defer></script>
   <script src="./upgrade-v41.js?v=42" defer></script>
+  <script src="./upgrade-v42.js?v=43" defer></script>
+  <script src="./upgrade-v43.js?v=44" defer></script>
+  <script src="./upgrade-v44.js?v=45" defer></script>
+  <script src="./upgrade-v45.js?v=46" defer></script>
+  <script src="./upgrade-v46.js?v=47" defer></script>
+  <script src="./upgrade-v47.js?v=48" defer></script>
 </body>
 </html>

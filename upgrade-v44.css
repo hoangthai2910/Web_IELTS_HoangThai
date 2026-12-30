@@ -1,0 +1,77 @@
+/* LexiBand 8.0 — Upgrade v44: Best-of-Web IELTS Patterns (FSRS Analytics, BC Micro-Skills, Real-Exam Pacing, ELSA Stress) */
+.v44-panel {
+  border-radius: 16px;
+  border: 1px solid var(--border-subtle, #d8ceba);
+  border-top: 4px solid #0f4c4f;
+  background: var(--surface-card, #fbf8f1);
+  padding: 1.15rem;
+  margin-top: 1rem;
+  box-shadow: 0 3px 14px rgba(15, 76, 79, 0.07);
+}
+.dark .v44-panel {
+  border-top-color: #3fb2b5;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.35);
+}
+.v44-top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: 10px; margin-bottom: 12px; }
+.v44-tag {
+  display: inline-flex; align-items: center; gap: 5px;
+  padding: 2px 9px; border-radius: 999px;
+  font: 700 10.5px/1.4 'JetBrains Mono', monospace;
+  background: rgba(217, 119, 6, 0.14); color: #92400e;
+}
+.dark .v44-tag { background: rgba(245, 158, 11, 0.2); color: #fde68a; }
+.v44-h3 { margin: 4px 0 2px; font-family: 'Fraunces', Georgia, serif; font-size: 1.08rem; font-weight: 700; }
+.v44-sub { font-size: 12px; color: var(--text-secondary, #5a574d); line-height: 1.5; }
+.v44-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(165px, 1fr)); gap: 10px; }
+.v44-card {
+  border-radius: 12px; padding: 11px 12px;
+  background: var(--surface-muted, #e6dfd0);
+  border: 1px solid var(--border-subtle, #d8ceba);
+}
+.v44-kpi { font: 800 1.25rem/1.2 'JetBrains Mono', monospace; color: #0f4c4f; margin-top: 3px; }
+.dark .v44-kpi { color: #5eead4; }
+.v44-bar { height: 7px; border-radius: 99px; background: rgba(100,116,139,.2); overflow: hidden; margin-top: 6px; }
+.v44-bar > div { height: 100%; background: #0f4c4f; transition: width .25s ease; }
+.dark .v44-bar > div { background: #3fb2b5; }
+.v44-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.v44-space { justify-content: space-between; }
+.v44-btn {
+  display: inline-flex; align-items: center; gap: 5px;
+  padding: 6px 12px; border-radius: 9px; border: 1px solid var(--border-strong, #c2b69e);
+  background: var(--surface-card, #fff); color: var(--text-primary, #1f2421);
+  font-size: 12px; font-weight: 700; cursor: pointer;
+}
+.v44-btn-pri { background: #0f4c4f; color: #fff; border-color: #0f4c4f; }
+.v44-btn-gold { background: #f59e0b; color: #111827; border-color: #f59e0b; }
+.v44-btn-ok { background: #15803d; color: #fff; border-color: #15803d; }
+.v44-in {
+  width: 100%; padding: 8px 10px; border-radius: 9px;
+  border: 1.5px solid var(--border-strong, #c2b69e);
+  background: var(--surface-card, #fff); color: var(--text-primary, #1f2421);
+  font-size: 13px;
+}
+.v44-fb {
+  margin-top: 10px; padding: 10px 12px; border-radius: 10px;
+  font-size: 12.5px; line-height: 1.55;
+  background: var(--surface-card, #fff); border: 1px solid var(--border-subtle, #d8ceba);
+}
+.v44-fb.ok { border-color: #16a34a; background: rgba(22, 163, 74, 0.1); }
+.v44-fb.bad { border-color: #dc2626; background: rgba(220, 38, 38, 0.08); }
+.v44-phase {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 4px 10px; border-radius: 999px; font: 700 11.5px/1.2 'JetBrains Mono', monospace;
+  background: rgba(15, 76, 79, 0.12); color: #0f4c4f;
+}
+.v44-phase.active { background: #0f4c4f; color: #fff; }
+.v44-stress-w {
+  display: inline-block; padding: 2px 6px; margin: 2px; border-radius: 6px;
+  cursor: pointer; border: 1px solid transparent; transition: all .12s;
+}
+.v44-stress-w.strong {
+  background: rgba(245, 158, 11, 0.22); border-color: #d97706;
+  font-weight: 800; text-transform: uppercase; font-size: 0.92em;
+}
+.v44-stress-w.picked { background: rgba(15, 76, 79, 0.18); border-color: #0f4c4f; font-weight: 700; }
+.v44-stress-w.hit { background: rgba(22, 163, 74, 0.2); border-color: #16a34a; color: #166534; }
+.v44-stress-w.miss { background: rgba(220, 38, 38, 0.14); border-color: #dc2626; }
+.v44-pause { color: #d97706; font-weight: 900; margin: 0 4px; }

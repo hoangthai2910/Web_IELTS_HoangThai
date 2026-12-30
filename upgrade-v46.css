@@ -1,0 +1,102 @@
+/* Lucas Band 8.0 — Upgrade v46: New Luxury Cover Aesthetic + 2026 IELTS Pro Features */
+
+/* Upgraded Outer Hero Cover Banner (Deep Midnight-Emerald + Warm Gold Architectural Aura) */
+.hero-banner {
+  background:
+    radial-gradient(circle at 86% 18%, rgba(245, 183, 59, 0.28) 0%, transparent 46%),
+    radial-gradient(circle at 12% 88%, rgba(20, 184, 166, 0.26) 0%, transparent 48%),
+    linear-gradient(135deg, #06181F 0%, #0D3A42 52%, #112438 100%) !important;
+  border: 1px solid rgba(240, 196, 92, 0.32) !important;
+  box-shadow: 0 12px 32px -12px rgba(6, 24, 31, 0.55) !important;
+}
+.hero-banner::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-image:
+    linear-gradient(rgba(245, 200, 95, 0.05) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(245, 200, 95, 0.05) 1px, transparent 1px);
+  background-size: 28px 28px;
+}
+
+/* Subtle luxury sheen on sidebar brand badge */
+.aio-sidebar .bg-teal-700.font-serif {
+  background: linear-gradient(135deg, #082028, #0F464B) !important;
+  border: 1.5px solid #E8B94E !important;
+  color: #FCD980 !important;
+}
+
+/* v46 Studio Panels */
+.v46-box {
+  border-radius: 18px;
+  border: 1px solid var(--border-subtle, #d8ceba);
+  border-top: 4px solid #D99426;
+  background: var(--surface-card, #fbf8f1);
+  padding: 1.2rem;
+  margin-top: 1.1rem;
+  box-shadow: 0 4px 18px -6px rgba(10, 37, 44, 0.1);
+}
+.dark .v46-box {
+  border-top-color: #F5C351;
+  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.42);
+}
+.v46-head { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 10px; margin-bottom: 12px; }
+.v46-badge {
+  display: inline-flex; align-items: center; gap: 5px;
+  padding: 3px 10px; border-radius: 999px;
+  font: 700 10.5px/1.3 'JetBrains Mono', monospace;
+  background: linear-gradient(135deg, rgba(217, 148, 38, 0.16), rgba(15, 76, 79, 0.14));
+  color: #873C14;
+}
+.dark .v46-badge { background: rgba(245, 195, 81, 0.18); color: #FDE68A; }
+.v46-h3 { margin: 5px 0 2px; font-family: 'Fraunces', Georgia, serif; font-size: 1.12rem; font-weight: 700; line-height: 1.3; }
+.v46-sub { font-size: 12px; color: var(--text-secondary, #5a574d); line-height: 1.55; }
+.v46-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(175px, 1fr)); gap: 10px; }
+.v46-card {
+  border-radius: 13px; padding: 12px 13px;
+  background: var(--surface-muted, #e6dfd0);
+  border: 1px solid var(--border-subtle, #d8ceba);
+}
+.v46-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.v46-space { justify-content: space-between; }
+.v46-btn {
+  display: inline-flex; align-items: center; gap: 5px;
+  padding: 7px 13px; border-radius: 10px; border: 1px solid var(--border-strong, #c2b69e);
+  background: var(--surface-card, #fff); color: var(--text-primary, #1f2421);
+  font-size: 12px; font-weight: 700; cursor: pointer;
+}
+.v46-btn-pri { background: #0B3A42; color: #FFFDF7; border-color: #0B3A42; }
+.v46-btn-gold { background: linear-gradient(135deg, #F5C351, #D99426); color: #0A1A20; border-color: #D99426; }
+.v46-btn-ok { background: #15803d; color: #fff; border-color: #15803d; }
+.v46-tab {
+  padding: 5px 11px; border-radius: 999px; border: 1px solid var(--border-subtle, #d8ceba);
+  background: var(--surface-muted, #e6dfd0); color: var(--text-primary, #1f2421);
+  font-size: 11.5px; font-weight: 700; cursor: pointer;
+}
+.v46-tab.active { background: #0B3A42; color: #FCD980; border-color: #0B3A42; }
+.v46-score-pill {
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  padding: 10px; border-radius: 12px;
+  background: var(--surface-card, #fff); border: 1px solid var(--border-subtle, #d8ceba);
+  text-align: center;
+}
+.v46-score-num { font: 800 1.4rem/1.1 'JetBrains Mono', monospace; color: #0F4C4F; }
+.dark .v46-score-num { color: #F5C351; }
+.v46-col-chip {
+  display: inline-flex; align-items: center; gap: 5px;
+  padding: 4px 10px; border-radius: 999px; font-size: 11.5px; font-weight: 700;
+  background: var(--surface-card, #fff); border: 1px solid var(--border-strong, #c2b69e);
+  cursor: pointer;
+}
+.v46-col-chip:hover { border-color: #0F4C4F; }
+.v46-ta {
+  width: 100%; padding: 9px 11px; border-radius: 10px;
+  border: 1.5px solid var(--border-strong, #c2b69e);
+  background: var(--surface-card, #fff); color: var(--text-primary, #1f2421);
+  font-size: 13.5px; font-family: inherit;
+}
+.v46-hl-bad { background: rgba(220, 38, 38, 0.16); color: #b91c1c; padding: 1px 4px; border-radius: 4px; font-weight: 700; }
+.v46-hl-good { background: rgba(22, 163, 74, 0.18); color: #166534; padding: 1px 4px; border-radius: 4px; font-weight: 700; }
+.dark .v46-hl-bad { color: #fca5a5; }
+.dark .v46-hl-good { color: #86efac; }

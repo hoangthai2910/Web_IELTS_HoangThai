@@ -1,0 +1,88 @@
+/* LexiBand 8.0 — Upgrade v43 Styles (4 Skills + Deep POS Mastery) */
+.v43-box {
+  border-radius: 16px;
+  border: 1px solid var(--border-subtle, #d8ceba);
+  border-left: 4px solid #0f4c4f;
+  background: var(--surface-card, #fbf8f1);
+  padding: 1.15rem;
+  margin-top: 1rem;
+  box-shadow: 0 2px 12px rgba(15, 76, 79, 0.06);
+}
+.dark .v43-box {
+  border-left-color: #3fb2b5;
+  box-shadow: 0 4px 18px rgba(0, 0, 0, 0.35);
+}
+.v43-head {
+  display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 10px;
+  margin-bottom: 12px;
+}
+.v43-pill {
+  display: inline-flex; align-items: center; gap: 4px;
+  padding: 2px 9px; border-radius: 999px;
+  font: 700 10.5px/1.4 'JetBrains Mono', monospace;
+  background: rgba(15, 76, 79, 0.12); color: #0f4c4f;
+}
+.dark .v43-pill { background: rgba(63, 178, 181, 0.2); color: #5eead4; }
+.v43-title {
+  margin: 4px 0 2px; font-family: 'Fraunces', Georgia, serif;
+  font-size: 1.08rem; font-weight: 700; line-height: 1.3;
+}
+.v43-sub { font-size: 12px; color: var(--text-secondary, #5a574d); line-height: 1.5; }
+.v43-tabs { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+.v43-tab {
+  padding: 5px 11px; border-radius: 999px; border: 1px solid var(--border-subtle, #d8ceba);
+  background: var(--surface-muted, #e6dfd0); color: var(--text-primary, #1f2421);
+  font-size: 11.5px; font-weight: 700; cursor: pointer; transition: all .15s ease;
+}
+.v43-tab.active { background: #0f4c4f; color: #fff; border-color: #0f4c4f; }
+.v43-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(185px, 1fr)); gap: 10px; }
+.v43-card {
+  border-radius: 12px; padding: 12px;
+  background: var(--surface-muted, #e6dfd0);
+  border: 1px solid var(--border-subtle, #d8ceba);
+}
+.v43-in, .v43-ta, .v43-sel {
+  width: 100%; padding: 8px 10px; border-radius: 9px;
+  border: 1.5px solid var(--border-strong, #c2b69e);
+  background: var(--surface-card, #fff); color: var(--text-primary, #1f2421);
+  font-size: 13px; font-family: inherit;
+}
+.v43-in:focus, .v43-ta:focus { outline: none; border-color: #0f4c4f; }
+.v43-in.ok { border-color: #16a34a !important; background: rgba(22, 163, 74, 0.1) !important; }
+.v43-in.bad { border-color: #dc2626 !important; background: rgba(220, 38, 38, 0.08) !important; }
+.v43-btn {
+  display: inline-flex; align-items: center; gap: 5px;
+  padding: 6px 12px; border-radius: 9px; border: 1px solid var(--border-strong, #c2b69e);
+  background: var(--surface-card, #fff); color: var(--text-primary, #1f2421);
+  font-size: 12px; font-weight: 700; cursor: pointer; transition: opacity .15s;
+}
+.v43-btn:hover { opacity: 0.88; }
+.v43-btn-pri { background: #0f4c4f; color: #fff; border-color: #0f4c4f; }
+.v43-btn-gold { background: #f59e0b; color: #111827; border-color: #f59e0b; }
+.v43-btn-ok { background: #15803d; color: #fff; border-color: #15803d; }
+.v43-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.v43-space { justify-content: space-between; }
+.v43-fb {
+  margin-top: 10px; padding: 10px 12px; border-radius: 10px;
+  font-size: 12.5px; line-height: 1.55;
+  border: 1px solid var(--border-subtle, #d8ceba);
+  background: var(--surface-card, #fff);
+}
+.v43-fb.ok { border-color: #16a34a; background: rgba(22, 163, 74, 0.1); }
+.v43-fb.bad { border-color: #dc2626; background: rgba(220, 38, 38, 0.08); }
+.v43-chip {
+  display: inline-flex; align-items: center; gap: 4px;
+  padding: 3px 9px; border-radius: 999px; font-size: 11.5px; font-weight: 600;
+  border: 1px dashed #0f4c4f; background: rgba(15, 76, 79, 0.08); cursor: pointer;
+}
+.dark .v43-chip { border-color: #5eead4; background: rgba(63, 178, 181, 0.14); color: #ccfbf1; }
+.v43-hl-trap {
+  background: rgba(220, 38, 38, 0.16); color: #b91c1c;
+  text-decoration: line-through; padding: 1px 4px; border-radius: 4px; font-weight: 700;
+}
+.dark .v43-hl-trap { color: #fca5a5; }
+.v43-hl-ans {
+  background: rgba(22, 163, 74, 0.2); color: #166534;
+  padding: 1px 5px; border-radius: 4px; font-weight: 800;
+}
+.dark .v43-hl-ans { color: #86efac; }

@@ -1,6 +1,25 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
-  <rect width="512" height="512" rx="112" fill="#0F4C4F"/>
-  <rect x="34" y="34" width="444" height="444" rx="88" fill="none" stroke="#99D3C9" stroke-width="10" stroke-opacity="0.35"/>
-  <text x="256" y="302" text-anchor="middle" font-family="Georgia,serif" font-weight="700" font-size="210" fill="#FFFFFF">8.0</text>
-  <text x="256" y="394" text-anchor="middle" font-family="sans-serif" font-weight="700" font-size="52" letter-spacing="8" fill="#99D3C9">LEXIBAND</text>
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#071B22"/>
+      <stop offset="52%" stop-color="#0F464B"/>
+      <stop offset="100%" stop-color="#102538"/>
+    </linearGradient>
+    <radialGradient id="goldGlow" cx="80%" cy="18%" r="55%">
+      <stop offset="0%" stop-color="#F5B73B" stop-opacity="0.38"/>
+      <stop offset="100%" stop-color="#F5B73B" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="goldPill" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#F7C95A"/>
+      <stop offset="100%" stop-color="#D99426"/>
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="112" fill="url(#bg)"/>
+  <rect width="512" height="512" rx="112" fill="url(#goldGlow)"/>
+  <rect x="32" y="32" width="448" height="448" rx="84" fill="none" stroke="#F0C45C" stroke-opacity="0.65" stroke-width="6"/>
+  <circle cx="256" cy="246" r="190" fill="none" stroke="#F5C85F" stroke-opacity="0.16" stroke-width="3"/>
+  <text x="256" y="126" text-anchor="middle" font-family="Inter,system-ui,sans-serif" font-weight="800" font-size="46" letter-spacing="10" fill="#FCD980">LUCAS</text>
+  <text x="256" y="318" text-anchor="middle" font-family="Georgia,serif" font-weight="700" font-size="182" fill="#FFFDF7">8.0</text>
+  <rect x="100" y="370" width="312" height="68" rx="34" fill="url(#goldPill)"/>
+  <text x="256" y="416" text-anchor="middle" font-family="Inter,system-ui,sans-serif" font-weight="800" font-size="34" letter-spacing="4" fill="#0A1A20">BAND 8.0</text>
 </svg>

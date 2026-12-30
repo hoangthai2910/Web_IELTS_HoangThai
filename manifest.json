@@ -1,7 +1,7 @@
 {
   "id": "./",
-  "name": "LexiBand 8.0 — Học IELTS Toàn Diện",
-  "short_name": "LexiBand 8.0",
+  "name": "Lucas Band 8.0 — Học IELTS Toàn Diện 2026",
+  "short_name": "Lucas Band 8.0",
   "description": "Học IELTS Band 0.0 đến 8.5+ theo phong cách AIO English: Sổ từ dạng ô, Gõ câu Cấp tốc/Chi tiết, Video Karaoke 4 chế độ, Đọc & Dịch 3 tầng gợi ý, Thầy AI 4.0.",
   "start_url": "./",
   "scope": "./",
@@ -11,8 +11,8 @@
     "minimal-ui"
   ],
   "orientation": "any",
-  "background_color": "#EFE9DB",
-  "theme_color": "#0F4C4F",
+  "background_color": "#0A252C",
+  "theme_color": "#0A252C",
   "categories": [
     "education",
     "books"
