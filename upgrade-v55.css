@@ -1,0 +1,140 @@
+/* ==========================================================================
+   Lucas Band 8.0 — Upgrade v55: IELTS Ngọc Bách × AIO English Master Library
+   - Clean Separated Views for 60+ Ngọc Bách Topic Collocations + Shadowing Loop
+   - 8 Band 8.0+ Grammar Structures with Interactive Practice
+   - 4-Skill Real-Exam Modules (Writing Task 1/2, Speaking P1-3, Reading 6 Types, Listening Map Lab)
+   ========================================================================== */
+
+.v55-box {
+  border-radius: 22px;
+  padding: 18px 20px;
+  margin-top: 14px;
+  border: 1px solid var(--border-subtle);
+  background: var(--surface-card);
+  box-shadow: var(--v50-card-shadow), var(--v50-rim);
+}
+
+.v55-filter-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 12px;
+}
+
+.v55-search {
+  flex: 1 1 200px;
+  padding: 8px 12px;
+  border-radius: 12px;
+  border: 1.5px solid var(--border-strong);
+  background: var(--surface-muted);
+  color: var(--text-primary);
+  font-size: 12.5px;
+  outline: none;
+}
+.v55-search:focus {
+  border-color: var(--accent, #0E5A54);
+  box-shadow: 0 0 0 3px rgba(14, 90, 84, 0.14);
+}
+
+.v55-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(270px, 1fr));
+  gap: 10px;
+}
+
+.v55-card {
+  padding: 13px 15px;
+  border-radius: 16px;
+  border: 1px solid var(--border-subtle);
+  background: var(--surface-muted);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 7px;
+  transition: border-color 0.16s ease, transform 0.16s ease;
+}
+.v55-card:hover {
+  border-color: var(--accent, #0E5A54);
+  transform: translateY(-2px);
+}
+
+.v55-hl {
+  background: rgba(14, 90, 84, 0.14);
+  color: var(--accent, #0E5A54);
+  padding: 1px 5px;
+  border-radius: 6px;
+  font-weight: 700;
+}
+.dark .v55-hl {
+  background: rgba(45, 212, 191, 0.18);
+  color: #5EEAD4;
+}
+
+.v55-essay-box {
+  padding: 14px 16px;
+  border-radius: 16px;
+  border: 1px solid var(--border-subtle);
+  background: var(--surface-muted);
+  font-size: 13px;
+  line-height: 1.68;
+}
+
+.v55-map-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  padding: 12px;
+  border-radius: 16px;
+  background: var(--surface-card);
+  border: 1.5px dashed var(--border-strong);
+  margin: 10px 0;
+}
+.v55-map-cell {
+  padding: 10px 8px;
+  border-radius: 11px;
+  border: 1px solid var(--border-subtle);
+  background: var(--surface-muted);
+  text-align: center;
+  font-size: 11.5px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+.v55-map-cell:hover {
+  border-color: var(--accent, #0E5A54);
+}
+.v55-map-cell.ok {
+  background: rgba(21, 128, 61, 0.15);
+  border-color: #15803D;
+  color: #15803D;
+}
+.v55-map-cell.err {
+  background: rgba(185, 28, 28, 0.12);
+  border-color: #B91C1C;
+  color: #B91C1C;
+}
+
+.v55-type-mini {
+  display: flex;
+  gap: 6px;
+  margin-top: 6px;
+}
+.v55-type-mini input {
+  flex: 1;
+  padding: 6px 10px;
+  border-radius: 10px;
+  border: 1px solid var(--border-strong);
+  background: var(--surface-card);
+  color: var(--text-primary);
+  font-size: 12px;
+  outline: none;
+}
+.v55-type-mini input:focus {
+  border-color: var(--accent, #0E5A54);
+}
+
+/* Hide Ngọc Bách vocab vault during AIO Clean Typing Mode */
+body.v53-typing-clean #v55-ngocbach-vocab {
+  display: none !important;
+}
