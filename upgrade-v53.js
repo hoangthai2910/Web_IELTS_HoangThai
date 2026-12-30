@@ -130,6 +130,41 @@
     [/^at\s+(?:the\s+|a\s+|an\s+)?(.+)$/i, (m, rest) => `tại ${rest}`]
   ];
 
+  const EXTRA_COMMON_VI = {
+    'feel': 'cảm thấy', 'feels': 'cảm thấy', 'felt': 'đã cảm thấy',
+    'night': 'ban đêm', 'morning': 'buổi sáng', 'evening': 'buổi tối', 'afternoon': 'buổi chiều',
+    'streetlight': 'đèn đường', 'streetlights': 'đèn đường',
+    'neighborhood': 'khu dân cư', 'neighborhoods': 'các khu dân cư', 'neighbourhood': 'khu dân cư',
+    'crosswalk': 'vạch sang đường', 'sidewalk': 'vỉa hè', 'pavement': 'vỉa hè',
+    'pedestrian': 'người đi bộ', 'driver': 'tài xế', 'passenger': 'hành khách',
+    'bright': 'sáng rực', 'dark': 'tối', 'warm': 'ấm áp', 'cool': 'mát mẻ',
+    'walk': 'đi bộ', 'walking': 'đi bộ', 'talk': 'nói chuyện', 'think': 'suy nghĩ',
+    'know': 'biết', 'see': 'nhìn thấy', 'hear': 'nghe thấy', 'live': 'sống', 'stay': 'ở lại',
+    'need': 'cần', 'want': 'muốn', 'like': 'thích', 'love': 'yêu thích', 'help': 'giúp đỡ',
+    'bring': 'mang lại', 'show': 'cho thấy', 'allow': 'cho phép', 'require': 'đòi hỏi',
+    'become': 'trở thành', 'remain': 'vẫn duy trì', 'seem': 'dường như', 'appear': 'xuất hiện'
+  };
+
+  let vocabMapCache = null;
+  function getVocabMap() {
+    if (vocabMapCache && vocabMapCache.size > 100) return vocabMapCache;
+    const map = new Map();
+    try {
+      const list = (typeof window.getAllVocab === 'function')
+        ? window.getAllVocab()
+        : (typeof BASE_VOCAB !== 'undefined' && Array.isArray(BASE_VOCAB) ? BASE_VOCAB : []);
+      for (let i = 0; i < list.length; i++) {
+        const item = list[i];
+        if (!item || !item.word) continue;
+        const k = String(item.word).toLowerCase().trim();
+        const vi = String(item.meaning || item.vi || '').split(/[;(]/)[0].trim();
+        if (k && vi && !map.has(k)) map.set(k, vi);
+      }
+    } catch {}
+    vocabMapCache = map;
+    return map;
+  }
+
   function lookupWordVi(token, wordObj) {
     const clean = String(token || '').toLowerCase().replace(/^[^a-z]+|[^a-z'-]+$/g, '');
     if (!clean) return '';
@@ -139,44 +174,47 @@
         return String(wordObj.meaning || wordObj.vi || '').split(/[;,(]/)[0].trim();
       }
     }
+    if (EXTRA_COMMON_VI[clean]) return EXTRA_COMMON_VI[clean];
     if (CORE_DICT_VI[clean]) return CORE_DICT_VI[clean];
-    // Try simple plural/past stem
-    const stem = clean.replace(/(ies)$/, 'y').replace(/(es|s|ed|ing)$/, '');
-    if (stem.length >= 3 && CORE_DICT_VI[stem]) return CORE_DICT_VI[stem];
+    const vmap = getVocabMap();
+    if (vmap.has(clean)) return vmap.get(clean);
+    // Try morphological stems (plural / verb forms)
+    const stems = [
+      clean.replace(/ies$/, 'y'),
+      clean.replace(/ves$/, 'f'),
+      clean.replace(/es$/, ''),
+      clean.replace(/s$/, ''),
+      clean.replace(/ied$/, 'y'),
+      clean.replace(/ed$/, ''),
+      clean.replace(/ing$/, ''),
+      clean.replace(/ing$/, 'e')
+    ];
+    for (const st of stems) {
+      if (st.length < 3 || st === clean) continue;
+      if (EXTRA_COMMON_VI[st]) return EXTRA_COMMON_VI[st];
+      if (CORE_DICT_VI[st]) return CORE_DICT_VI[st];
+      if (vmap.has(st)) return vmap.get(st);
+    }
     return '';
   }
 
-  function translateSegment(segment, wordObj) {
+  // Strict pure-Vietnamese phrase translator: ONLY returns a translation if 100% pure Vietnamese (NEVER half-EN/half-VI!)
+  function translateSegmentStrict(segment, wordObj) {
     const s = String(segment || '').trim();
     if (!s) return '';
-    const tokens = s.split(/\s+/);
-    // If single word, match keyword or dict
-    if (tokens.length === 1) {
-      return lookupWordVi(tokens[0], wordObj) || s;
+    const tokens = s.split(/\s+/).filter(Boolean);
+    if (tokens.length > 4) return ''; // Full sentences must use real exVi or live translation API!
+    const mapped = [];
+    for (const t of tokens) {
+      const vi = lookupWordVi(t, wordObj);
+      if (!vi) return ''; // Abort immediately if ANY word is untranslated -> zero mixed EN/VI!
+      if (vi !== '(mạo từ xác định)') mapped.push({ raw: t, vi });
     }
-    // Check if the segment matches keyword + modifier (e.g. "public transport", "busy crosswalk")
-    const mapped = tokens
-      .map((t) => ({ raw: t, vi: lookupWordVi(t, wordObj) }))
-      .filter((x) => x.vi && x.vi !== '(mạo từ xác định)');
-    if (mapped.length === tokens.length) {
-      // English Adj + Noun -> Vietnamese Noun + Adj (2 words)
-      if (tokens.length === 2 && wordObj && tokens[1].toLowerCase().startsWith(String(wordObj.word || '').toLowerCase())) {
-        return `${mapped[1].vi} ${mapped[0].vi}`;
-      }
-      return mapped.map((x) => x.vi).join(' ');
+    if (!mapped.length) return '';
+    if (mapped.length === 2 && wordObj && tokens[tokens.length - 1].toLowerCase().startsWith(String(wordObj.word || '').toLowerCase())) {
+      return `${mapped[1].vi} ${mapped[0].vi}`;
     }
-    // Replace known keyword inside phrase
-    if (wordObj && wordObj.word && (wordObj.meaning || wordObj.vi)) {
-      const kwVi = String(wordObj.meaning || wordObj.vi).split(/[;,(]/)[0].trim();
-      const replaced = tokens.map((t) => {
-        const v = lookupWordVi(t, wordObj);
-        if (v === '(mạo từ xác định)') return '';
-        return v || t;
-      }).filter(Boolean).join(' ');
-      if (replaced.toLowerCase() !== s.toLowerCase()) return replaced;
-      return `${kwVi} (${s})`;
-    }
-    return s;
+    return mapped.map((x) => x.vi).join(' ');
   }
 
   function translatePhraseVi(phrase, wordObj) {
@@ -186,25 +224,65 @@
     const ffHit = FORUMFLASH_COLLOCS.find((x) => x.en.toLowerCase() === clean.toLowerCase());
     if (ffHit) return ffHit.vi;
 
-    // 2. Match verb/preposition phrase patterns
-    for (const [rx, fn] of PHRASE_PREFIX_PATTERNS) {
-      const m = clean.match(rx);
-      if (m && m[1]) {
-        const restVi = translateSegment(m[1], wordObj);
-        return fn(m[0], restVi);
+    // 2. Only apply prefix templates for short 2–5 word collocations (never full sentences!)
+    const wordCount = clean.split(/\s+/).length;
+    if (wordCount <= 5 && !/[.!?]$/.test(clean)) {
+      for (const [rx, fn] of PHRASE_PREFIX_PATTERNS) {
+        const m = clean.match(rx);
+        if (m && m[1]) {
+          const restVi = translateSegmentStrict(m[1], wordObj);
+          if (restVi) return fn(m[0], restVi);
+        }
       }
+      const strictSeg = translateSegmentStrict(clean, wordObj);
+      if (strictSeg) return strictSeg;
     }
 
-    // 3. Fallback: translate word-by-word cleanly
-    const segVi = translateSegment(clean, wordObj);
-    if (segVi && segVi.toLowerCase() !== clean.toLowerCase()) return segVi;
-    if (wordObj && (wordObj.meaning || wordObj.vi)) {
-      return `${String(wordObj.meaning || wordObj.vi).trim()} (cụm: ${clean})`;
-    }
+    // 3. Check cached live pure-Vietnamese translation in localStorage
+    try {
+      const cache = JSON.parse(localStorage.getItem('lucas_v54_vi_cache') || '{}');
+      if (cache[clean]) return cache[clean];
+    } catch {}
+
+    // 4. Return empty string so we trigger async live pure-Vietnamese translation instead of mixed EN/VI
     return '';
   }
 
+  async function fetchPureVietnamese(text) {
+    const clean = String(text || '').replace(/\s+/g, ' ').trim();
+    if (!clean || clean.length < 3) return '';
+    try {
+      const cache = JSON.parse(localStorage.getItem('lucas_v54_vi_cache') || '{}');
+      if (cache[clean]) return cache[clean];
+    } catch {}
+
+    let translated = '';
+    try {
+      const url = `https://translate.googleapis.com/translate_a/single?client=gtx&sl=en&tl=vi&dt=t&q=${encodeURIComponent(clean)}`;
+      const res = await fetch(url);
+      if (res.ok) {
+        const data = await res.json();
+        if (Array.isArray(data) && Array.isArray(data[0])) {
+          translated = data[0].map((seg) => (Array.isArray(seg) ? seg[0] : '')).join('').trim();
+        }
+      }
+    } catch {}
+
+    if (translated && translated.toLowerCase() !== clean.toLowerCase()) {
+      try {
+        const cache = JSON.parse(localStorage.getItem('lucas_v54_vi_cache') || '{}');
+        const keys = Object.keys(cache);
+        if (keys.length > 600) delete cache[keys[0]];
+        cache[clean] = translated;
+        localStorage.setItem('lucas_v54_vi_cache', JSON.stringify(cache));
+      } catch {}
+    }
+    return translated;
+  }
+
   window.v53TranslatePhrase = translatePhraseVi;
+  window.v54FetchPureVi = fetchPureVietnamese;
+  window.v54LookupWordVi = lookupWordVi;
 
   /* ========================================================================
      2. FORUMFLASH (HUY FORUM) + AIO COLLOCATIONS & CONFUSABLE PAIRS DATA
@@ -266,15 +344,33 @@
       previewEl.parentNode.insertBefore(strip, previewEl.nextSibling);
     }
 
+    let lastAsyncTarget = '';
     const renderChips = () => {
       const w = window.__activeDeepWord || null;
       const target = String(window.__activeDeepTarget || previewEl.textContent || '').replace(/[•_]+/g, ' ').replace(/\s+/g, ' ').trim();
       const stage = window.__activeDeepStage || 1;
 
-      // Also fix any leftover "Cụm từ của ..." placeholder in meanEl
-      if (stage >= 2 && meanEl.textContent && /Cụm từ của "/.test(meanEl.textContent)) {
-        const translated = translatePhraseVi(target, w);
-        if (translated) meanEl.textContent = `🇻🇳 ${translated}`;
+      // For stage 2 or 3, ensure pure Vietnamese full translation (never mixed EN/VI!)
+      if (stage >= 2 && target && /[a-zA-Z]{2,}/.test(target)) {
+        const curText = meanEl.textContent || '';
+        const needsLive = (!w || !w.exVi || stage === 2) && (
+          /Cụm từ của "|Nghĩa từ khóa "|Cụm từ:/.test(curText) || !curText.trim()
+        );
+        if (needsLive) {
+          const strictVi = translatePhraseVi(target, w);
+          if (strictVi) {
+            meanEl.textContent = `🇻🇳 ${strictVi}`;
+          } else if (lastAsyncTarget !== target) {
+            lastAsyncTarget = target;
+            const reqTarget = target;
+            fetchPureVietnamese(reqTarget).then((pureVi) => {
+              const nowTarget = String(window.__activeDeepTarget || '').replace(/\s+/g, ' ').trim();
+              if (pureVi && nowTarget === reqTarget) {
+                meanEl.textContent = `🇻🇳 ${pureVi}`;
+              }
+            });
+          }
+        }
       }
 
       const words = target.split(/\s+/).filter((t) => /[a-zA-Z]/.test(t));
@@ -284,11 +380,11 @@
       }
 
       strip.innerHTML = words.slice(0, 10).map((tok) => {
-        const vi = lookupWordVi(tok, w) || 'bấm nghe';
+        const vi = lookupWordVi(tok, w);
         return `
           <button type="button" class="v53-chip" data-v53-say="${esc(tok)}" title="Bấm nghe phát âm HD từ '${esc(tok)}'">
             <span class="v53-chip-en">${esc(tok)} <span style="font-size:10px;opacity:.7">🔊</span></span>
-            <span class="v53-chip-vi">${esc(vi)}</span>
+            ${vi ? `<span class="v53-chip-vi">${esc(vi)}</span>` : ''}
           </button>
         `;
       }).join('');

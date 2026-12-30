@@ -1,0 +1,123 @@
+/* ==========================================================================
+   Lucas Band 8.0 — Upgrade v54: AIO English Separated Skill Views & ForumFlash Cards
+   - Dedicated Segmented Sub-View Bar for Listening, Reading, Writing, Speaking
+   - Clean 1-screen = 1-purpose separation (no vertical stacking clutter!)
+   - Interactive Dictation, Scanning 60s, Band 5.5->8.0 Upgrade & Part 2 Simulator
+   ========================================================================== */
+
+[data-v54-hidden="1"] {
+  display: none !important;
+}
+
+.v54-subbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  padding: 6px;
+  margin-bottom: 14px;
+  border-radius: 18px;
+  background: var(--surface-muted);
+  border: 1px solid var(--border-subtle);
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.04);
+}
+
+.v54-subtab {
+  flex: 1 1 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 8px 12px;
+  border-radius: 13px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--text-secondary);
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.16s ease;
+  white-space: nowrap;
+}
+.v54-subtab:hover {
+  color: var(--text-primary);
+}
+.v54-subtab.active {
+  background: var(--surface-card);
+  color: var(--accent, #0E5A54);
+  border-color: var(--border-subtle);
+  box-shadow: 0 2px 8px -3px rgba(14, 90, 84, 0.22), 0 1px 0 var(--border-subtle);
+}
+
+.v54-panel {
+  border-radius: 22px;
+  padding: 18px 20px;
+  border: 1px solid var(--border-subtle);
+  background: var(--surface-card);
+  box-shadow: var(--v50-card-shadow), var(--v50-rim);
+}
+
+.v54-input {
+  width: 100%;
+  padding: 11px 14px;
+  border-radius: 14px;
+  border: 1.5px solid var(--border-strong);
+  background: var(--surface-muted);
+  color: var(--text-primary);
+  font-size: 13.5px;
+  outline: none;
+  transition: border-color 0.16s ease, box-shadow 0.16s ease;
+}
+.v54-input:focus {
+  border-color: var(--accent, #0E5A54);
+  box-shadow: 0 0 0 3px rgba(14, 90, 84, 0.16);
+}
+
+.v54-upgrade-pair {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 8px;
+  margin-top: 8px;
+}
+@media (min-width: 640px) {
+  .v54-upgrade-pair {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+.v54-band-box {
+  padding: 11px 13px;
+  border-radius: 14px;
+  border: 1px solid var(--border-subtle);
+  font-size: 12.5px;
+  line-height: 1.5;
+}
+.v54-band-box.low {
+  background: rgba(185, 28, 28, 0.06);
+  border-color: rgba(185, 28, 28, 0.22);
+}
+.v54-band-box.high {
+  background: rgba(14, 90, 84, 0.08);
+  border-color: rgba(14, 90, 84, 0.28);
+}
+
+/* ForumFlash Active-Recall Flip Card */
+.v54-flip-box {
+  padding: 20px;
+  border-radius: 20px;
+  border: 1.5px solid var(--border-strong);
+  background: linear-gradient(145deg, var(--surface-card), var(--surface-muted));
+  text-align: center;
+  cursor: pointer;
+  min-height: 190px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  box-shadow: 0 10px 26px -14px rgba(14, 90, 84, 0.24);
+  transition: transform 0.16s ease, border-color 0.16s ease;
+}
+.v54-flip-box:hover {
+  border-color: var(--accent, #0E5A54);
+  transform: translateY(-2px);
+}
