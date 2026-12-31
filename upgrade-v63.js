@@ -102,21 +102,27 @@
     liveObs.observe(liveEl, { childList: true, subtree: true });
 
     if (resBox) {
+      let lastNoteSig = '';
       const renderPostAnswerNote = () => {
         const isShown = !resBox.classList.contains('hidden');
+        const w = window.__activeDeepWord;
+        const sig = isShown && w ? `${w.word}|${w.exVi || ''}` : 'hidden';
+        if (sig === lastNoteSig) return;
+        lastNoteSig = sig;
+
         let note = document.getElementById('v64-deep-post-note');
-        if (!isShown) {
-          if (note) note.remove();
+        if (!isShown || !w) {
+          if (note) note.style.display = 'none';
           return;
         }
-        const w = window.__activeDeepWord;
-        if (!w) return;
-        if (!note) {
+        if (!note && resBox.parentNode) {
           note = document.createElement('div');
           note.id = 'v64-deep-post-note';
           note.style.cssText = 'margin-top:10px;padding:11px 14px;border-radius:12px;background:rgba(14,90,84,0.07);border:1px solid rgba(14,90,84,0.22);font-size:12.5px;line-height:1.58;text-align:left;';
-          resBox.appendChild(note);
+          resBox.parentNode.insertBefore(note, resBox.nextSibling);
         }
+        if (!note) return;
+        note.style.display = 'block';
         const escHtml = (s) => String(s || '').replace(/[&<>"']/g, (m) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
         const parts = [];
         if (w.meaning) parts.push(`<div>🇻🇳 <strong>Từ gốc:</strong> <b>${escHtml(w.word)}</b> ${w.ipa ? `(${escHtml(w.ipa)})` : ''} — ${escHtml(w.meaning)}</div>`);
@@ -139,7 +145,7 @@
         }
         renderPostAnswerNote();
       });
-      resObs.observe(resBox, { attributes: true, childList: true, subtree: true });
+      resObs.observe(resBox, { attributes: true, attributeFilter: ['class'], childList: true });
     }
     updateTelemetry();
   }
