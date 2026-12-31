@@ -1600,33 +1600,33 @@
                     <span id="fcRegBadge" class="font-mono text-[10px] font-bold px-2 py-0.5 rounded bg-emerald-50 text-emerald-800 dark:bg-emerald-900/40 dark:text-emerald-200">🎓 Academic</span>
                     <span id="fcTopicBadge" class="text-[10px] font-medium px-2 py-0.5 rounded surface-muted text-muted">Education</span>
                   </div>
-                  <div class="flex items-center gap-1.5">
-                    <button id="fcStarBtn" type="button" title="Lưu vào Sổ tay từ hay sai (phím S)" aria-label="Đánh dấu sao" class="px-1.5 py-0.5 rounded surface-muted text-sm leading-none hover:opacity-80">☆</button>
-                    <span id="fcStatusBadge" class="font-mono text-[10px] font-semibold px-2 py-0.5 rounded surface-muted text-muted">Mới</span>
+                  <div class="flex items-center gap-1.5 shrink-0">
+                    <button id="fcStarBtn" type="button" title="Lưu vào Sổ tay từ hay sai (phím S)" aria-label="Đánh dấu sao" class="px-1.5 py-0.5 rounded surface-muted text-sm leading-none hover:opacity-80 shrink-0">☆</button>
+                    <span id="fcStatusBadge" class="font-mono text-[10px] font-semibold px-2 py-0.5 rounded surface-muted text-muted whitespace-nowrap shrink-0">Mới</span>
                   </div>
                 </div>
-                <div class="text-center my-6">
+                <div class="text-center my-5">
                   <div id="fcWord" class="font-serif text-4xl sm:text-5xl font-bold tracking-tight">ubiquitous</div>
                   <div id="fcIpa" class="font-mono text-xs text-muted mt-2">/juːˈbɪkwɪtəs/ · (adj)</div>
-                  <div class="mt-4 flex items-center justify-center gap-2">
-                    <button id="fcSpeakUkBtn" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md surface-muted hover:opacity-80 text-xs font-semibold">
+                  <div class="mt-4 flex flex-wrap items-center justify-center gap-2">
+                    <button id="fcSpeakUkBtn" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md surface-muted hover:opacity-80 text-xs font-semibold whitespace-nowrap">
                       <i data-lucide="volume-2" class="w-3.5 h-3.5 text-teal-600"></i> UK
                     </button>
-                    <button id="fcSpeakUsBtn" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md surface-muted hover:opacity-80 text-xs font-semibold">
+                    <button id="fcSpeakUsBtn" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md surface-muted hover:opacity-80 text-xs font-semibold whitespace-nowrap">
                       <i data-lucide="volume-2" class="w-3.5 h-3.5 text-terra-500"></i> US
                     </button>
-                    <button id="fcSpeakExBtn" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-teal-50 text-teal-800 border border-teal-200 dark:bg-teal-900/40 dark:text-teal-200 dark:border-teal-700 hover:opacity-85 text-xs font-semibold">
+                    <button id="fcSpeakExBtn" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-teal-50 text-teal-800 border border-teal-200 dark:bg-teal-900/40 dark:text-teal-200 dark:border-teal-700 hover:opacity-85 text-xs font-semibold whitespace-nowrap">
                       <i data-lucide="message-square-quote" class="w-3.5 h-3.5"></i> Nghe trong câu
                     </button>
-                  <button id="fcMicCheckBtn" type="button" title="Bấm và đọc to từ này để máy kiểm tra phát âm chuẩn chưa" class="px-2.5 py-1 rounded-md bg-amber-100 text-amber-900 dark:bg-amber-900/40 dark:text-amber-200 text-[11px] font-semibold hover:opacity-85 transition">
-                    🎤 Đọc thử
-                  </button>
-                    <button id="fcHandsFreeBtn" type="button" title="Tự động đọc từ → câu ví dụ → chuyển thẻ tiếp theo" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-amber-50 text-amber-900 border border-amber-200 dark:bg-amber-900/30 dark:text-amber-200 dark:border-amber-700 hover:opacity-85 text-xs font-semibold">
+                    <button id="fcMicCheckBtn" type="button" title="Bấm và đọc to từ này để máy kiểm tra phát âm chuẩn chưa" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-md bg-amber-100 text-amber-900 dark:bg-amber-900/40 dark:text-amber-200 text-xs font-semibold hover:opacity-85 transition whitespace-nowrap">
+                      🎤 Đọc thử
+                    </button>
+                    <button id="fcHandsFreeBtn" type="button" title="Tự động đọc từ → câu ví dụ → chuyển thẻ tiếp theo" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-amber-50 text-amber-900 border border-amber-200 dark:bg-amber-900/30 dark:text-amber-200 dark:border-amber-700 hover:opacity-85 text-xs font-semibold whitespace-nowrap">
                       <i data-lucide="headphones" class="w-3.5 h-3.5"></i> <span>Tự đọc rảnh tay</span>
                     </button>
-                  <button id="fcAutoReadToggle" type="button" title="Tự động phát âm giọng chuẩn mỗi khi chuyển sang thẻ mới" class="px-2.5 py-1 rounded-md surface-muted text-[11px] font-semibold hover:opacity-85 transition">
-                    🔈 Tự đọc: Tắt
-                  </button>
+                    <button id="fcAutoReadToggle" type="button" title="Tự động phát âm giọng chuẩn mỗi khi chuyển sang thẻ mới" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-md surface-muted text-xs font-semibold hover:opacity-85 transition whitespace-nowrap">
+                      🔈 Tự đọc: Tắt
+                    </button>
                   </div>
                 <div id="fcMicStatusBox" class="hidden mt-2 px-3 py-2 rounded-xl border text-xs font-medium text-center transition"></div>
                 </div>
@@ -4514,7 +4514,9 @@ Ultimately, short-form videos are not inherently harmful, but intentional bounda
       if (window.__vocabFilterCache && window.__vocabFilterCache.key === cacheKey) return window.__vocabFilterCache.list;
       const now = Date.now();
       const filtered = allV.filter(w => {
-        if (phrasesOnly && !String(w.word || '').trim().includes(' ')) return false;
+        const wStr = String(w.word || '').trim();
+        const isSingleWord = wStr.length > 0 && !wStr.includes(' ');
+        if (phrasesOnly && typ !== 'Word' && !wStr.includes(' ')) return false;
         if (band !== 'all') {
           if (band === '0-3.5' && w.band !== '0-3.5') return false;
           else if (band === '3.5-4.5' && w.band !== '3.5-4.5') return false;
@@ -4524,11 +4526,17 @@ Ultimately, short-form videos are not inherently harmful, but intentional bounda
           else if (band === '7.5' && !['7.5','7.0-7.5'].includes(w.band)) return false;
           else if (band === '8.0' && w.band !== '8.0') return false;
         }
-        if (typ !== 'all' && (w.type || 'Word') !== typ) return false;
+        if (typ !== 'all') {
+          if (typ === 'Word') {
+            if (!isSingleWord) return false;
+          } else if ((w.type || 'Word') !== typ) {
+            return false;
+          }
+        }
         if (pos !== 'all' && (w.pos || 'n') !== pos) return false;
         if (reg !== 'all' && (w.reg || 'core') !== reg) return false;
         if (topic !== 'all' && w.topic !== topic) return false;
-        if (q && !w.word.toLowerCase().includes(q) && !w.meaning.toLowerCase().includes(q) && !(w.syn || '').toLowerCase().includes(q) && !(w.tip || '').toLowerCase().includes(q)) return false;
+        if (q && !wStr.toLowerCase().includes(q) && !String(w.meaning || '').toLowerCase().includes(q) && !(w.syn || '').toLowerCase().includes(q) && !(w.tip || '').toLowerCase().includes(q)) return false;
         if (dueOnly) {
           const rec = state.srs[w.id];
           if (rec && rec.due > now) return false;
@@ -5229,7 +5237,45 @@ Ultimately, short-form videos are not inherently harmful, but intentional bounda
       renderVocab();
     }
 
+    function syncBandIsolationUi() {
+      const band = (document.getElementById('filterBand') || {}).value || 'all';
+      const isBeginnerTrack = (band === '0-3.5' || band === '3.5-4.5');
+      const vocabTab = document.getElementById('tab-vocab');
+      if (!vocabTab) return;
+
+      const advIds = ['v52-pos-vault', 'v53-forumflash-vault', 'v55-ngocbach-vocab', 'v56-annotated-vocab', 'v58-nb-colloc-drill'];
+      advIds.forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.style.display = isBeginnerTrack ? 'none' : '';
+      });
+      vocabTab.querySelectorAll('.v43-box, [id^="v43-"], [id^="v44-"], [id^="v45-"]').forEach(el => {
+        if (el.closest('#vocab-flashcard-view, #vocab-deep-view, #vocab-quiz-view, #vocab-typing-view, #vocab-list-view')) return;
+        el.style.display = isBeginnerTrack ? 'none' : '';
+      });
+
+      let banner = document.getElementById('v60-band-lock-banner');
+      if (isBeginnerTrack) {
+        if (!banner) {
+          banner = document.createElement('div');
+          banner.id = 'v60-band-lock-banner';
+          banner.className = 'flex flex-wrap items-center justify-between gap-2 px-3.5 py-2.5 rounded-xl bg-emerald-50 dark:bg-emerald-900/30 border border-emerald-200 dark:border-emerald-700 text-xs text-emerald-900 dark:text-emerald-100';
+          const fcWrap = document.getElementById('vocab-flashcard-view');
+          if (fcWrap && fcWrap.parentNode) fcWrap.parentNode.insertBefore(banner, fcWrap);
+        }
+        const label = band === '0-3.5' ? 'Giáo trình Mất gốc 0.0 → 3.5' : 'Giáo trình Cầu nối 3.5 → 4.5';
+        banner.innerHTML = `<span>🌱 <strong>Đang học riêng ${label}</strong> — đã tự động tách riêng &amp; ẩn toàn bộ kho từ Band 7.0–8.5 để không bị lẫn từ.</span><button type="button" id="v60-unlock-band" class="px-2.5 py-1 rounded-lg bg-white/80 dark:bg-black/30 border border-emerald-300 dark:border-emerald-600 font-bold text-[11px] hover:opacity-85">Mở lại tất cả Band</button>`;
+        const uBtn = banner.querySelector('#v60-unlock-band');
+        if (uBtn) uBtn.onclick = () => {
+          const fb = document.getElementById('filterBand');
+          if (fb) { fb.value = 'all'; fb.dispatchEvent(new Event('change')); }
+        };
+      } else if (banner) {
+        banner.remove();
+      }
+    }
+
     function renderVocab() {
+      syncBandIsolationUi();
       const list = getFilteredVocab();
       document.getElementById('vocabCountLabel').textContent = `${list.length} từ`;
       if (state.vMode === 'wordbook') { if (typeof window.__renderAioWordbook === 'function') window.__renderAioWordbook(list); }
@@ -5251,10 +5297,16 @@ Ultimately, short-form videos are not inherently harmful, but intentional bounda
 
     function renderFlashcard(list) {
       if (!list.length) {
+        const curBand = (document.getElementById('filterBand') || {}).value || 'all';
         document.getElementById('fcProgressText').textContent = '0 từ khớp bộ lọc';
-        document.getElementById('fcWord').textContent = 'Hoàn thành!';
-        document.getElementById('fcIpa').textContent = 'Bỏ lọc "Đến hạn ôn" để xem lại.';
-        document.getElementById('fcMeaning').textContent = 'Bạn đã ôn xong tất cả!';
+        document.getElementById('fcBandBadge').textContent = curBand === 'all' ? 'Bộ lọc trống' : `Band ${curBand}`;
+        ['fcPosBadge', 'fcGramBadge', 'fcRegBadge', 'fcTopicBadge'].forEach(id => {
+          const el = document.getElementById(id);
+          if (el) el.textContent = '';
+        });
+        document.getElementById('fcWord').textContent = 'Không có từ khớp bộ lọc';
+        document.getElementById('fcIpa').textContent = 'Bỏ bớt bộ lọc (như "Đến hạn ôn" hoặc "Chỉ Cụm từ") để xem lại danh sách.';
+        document.getElementById('fcMeaning').textContent = 'Hãy điều chỉnh bộ lọc phía trên!';
         return;
       }
       if (!window.__v37SmartSkipDone && currentCardIdx === 0 && list.length > 1) {
@@ -6126,10 +6178,20 @@ Ultimately, short-form videos are not inherently harmful, but intentional bounda
           __vocabSearchTimer = setTimeout(() => { currentCardIdx = 0; tablePage = 0; renderVocab(); }, 160);
         });
       }
-      ['filterBand', 'filterType', 'filterPos', 'filterReg', 'filterTopic', 'filterDueOnly'].forEach(id => {
+      ['filterBand', 'filterType', 'filterPos', 'filterReg', 'filterTopic', 'filterDueOnly', 'filterPhrasesOnly'].forEach(id => {
         const el = document.getElementById(id);
         if (!el) return;
-        el.addEventListener('change', () => { currentCardIdx = 0; tablePage = 0; renderVocab(); });
+        el.addEventListener('change', () => {
+          if (id === 'filterType' && el.value === 'Word') {
+            const fp = document.getElementById('filterPhrasesOnly');
+            if (fp) fp.checked = false;
+          }
+          if (id === 'filterPhrasesOnly' && el.checked) {
+            const ft = document.getElementById('filterType');
+            if (ft && ft.value === 'Word') ft.value = 'all';
+          }
+          currentCardIdx = 0; tablePage = 0; renderVocab();
+        });
       });
       const tpBtn = document.getElementById('tablePrevBtn');
       const tnBtn = document.getElementById('tableNextBtn');
@@ -6145,6 +6207,7 @@ Ultimately, short-form videos are not inherently harmful, but intentional bounda
           const frEl = document.getElementById('filterReg'); if (frEl) frEl.value = 'all';
           document.getElementById('filterTopic').value = 'all';
           document.getElementById('filterDueOnly').checked = false;
+          const phrEl = document.getElementById('filterPhrasesOnly'); if (phrEl) phrEl.checked = false;
           window.__onlyStarred = (p === 'starred');
           if (p === 'zero') document.getElementById('filterBand').value = '0-3.5';
           else if (p === 'bridge') document.getElementById('filterBand').value = '3.5-4.5';

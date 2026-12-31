@@ -1,4 +1,4 @@
-const CACHE = 'lucas-band-v60';
+const CACHE = 'lucas-band-v61';
 const CORE_ASSETS = [
   './',
   './index.html',
