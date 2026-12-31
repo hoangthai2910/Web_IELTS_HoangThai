@@ -14,8 +14,9 @@
   const LS_GRAIN = 'lucas_v50_grain';
 
   const EXTRA_THEMES = [
-    { id: 'sage',  name: 'Botanical Sage', sub: 'Xanh dịu · Chống mỏi', dark: false, bg: 'linear-gradient(135deg,#EEF2EB 45%,#1E6B52 45%)' },
-    { id: 'royal', name: 'Oxford Royal',   sub: 'Xanh đêm · Vàng sâm',  dark: true,  bg: 'linear-gradient(135deg,#0B1020 45%,#60A5FA 45%)' }
+    { id: 'sage',   name: 'Botanical Sage', sub: 'Xanh dịu · Chống mỏi', dark: false, bg: 'linear-gradient(135deg,#EEF2EB 45%,#1E6B52 45%)' },
+    { id: 'royal',  name: 'Oxford Royal',   sub: 'Xanh đêm · Vàng sâm',  dark: true,  bg: 'linear-gradient(135deg,#0B1020 45%,#60A5FA 45%)' },
+    { id: 'kindle', name: 'Kindle Paper',   sub: 'Giấy E-Ink · Êm mắt',  dark: false, bg: 'linear-gradient(135deg,#EFECE4 45%,#3A544B 45%)' }
   ];
 
   const SCALES = [

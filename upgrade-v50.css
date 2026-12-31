@@ -78,6 +78,29 @@ html[data-lucas-theme="royal"] {
   --v50-glow-rgb: 96, 165, 250;
 }
 
+/* 7th Theme: Kindle Paperwhite E-Ink Warm Matte Paper */
+html[data-lucas-theme="kindle"] {
+  color-scheme: light;
+  --surface-bg: #EFECE4;
+  --surface-card: #F6F3EC;
+  --surface-muted: #E5E0D4;
+  --border-subtle: #D5CFC1;
+  --border-strong: #BCB4A2;
+  --text-primary: #1F1E1B;
+  --text-secondary: #5A564D;
+  --accent: #3A544B;
+  --accent-2: #526E64;
+  --gold: #A67B37;
+  --ring-accent: rgba(58, 84, 75, 0.22);
+  --v49-glass: rgba(246, 243, 236, 0.92);
+  --v49-aura-1: rgba(120, 110, 92, 0.05);
+  --v49-aura-2: rgba(166, 123, 55, 0.045);
+  --v50-glow-rgb: 58, 84, 75;
+}
+html[data-lucas-theme="kindle"] body::after {
+  opacity: 0.14 !important;
+}
+
 html[data-lucas-theme="sunset"] {
   --v50-glow-rgb: 154, 74, 24;
 }
