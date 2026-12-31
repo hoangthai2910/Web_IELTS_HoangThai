@@ -27,26 +27,57 @@
 
   const IS_ANDROID_TABLET = /android|honor|huawei|harmony|magicos|pad/i.test(navigator.userAgent || '');
 
-  // Pre-unlocked reusable Audio element so Honor Pad 2 / Android never blocks MP3 fallback with NotAllowedError
+  function sanitizeTtsText(raw) {
+    return String(raw || '')
+      .replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/gu, ' ')
+      .replace(/[“”„‟]/g, '"')
+      .replace(/[‘’‚‛]/g, "'")
+      .replace(/\s*[→↔•·|]\s*/g, ', ')
+      .replace(/\([^)]*\)/g, ' ')
+      .replace(/\bsb\b/gi, 'someone')
+      .replace(/\bsth\b/gi, 'something')
+      .replace(/\s*\/\s*/g, ' or ')
+      .replace(/\s+/g, ' ')
+      .trim();
+  }
+
+  // Pre-unlocked reusable Audio element so Honor Pad 2 / Android / iOS never blocks MP3 fallback
   let sharedAudioEl = null;
   function getSharedAudio() {
     if (!sharedAudioEl) {
       sharedAudioEl = new Audio();
       sharedAudioEl.preload = 'auto';
+      sharedAudioEl.crossOrigin = 'anonymous';
     }
     return sharedAudioEl;
   }
 
   function playOnlineTtsMp3(text, accent = 'en-GB', rate = 0.92, onDone = null) {
-    const clean = String(text || '').replace(/\s+/g, ' ').trim();
+    const clean = sanitizeTtsText(text);
     if (!clean) { if (onDone) onDone(); return; }
+    // Always stop browser TTS before starting MP3 so two voices NEVER overlap/crackle
+    if ('speechSynthesis' in window) {
+      try { window.speechSynthesis.cancel(); } catch {}
+    }
     const tl = String(accent || 'en-GB').toLowerCase().includes('us') ? 'en-US' : 'en-GB';
     const q = encodeURIComponent(clean.slice(0, 190));
     const url = `https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl=${tl}&q=${q}`;
     const audio = getSharedAudio();
-    try { audio.pause(); } catch {}
+    try { audio.pause(); audio.currentTime = 0; } catch {}
     audio.src = url;
-    try { audio.playbackRate = Math.min(1.25, Math.max(0.68, Number(rate) || 0.92)); } catch {}
+    audio.volume = 0.92;
+    try {
+      audio.preservesPitch = true;
+      audio.mozPreservesPitch = true;
+      audio.webkitPreservesPitch = true;
+      // Keep MP3 playbackRate >= 0.82 so low-bitrate TTS streams never crackle or distort
+      audio.playbackRate = Math.min(1.15, Math.max(0.82, Number(rate) || 0.94));
+    } catch {}
+    audio.onplay = () => {
+      if ('speechSynthesis' in window) {
+        try { window.speechSynthesis.cancel(); } catch {}
+      }
+    };
     audio.onended = () => { if (typeof onDone === 'function') onDone(); };
     audio.onerror = () => { if (typeof onDone === 'function') onDone(); };
     const p = audio.play();
@@ -62,35 +93,35 @@
       const name = (v.name || '').toLowerCase();
       const lang = (v.lang || '').toLowerCase();
       let s = 0;
-      if (lang.startsWith(langPrefix)) s += 50;
+      if (lang.startsWith(langPrefix)) s += 55;
       else if (lang.startsWith(shortLang)) s += 20;
-      else return -100;
+      else return -200;
+      if (/espeak|compact|robot|eloquence|fred|albert|whisper|zarvox|trinoids|bells|boing|bubbles|cellos|bad news|good news|wobble|superstar/.test(name)) s -= 120;
       if (IS_ANDROID_TABLET) {
-        // Honor Pad 2 / Android tablets hang silently on non-local online voices! Prefer local voices.
         if (v.localService === true) s += 65;
-        else s -= 40;
+        else s -= 35;
         if (/google|english|en-gb|en-us/.test(name)) s += 25;
       } else {
-        if (/natural|neural|online \(natural\)/.test(name)) s += 60;
-        if (/google uk english|google us english|google australian/.test(name)) s += 52;
-        if (/enhanced|premium|siri|libby|ryan|sonia|aria|jenny|guy|daniel|samantha|karen|serena|martha/.test(name)) s += 42;
-        if (v.localService === false) s += 10;
+        if (/natural|neural|online \(natural\)/.test(name)) s += 70;
+        if (/google uk english|google us english|google australian/.test(name)) s += 56;
+        if (/enhanced|premium|siri|libby|ryan|sonia|aria|jenny|guy|daniel|samantha|karen|serena|martha|ava|allison|nicky/.test(name)) s += 46;
+        if (v.localService === false) s += 8;
       }
-      if (/espeak|compact|robot/.test(name)) s -= 25;
       return s;
     };
-    return [...voices].sort((a, b) => scoreVoice(b) - scoreVoice(a))[0] || null;
+    const ranked = [...voices].sort((a, b) => scoreVoice(b) - scoreVoice(a));
+    return ranked[0] && scoreVoice(ranked[0]) > -50 ? ranked[0] : null;
   }
 
   let speakRun = 0;
   const keepUtterances = [];
   function speakHD(text, accent = 'en-GB', rate = 0.92, onDone = null) {
-    const clean = String(text || '').replace(/\s+/g, ' ').trim();
+    const clean = sanitizeTtsText(text);
     if (!clean) { if (onDone) onDone(); return; }
     const myRun = ++speakRun;
 
-    // Stop any playing fallback MP3
-    if (sharedAudioEl) { try { sharedAudioEl.pause(); } catch {} }
+    // Stop any playing fallback MP3 immediately
+    if (sharedAudioEl) { try { sharedAudioEl.pause(); sharedAudioEl.currentTime = 0; } catch {} }
 
     if (!('speechSynthesis' in window)) {
       playOnlineTtsMp3(clean, accent, rate, onDone);
@@ -103,15 +134,16 @@
       if (window.speechSynthesis.paused) window.speechSynthesis.resume();
     } catch {}
 
-    const clauses = clean.length > 75
+    const clauses = clean.length > 95
       ? clean.split(/(?<=[,;:.!?])\s+/).filter(Boolean)
       : [clean];
 
     const bestVoice = pickBestVoice(accent);
     let idx = 0;
+    let fellBackToMp3 = false;
 
     const speakNext = () => {
-      if (myRun !== speakRun) return;
+      if (myRun !== speakRun || fellBackToMp3) return;
       if (idx >= clauses.length) {
         if (typeof onDone === 'function') onDone();
         return;
@@ -120,35 +152,41 @@
       const u = new SpeechSynthesisUtterance(part);
       u.lang = accent;
       if (bestVoice) u.voice = bestVoice;
-      u.rate = Math.min(1.25, Math.max(0.65, Number(rate) || 0.92));
+      u.rate = Math.min(1.2, Math.max(0.72, Number(rate) || 0.92));
       u.pitch = 1.0;
-      u.volume = 1.0;
+      u.volume = 0.92; // Avoid mobile speaker digital clipping/crackling
       keepUtterances.push(u);
       if (keepUtterances.length > 8) keepUtterances.shift();
 
       let started = false;
-      // Fast 750ms watchdog: if Honor Pad 2 / Android TTS stays silent, immediately play MP3 stream!
       const watchdog = setTimeout(() => {
-        if (myRun !== speakRun || started) return;
+        if (myRun !== speakRun || started || fellBackToMp3) return;
+        fellBackToMp3 = true;
         try { window.speechSynthesis.cancel(); } catch {}
         playOnlineTtsMp3(clean, accent, rate, onDone);
-      }, IS_ANDROID_TABLET ? 750 : 1200);
+      }, IS_ANDROID_TABLET ? 900 : 1400);
 
       u.onstart = () => {
+        if (myRun !== speakRun || fellBackToMp3) {
+          try { window.speechSynthesis.cancel(); } catch {}
+          return;
+        }
         started = true;
         clearTimeout(watchdog);
+        if (sharedAudioEl) { try { sharedAudioEl.pause(); } catch {} }
       };
       u.onend = () => {
         clearTimeout(watchdog);
-        if (myRun !== speakRun) return;
+        if (myRun !== speakRun || fellBackToMp3) return;
         if (idx < clauses.length) setTimeout(speakNext, 110);
         else if (typeof onDone === 'function') onDone();
       };
       u.onerror = (ev) => {
         clearTimeout(watchdog);
-        if (myRun !== speakRun) return;
+        if (myRun !== speakRun || fellBackToMp3) return;
         const err = ev && ev.error ? String(ev.error).toLowerCase() : '';
         if (err === 'canceled' || err === 'interrupted') return;
+        fellBackToMp3 = true;
         playOnlineTtsMp3(clean, accent, rate, onDone);
       };
       try {
@@ -156,15 +194,16 @@
         window.speechSynthesis.speak(u);
       } catch {
         clearTimeout(watchdog);
+        fellBackToMp3 = true;
         playOnlineTtsMp3(clean, accent, rate, onDone);
       }
     };
 
-    // Call synchronously inside user gesture when idle (prevents Android/Honor WebView gesture drop)
-    if (wasBusy) setTimeout(speakNext, 70);
+    if (wasBusy) setTimeout(speakNext, 80);
     else speakNext();
   }
   window.v52SpeakHD = speakHD;
+  window.speakHD = speakHD;
   window.v61PlayMp3Direct = playOnlineTtsMp3;
 
   /* ========================================================================

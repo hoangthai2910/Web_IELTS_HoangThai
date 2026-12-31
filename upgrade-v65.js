@@ -329,16 +329,17 @@
                 Đang có ${all.length} từ/cụm chờ tới mốc 5 phút
               </h3>
               <div class="v65-box" style="max-height:190px;overflow:auto">
-                ${all.slice(0, 8).map((x) => {
+                ${all.slice(0, 8).map((x, i) => {
                   const m = Math.max(1, Math.ceil((x.dueAt - Date.now()) / 60000));
-                  return `<div style="display:flex;justify-content:space-between;gap:8px;padding:4px 0;border-bottom:1px dashed var(--border-subtle)">
-                    <span><strong>${esc(x.word)}</strong> — ${esc(x.meaning)}</span>
+                  return `<div style="display:flex;justify-content:space-between;gap:8px;padding:5px 0;border-bottom:1px dashed var(--border-subtle)">
+                    <span><strong>#${i + 1}</strong> 🇻🇳 ${esc(x.meaning || x.exVi || 'Từ vừa học')} ${x.band ? `<span style="opacity:.7">(${esc(x.band)})</span>` : ''}</span>
                     <span style="white-space:nowrap;font-weight:800;color:var(--accent)">~${m}p nữa</span>
                   </div>`;
                 }).join('')}
               </div>
               <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:12px">
                 <button type="button" class="v52-vbtn pri" id="v65-rc-early">⚡ Ôn ngay bây giờ</button>
+                <button type="button" class="v52-vbtn" id="v65-rc-clear">🗑️ Xóa danh sách chờ</button>
                 <button type="button" class="v52-vbtn" id="v65-rc-close2">Để đủ 5 phút nhắc</button>
               </div>
             ` : `
@@ -346,7 +347,7 @@
                 Chưa có từ nào trong hàng đợi ôn 5 phút
               </h3>
               <div class="v65-box">
-                💡 Chỉ cần gõ đúng 100% một từ hoặc cụm trong <strong>Học sâu gõ câu</strong>, hệ thống sẽ tự động hẹn quay lại kiểm tra trí nhớ của bạn sau đúng <strong>5 phút</strong> (kèm nút bỏ qua nếu vẫn nhớ rõ)!
+                💡 Chỉ cần tự gõ đúng 100% một từ hoặc cụm trong <strong>Học sâu gõ câu</strong>, hệ thống sẽ tự động hẹn quay lại kiểm tra trí nhớ của bạn sau đúng <strong>5 phút</strong> (kèm nút bỏ qua nếu vẫn nhớ rõ)!
               </div>
             `}
           </div>
@@ -354,9 +355,11 @@
         const c1 = modal.querySelector('#v65-rc-close');
         const c2 = modal.querySelector('#v65-rc-close2');
         const earlyBtn = modal.querySelector('#v65-rc-early');
+        const clearBtn = modal.querySelector('#v65-rc-clear');
         if (c1) c1.onclick = () => modal.classList.remove('show');
         if (c2) c2.onclick = () => modal.classList.remove('show');
         if (earlyBtn) earlyBtn.onclick = () => { reviewNow = true; render(); };
+        if (clearBtn) clearBtn.onclick = () => { writeRecallQueue([]); render(); };
         modal.classList.add('show');
         updateRecallBadges();
         return;
@@ -529,12 +532,16 @@
     let combo = 0;
     let lastAwardedTarget = '';
 
+    const normStr = (s) => String(s || '').toLowerCase().replace(/[^a-z0-9\s']/g, ' ').replace(/\s+/g, ' ').trim();
+
     const obs = new MutationObserver(() => {
       const isShown = !resBox.classList.contains('hidden');
       if (!isShown) return;
       const target = String(window.__activeDeepTarget || '').trim();
+      const typed = inp ? String(inp.value || '').trim() : '';
       const txt = resBox.textContent || '';
-      if (/100%/.test(txt) && target && lastAwardedTarget !== target) {
+      const actuallyMatched = typed.length > 0 && normStr(typed) === normStr(target);
+      if (/100%/.test(txt) && target && actuallyMatched && lastAwardedTarget !== target) {
         lastAwardedTarget = target;
         combo += 1;
         const bonus = Math.min(25, combo * 5);

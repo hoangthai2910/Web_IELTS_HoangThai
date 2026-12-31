@@ -27,7 +27,7 @@
     if (!('serviceWorker' in navigator)) return;
     const banner = document.createElement('div');
     banner.id = 'lb30-update-banner';
-    banner.innerHTML = '<span>✨ Đã có bản Lucas Band 8.0 v66 (Sửa triệt để lỗi đơ khi bấm Kiểm tra · Mở ngay thẻ Ôn lại sau 5 phút nổi trên mọi màn hình · +42 từ bản xứ &amp; Mẹo nhớ nhanh cực đỉnh)!</span><button type="button" id="lb30-reload">Cập nhật ngay</button>';
+    banner.innerHTML = '<span>✨ Đã có bản Lucas Band 8.0 v67 (Sửa giọng rè · Chế độ Điện thoại / Tablet-PC riêng · Phòng Sửa Lỗi Writing gạch chân + bài chuẩn bấm xem lỗi · Sửa chuẩn hàng đợi Ôn 5p · +30 từ hay nhầm)!</span><button type="button" id="lb30-reload">Cập nhật ngay</button>';
     document.body.appendChild(banner);
     let waiting = null;
     banner.querySelector('#lb30-reload').onclick = () => {
