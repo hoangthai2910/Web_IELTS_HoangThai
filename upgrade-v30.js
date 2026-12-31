@@ -27,7 +27,7 @@
     if (!('serviceWorker' in navigator)) return;
     const banner = document.createElement('div');
     banner.id = 'lb30-update-banner';
-    banner.innerHTML = '<span>✨ Đã có bản Lucas Band 8.0 v62.1 (Sửa tiếng gõ phím cơ lạch cạch cực rõ trên cả bàn phím ảo Honor Pad 2, Samsung &amp; Windows)!</span><button type="button" id="lb30-reload">Cập nhật ngay</button>';
+    banner.innerHTML = '<span>✨ Đã có bản Lucas Band 8.0 v62.2 (Âm thanh phím cơ PBT lạch cạch tách-cạch y hệt AIO English — có âm Space &amp; Backspace riêng)!</span><button type="button" id="lb30-reload">Cập nhật ngay</button>';
     document.body.appendChild(banner);
     let waiting = null;
     banner.querySelector('#lb30-reload').onclick = () => {

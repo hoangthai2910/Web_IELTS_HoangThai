@@ -25,20 +25,78 @@
      1. WEB AUDIO MECHANICAL KEYSTROKE ("CẠCH CẠCH") + WORD-POP CHIME ENGINE
      ======================================================================== */
   let actx = null;
-  let noiseBuf = null;
+  let keyBuffers = null;
+  let spaceBuffer = null;
+  let backBuffer = null;
+
+  // Build authentic 3-layer mechanical PBT keycap "lạch cạch" buffers (0% beep, 100% tactile switch clack)
+  function buildMechanicalKeyBuffer(ctx, variant = 'normal') {
+    const sr = ctx.sampleRate;
+    const dur = variant === 'space' ? 0.055 : 0.042;
+    const len = Math.floor(sr * dur);
+    const buf = ctx.createBuffer(1, len, sr);
+    const ch = buf.getChannelData(0);
+
+    // Subtle per-key acoustic variation so fast typing feels like a real mechanical keyboard
+    const rand = (a, b) => a + Math.random() * (b - a);
+    const clickFreq = variant === 'space' ? 2400 : (variant === 'back' ? 3100 : rand(3400, 4300));
+    const clackFreq = variant === 'space' ? 920  : (variant === 'back' ? 1350 : rand(1450, 1950));
+    const thockFreq = variant === 'space' ? 155  : (variant === 'back' ? 210  : rand(220, 290));
+    const clackDelay = Math.floor(sr * (variant === 'space' ? 0.009 : 0.0065));
+    const thockDelay = Math.floor(sr * (variant === 'space' ? 0.013 : 0.010));
+
+    // Simple 1-pole resonant bandpass helper on white noise for organic plastic/PBT click
+    let lp1 = 0, lp2 = 0;
+    for (let i = 0; i < len; i++) {
+      const t = i / sr;
+      const white = Math.random() * 2 - 1;
+      lp1 += 0.35 * (white - lp1);
+      lp2 += 0.14 * (white - lp2);
+      const crispNoise = white - lp1;        // High-frequency snap
+      const midNoise = lp1 - lp2;            // Woody PBT hollow body
+
+      // Layer 1 (0ms): Tactile switch click ("tách")
+      const env1 = Math.exp(-t / 0.0022);
+      const s1 = (crispNoise * 0.72 + Math.sin(2 * Math.PI * clickFreq * t) * 0.28) * env1 * 0.85;
+
+      // Layer 2 (~6.5ms): Keycap plastic clack ("cạch")
+      let s2 = 0;
+      if (i >= clackDelay) {
+        const t2 = (i - clackDelay) / sr;
+        const env2 = Math.exp(-t2 / 0.0055);
+        s2 = (midNoise * 0.65 + Math.sin(2 * Math.PI * clackFreq * t2) * 0.35) * env2 * 0.95;
+      }
+
+      // Layer 3 (~10ms): Bottom-out plate thock (deeper on Space/Enter)
+      let s3 = 0;
+      if (i >= thockDelay) {
+        const t3 = (i - thockDelay) / sr;
+        const env3 = Math.exp(-t3 / (variant === 'space' ? 0.014 : 0.009));
+        const sweep = thockFreq * (1 + 0.8 * Math.exp(-t3 / 0.004));
+        s3 = Math.sin(2 * Math.PI * sweep * t3) * env3 * (variant === 'space' ? 0.62 : 0.38);
+      }
+
+      // Soft clip for punchy, clean tablet & laptop speaker playback
+      const mix = (s1 + s2 + s3) * 0.95;
+      ch[i] = Math.tanh(mix);
+    }
+    return buf;
+  }
+
   function getAudioCtx() {
     const AC = window.AudioContext || window.webkitAudioContext;
     if (!AC) return null;
     if (!actx) actx = new AC();
     if (actx.state === 'suspended') actx.resume().catch(() => {});
-    if (!noiseBuf && actx) {
-      // Pre-build a 25ms white-noise buffer for crisp mechanical switch snap
-      const len = Math.floor(actx.sampleRate * 0.025);
-      noiseBuf = actx.createBuffer(1, len, actx.sampleRate);
-      const data = noiseBuf.getChannelData(0);
-      for (let i = 0; i < len; i++) {
-        data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (len * 0.28));
-      }
+    if (!keyBuffers && actx) {
+      keyBuffers = [
+        buildMechanicalKeyBuffer(actx, 'normal'),
+        buildMechanicalKeyBuffer(actx, 'normal'),
+        buildMechanicalKeyBuffer(actx, 'normal'),
+        buildMechanicalKeyBuffer(actx, 'normal')
+      ];
+      spaceBuffer = buildMechanicalKeyBuffer(actx, 'space');
+      backBuffer = buildMechanicalKeyBuffer(actx, 'back');
     }
     return actx;
   }
@@ -55,47 +113,32 @@
   document.addEventListener('keydown', unlockAudioOnce, true);
 
   let lastClickTs = 0;
-  function playKeyClick(isSpaceOrEnter = false) {
+  let keyCycle = 0;
+  function playKeyClick(mode = false) {
     if (!sfxEnabled) return;
     const tMs = performance.now();
     if (tMs - lastClickTs < 24) return; // Dedupe keydown + input firing on same key
     lastClickTs = tMs;
     const ctx = getAudioCtx();
-    if (!ctx) return;
+    if (!ctx || !keyBuffers) return;
     try {
       if (ctx.state === 'suspended') ctx.resume().catch(() => {});
-      const now = ctx.currentTime;
-
-      // Layer 1: Crisp mechanical switch "tạch/cạch" high-pass noise transient
-      if (noiseBuf) {
-        const src = ctx.createBufferSource();
-        src.buffer = noiseBuf;
-        const hp = ctx.createBiquadFilter();
-        hp.type = 'bandpass';
-        hp.frequency.setValueAtTime(isSpaceOrEnter ? 1400 : (2200 + Math.random() * 600), now);
-        hp.Q.setValueAtTime(1.4, now);
-        const ng = ctx.createGain();
-        ng.gain.setValueAtTime(isSpaceOrEnter ? 0.45 : 0.38, now);
-        ng.gain.exponentialRampToValueAtTime(0.001, now + 0.024);
-        src.connect(hp);
-        hp.connect(ng);
-        ng.connect(ctx.destination);
-        src.start(now);
+      const src = ctx.createBufferSource();
+      if (mode === true || mode === 'space') {
+        src.buffer = spaceBuffer;
+        src.playbackRate.value = 0.96 + Math.random() * 0.08;
+      } else if (mode === 'back') {
+        src.buffer = backBuffer;
+        src.playbackRate.value = 0.95 + Math.random() * 0.1;
+      } else {
+        src.buffer = keyBuffers[keyCycle++ % keyBuffers.length];
+        src.playbackRate.value = 0.93 + Math.random() * 0.14;
       }
-
-      // Layer 2: Woody keycap bottom-out "cạch" thock body
-      const osc = ctx.createOscillator();
       const gain = ctx.createGain();
-      osc.type = 'triangle';
-      const baseFreq = isSpaceOrEnter ? 260 : (420 + Math.random() * 110);
-      osc.frequency.setValueAtTime(baseFreq, now);
-      osc.frequency.exponentialRampToValueAtTime(110, now + 0.036);
-      gain.gain.setValueAtTime(isSpaceOrEnter ? 0.32 : 0.25, now);
-      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.04);
-      osc.connect(gain);
+      gain.gain.value = (mode === true || mode === 'space') ? 0.95 : 0.82;
+      src.connect(gain);
       gain.connect(ctx.destination);
-      osc.start(now);
-      osc.stop(now + 0.042);
+      src.start(ctx.currentTime);
     } catch {}
   }
 
@@ -147,16 +190,17 @@
     el.addEventListener('keydown', (e) => {
       if (e.ctrlKey || e.metaKey || e.altKey) return;
       if (e.key === 'Shift' || e.key === 'CapsLock' || e.key === 'Tab' || e.key === 'Escape') return;
-      playKeyClick(e.code === 'Space' || e.key === 'Enter');
+      const mode = (e.code === 'Space' || e.key === 'Enter') ? 'space' : (e.key === 'Backspace' ? 'back' : false);
+      playKeyClick(mode);
     });
     // Works on Android / Honor Pad 2 / Samsung virtual keyboards (where keydown e.key is 'Unidentified')
     el.addEventListener('beforeinput', (e) => {
-      const isSpace = e && e.data === ' ';
-      playKeyClick(isSpace);
+      const mode = (e && e.data === ' ') ? 'space' : (e && e.inputType && e.inputType.includes('delete') ? 'back' : false);
+      playKeyClick(mode);
     });
     el.addEventListener('input', (e) => {
-      const isSpace = e && e.data === ' ';
-      playKeyClick(isSpace);
+      const mode = (e && e.data === ' ') ? 'space' : (e && e.inputType && e.inputType.includes('delete') ? 'back' : false);
+      playKeyClick(mode);
     });
   }
 
