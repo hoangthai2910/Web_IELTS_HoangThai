@@ -25,35 +25,77 @@
      1. WEB AUDIO MECHANICAL KEYSTROKE ("CẠCH CẠCH") + WORD-POP CHIME ENGINE
      ======================================================================== */
   let actx = null;
+  let noiseBuf = null;
   function getAudioCtx() {
     const AC = window.AudioContext || window.webkitAudioContext;
     if (!AC) return null;
     if (!actx) actx = new AC();
     if (actx.state === 'suspended') actx.resume().catch(() => {});
+    if (!noiseBuf && actx) {
+      // Pre-build a 25ms white-noise buffer for crisp mechanical switch snap
+      const len = Math.floor(actx.sampleRate * 0.025);
+      noiseBuf = actx.createBuffer(1, len, actx.sampleRate);
+      const data = noiseBuf.getChannelData(0);
+      for (let i = 0; i < len; i++) {
+        data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (len * 0.28));
+      }
+    }
     return actx;
   }
 
+  // Unlock AudioContext on first touch/click on Honor Pad 2 / Samsung / iOS / Windows
+  const unlockAudioOnce = () => {
+    getAudioCtx();
+    document.removeEventListener('pointerdown', unlockAudioOnce, true);
+    document.removeEventListener('touchstart', unlockAudioOnce, true);
+    document.removeEventListener('keydown', unlockAudioOnce, true);
+  };
+  document.addEventListener('pointerdown', unlockAudioOnce, true);
+  document.addEventListener('touchstart', unlockAudioOnce, true);
+  document.addEventListener('keydown', unlockAudioOnce, true);
+
+  let lastClickTs = 0;
   function playKeyClick(isSpaceOrEnter = false) {
     if (!sfxEnabled) return;
+    const tMs = performance.now();
+    if (tMs - lastClickTs < 24) return; // Dedupe keydown + input firing on same key
+    lastClickTs = tMs;
     const ctx = getAudioCtx();
     if (!ctx) return;
     try {
+      if (ctx.state === 'suspended') ctx.resume().catch(() => {});
       const now = ctx.currentTime;
-      // Short filtered noise burst + crisp tactile transient = mechanical "cạch"
+
+      // Layer 1: Crisp mechanical switch "tạch/cạch" high-pass noise transient
+      if (noiseBuf) {
+        const src = ctx.createBufferSource();
+        src.buffer = noiseBuf;
+        const hp = ctx.createBiquadFilter();
+        hp.type = 'bandpass';
+        hp.frequency.setValueAtTime(isSpaceOrEnter ? 1400 : (2200 + Math.random() * 600), now);
+        hp.Q.setValueAtTime(1.4, now);
+        const ng = ctx.createGain();
+        ng.gain.setValueAtTime(isSpaceOrEnter ? 0.45 : 0.38, now);
+        ng.gain.exponentialRampToValueAtTime(0.001, now + 0.024);
+        src.connect(hp);
+        hp.connect(ng);
+        ng.connect(ctx.destination);
+        src.start(now);
+      }
+
+      // Layer 2: Woody keycap bottom-out "cạch" thock body
       const osc = ctx.createOscillator();
       const gain = ctx.createGain();
       osc.type = 'triangle';
-      const baseFreq = isSpaceOrEnter ? 240 : (360 + Math.random() * 90);
+      const baseFreq = isSpaceOrEnter ? 260 : (420 + Math.random() * 110);
       osc.frequency.setValueAtTime(baseFreq, now);
-      osc.frequency.exponentialRampToValueAtTime(95, now + 0.028);
-
-      gain.gain.setValueAtTime(isSpaceOrEnter ? 0.14 : 0.11, now);
-      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.032);
-
+      osc.frequency.exponentialRampToValueAtTime(110, now + 0.036);
+      gain.gain.setValueAtTime(isSpaceOrEnter ? 0.32 : 0.25, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.04);
       osc.connect(gain);
       gain.connect(ctx.destination);
       osc.start(now);
-      osc.stop(now + 0.035);
+      osc.stop(now + 0.042);
     } catch {}
   }
 
@@ -69,12 +111,12 @@
       const gain = ctx.createGain();
       osc.type = 'sine';
       osc.frequency.setValueAtTime(freq, now);
-      gain.gain.setValueAtTime(0.09, now);
-      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.14);
+      gain.gain.setValueAtTime(0.18, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.16);
       osc.connect(gain);
       gain.connect(ctx.destination);
       osc.start(now);
-      osc.stop(now + 0.15);
+      osc.stop(now + 0.17);
     } catch {}
   }
 
@@ -87,15 +129,35 @@
       const osc = ctx.createOscillator();
       const gain = ctx.createGain();
       osc.type = 'sine';
-      osc.frequency.setValueAtTime(150, now);
-      osc.frequency.exponentialRampToValueAtTime(85, now + 0.09);
-      gain.gain.setValueAtTime(0.09, now);
-      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.1);
+      osc.frequency.setValueAtTime(155, now);
+      osc.frequency.exponentialRampToValueAtTime(80, now + 0.1);
+      gain.gain.setValueAtTime(0.2, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.11);
       osc.connect(gain);
       gain.connect(ctx.destination);
       osc.start(now);
-      osc.stop(now + 0.11);
+      osc.stop(now + 0.12);
     } catch {}
+  }
+
+  function attachKeyClickToInput(el) {
+    if (!el || el.dataset.v62ClickBound) return;
+    el.dataset.v62ClickBound = '1';
+    // Works on Windows physical keyboard
+    el.addEventListener('keydown', (e) => {
+      if (e.ctrlKey || e.metaKey || e.altKey) return;
+      if (e.key === 'Shift' || e.key === 'CapsLock' || e.key === 'Tab' || e.key === 'Escape') return;
+      playKeyClick(e.code === 'Space' || e.key === 'Enter');
+    });
+    // Works on Android / Honor Pad 2 / Samsung virtual keyboards (where keydown e.key is 'Unidentified')
+    el.addEventListener('beforeinput', (e) => {
+      const isSpace = e && e.data === ' ';
+      playKeyClick(isSpace);
+    });
+    el.addEventListener('input', (e) => {
+      const isSpace = e && e.data === ' ';
+      playKeyClick(isSpace);
+    });
   }
 
   function initDeepTypingAudioAndBounce() {
@@ -124,12 +186,7 @@
       hintBtn.parentNode.insertBefore(sfxBtn, hintBtn);
     }
 
-    inp.addEventListener('keydown', (e) => {
-      if (e.ctrlKey || e.metaKey || e.altKey) return;
-      if (e.key.length === 1 || e.key === 'Backspace' || e.key === 'Enter' || e.code === 'Space') {
-        playKeyClick(e.code === 'Space' || e.key === 'Enter');
-      }
-    });
+    attachKeyClickToInput(inp);
 
     // Track exact vs wrong word counts to trigger bounce ONLY when a word is newly correct & no error occurred
     let prevCorrectCount = 0;
@@ -587,11 +644,7 @@
           b.onclick = () => { playKeyClick(false); tier = b.dataset.wr62; showSample = false; render(); };
         });
         const area = body.querySelector('#v62-wr-area');
-        area.addEventListener('keydown', (e) => {
-          if (!e.ctrlKey && !e.metaKey && !e.altKey && (e.key.length === 1 || e.key === 'Backspace' || e.key === 'Enter')) {
-            playKeyClick(e.code === 'Space' || e.key === 'Enter');
-          }
-        });
+        attachKeyClickToInput(area);
         area.addEventListener('input', () => {
           try { localStorage.setItem(draftKey, area.value); } catch {}
           const n = area.value.trim() ? area.value.trim().split(/\s+/).length : 0;
