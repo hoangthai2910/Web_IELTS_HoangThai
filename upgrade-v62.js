@@ -25,49 +25,34 @@
      1. WEB AUDIO MECHANICAL KEYSTROKE ("CẠCH CẠCH") + WORD-POP CHIME ENGINE
      ======================================================================== */
   let actx = null;
-  const LS_SFX_PROFILE = 'lucas_v63_sfx_profile';
+  const LS_SFX_PROFILE = 'lucas_v64_sfx_profile';
   const SFX_PROFILES = [
-    { id: 'creamy', label: '🫧 Creamy AIO' },
-    { id: 'soft',   label: '⌨️ Êm nhẹ' },
-    { id: 'pop',    label: '💧 Giọt nước' },
-    { id: 'off',    label: '🔇 Tắt tiếng' }
+    { id: 'cream', label: '⌨️ Phím Cơ Thật' },
+    { id: 'click', label: '⚡ Click AIO' },
+    { id: 'off',   label: '🔇 Tắt tiếng' }
   ];
-  let sfxProfile = localStorage.getItem(LS_SFX_PROFILE) || (sfxEnabled ? 'creamy' : 'off');
-  if (!SFX_PROFILES.some((p) => p.id === sfxProfile)) sfxProfile = 'creamy';
+  let sfxProfile = localStorage.getItem(LS_SFX_PROFILE) || 'cream';
+  if (!SFX_PROFILES.some((p) => p.id === sfxProfile)) sfxProfile = 'cream';
 
-  let creamyNorm = null, creamySpace = null, creamyBack = null;
+  const REAL_WAV_URLS = {
+    cream: ['./sounds/cream_1.wav', './sounds/cream_2.wav', './sounds/cream_3.wav', './sounds/cream_4.wav'],
+    click: ['./sounds/click_1.wav', './sounds/click_2.wav', './sounds/click_3.wav']
+  };
+  const decodedPacks = { cream: [], click: [] };
+  let wavLoadingStarted = false;
 
-  // Build velvety-warm "Creamy Linear PBT" thock buffers (ZERO harsh high-freq sine, ZERO clipping!)
-  function buildCreamyThockBuffer(ctx, variant = 'normal') {
-    const sr = ctx.sampleRate;
-    const dur = variant === 'space' ? 0.048 : 0.032;
-    const len = Math.floor(sr * dur);
-    const buf = ctx.createBuffer(1, len, sr);
-    const ch = buf.getChannelData(0);
-
-    // 2-pole smooth low-pass filter on soft noise = warm woody PBT "cốc/tock", never screechy!
-    let y1 = 0, y2 = 0;
-    const alpha = variant === 'space' ? 0.095 : (variant === 'back' ? 0.14 : 0.125);
-    const bodyF = variant === 'space' ? 115 : (variant === 'back' ? 175 : (145 + Math.random() * 25));
-    const decayNoise = variant === 'space' ? 0.0085 : 0.0052;
-    const decayBody = variant === 'space' ? 0.015 : 0.0095;
-
-    for (let i = 0; i < len; i++) {
-      const t = i / sr;
-      // Soft attack ramp (1.2ms) eliminates digital click/pop harshness!
-      const atk = Math.min(1, t / 0.0012);
-      const white = (Math.random() * 2 - 1);
-      y1 += alpha * (white - y1);
-      y2 += alpha * (y1 - y2);
-      const woodyTap = y2 * Math.exp(-t / decayNoise) * 2.1;
-
-      // Subtle warm low-mid keycap thock (damped quickly, no musical pitch)
-      const f = bodyF * (1 + 0.45 * Math.exp(-t / 0.004));
-      const thock = Math.sin(2 * Math.PI * f * t) * Math.exp(-t / decayBody) * (variant === 'space' ? 0.42 : 0.28);
-
-      ch[i] = (woodyTap + thock) * atk * 0.65;
-    }
-    return buf;
+  function loadRealKeyboardWavs(ctx) {
+    if (wavLoadingStarted || !ctx) return;
+    wavLoadingStarted = true;
+    Object.keys(REAL_WAV_URLS).forEach((packName) => {
+      REAL_WAV_URLS[packName].forEach((url) => {
+        fetch(url)
+          .then((r) => (r.ok ? r.arrayBuffer() : null))
+          .then((ab) => (ab ? ctx.decodeAudioData(ab.slice(0)) : null))
+          .then((buf) => { if (buf) decodedPacks[packName].push(buf); })
+          .catch(() => {});
+      });
+    });
   }
 
   function getAudioCtx() {
@@ -75,20 +60,11 @@
     if (!AC) return null;
     if (!actx) actx = new AC();
     if (actx.state === 'suspended') actx.resume().catch(() => {});
-    if (!creamyNorm && actx) {
-      creamyNorm = [
-        buildCreamyThockBuffer(actx, 'normal'),
-        buildCreamyThockBuffer(actx, 'normal'),
-        buildCreamyThockBuffer(actx, 'normal'),
-        buildCreamyThockBuffer(actx, 'normal')
-      ];
-      creamySpace = buildCreamyThockBuffer(actx, 'space');
-      creamyBack = buildCreamyThockBuffer(actx, 'back');
-    }
+    loadRealKeyboardWavs(actx);
     return actx;
   }
 
-  // Unlock AudioContext on first touch/click on Honor Pad 2 / Samsung / iOS / Windows
+  // Unlock AudioContext & preload real WAV recordings on first touch/click
   const unlockAudioOnce = () => {
     getAudioCtx();
     document.removeEventListener('pointerdown', unlockAudioOnce, true);
@@ -100,59 +76,37 @@
   document.addEventListener('keydown', unlockAudioOnce, true);
 
   let lastClickTs = 0;
-  let keyCycle = 0;
+  let lastPickedIdx = -1;
   function playKeyClick(mode = false) {
     if (sfxProfile === 'off') return;
     const tMs = performance.now();
-    if (tMs - lastClickTs < 26) return;
+    if (tMs - lastClickTs < 24) return;
     lastClickTs = tMs;
     const ctx = getAudioCtx();
-    if (!ctx || !creamyNorm) return;
+    if (!ctx) return;
+    const pack = decodedPacks[sfxProfile] && decodedPacks[sfxProfile].length
+      ? decodedPacks[sfxProfile]
+      : (decodedPacks.cream.length ? decodedPacks.cream : decodedPacks.click);
+    if (!pack || !pack.length) return;
     try {
       if (ctx.state === 'suspended') ctx.resume().catch(() => {});
-      const now = ctx.currentTime;
+      // Never repeat the exact same recording twice in a row (Monkeytype/AIO naturalness!)
+      let idx = Math.floor(Math.random() * pack.length);
+      if (pack.length > 1 && idx === lastPickedIdx) idx = (idx + 1) % pack.length;
+      lastPickedIdx = idx;
 
-      if (sfxProfile === 'pop') {
-        // Gentle water-drop soft pop
-        const osc = ctx.createOscillator();
-        const g = ctx.createGain();
-        osc.type = 'sine';
-        const f0 = (mode === true || mode === 'space') ? 260 : (380 + Math.random() * 55);
-        osc.frequency.setValueAtTime(f0, now);
-        osc.frequency.exponentialRampToValueAtTime(f0 * 1.32, now + 0.025);
-        g.gain.setValueAtTime(0.001, now);
-        g.gain.linearRampToValueAtTime(0.09, now + 0.004);
-        g.gain.exponentialRampToValueAtTime(0.001, now + 0.032);
-        osc.connect(g);
-        g.connect(ctx.destination);
-        osc.start(now);
-        osc.stop(now + 0.036);
-        return;
-      }
-
-      // 'creamy' (AIO Creamy Thock) or 'soft' (lighter midrange tap)
       const src = ctx.createBufferSource();
-      const lp = ctx.createBiquadFilter();
-      lp.type = 'lowpass';
-      lp.frequency.setValueAtTime(sfxProfile === 'soft' ? 1450 : 980, now);
-
-      if (mode === true || mode === 'space') {
-        src.buffer = creamySpace;
-        src.playbackRate.value = 0.96 + Math.random() * 0.06;
-      } else if (mode === 'back') {
-        src.buffer = creamyBack;
-        src.playbackRate.value = 0.97 + Math.random() * 0.06;
-      } else {
-        src.buffer = creamyNorm[keyCycle++ % creamyNorm.length];
-        src.playbackRate.value = (sfxProfile === 'soft' ? 1.12 : 0.96) + Math.random() * 0.08;
-      }
+      src.buffer = pack[idx];
+      // Slight pitch shift for Spacebar (deeper) vs Backspace (slightly crisper)
+      if (mode === true || mode === 'space') src.playbackRate.value = 0.88 + Math.random() * 0.04;
+      else if (mode === 'back') src.playbackRate.value = 1.04 + Math.random() * 0.05;
+      else src.playbackRate.value = 0.97 + Math.random() * 0.06;
 
       const gain = ctx.createGain();
-      gain.gain.value = (mode === true || mode === 'space') ? 0.52 : 0.42;
-      src.connect(lp);
-      lp.connect(gain);
+      gain.gain.value = (mode === true || mode === 'space') ? 0.82 : 0.72;
+      src.connect(gain);
       gain.connect(ctx.destination);
-      src.start(now);
+      src.start(ctx.currentTime);
     } catch {}
   }
 
@@ -169,7 +123,7 @@
       osc.type = 'sine';
       osc.frequency.setValueAtTime(freq, now);
       gain.gain.setValueAtTime(0.001, now);
-      gain.gain.linearRampToValueAtTime(0.08, now + 0.008);
+      gain.gain.linearRampToValueAtTime(0.075, now + 0.008);
       gain.gain.exponentialRampToValueAtTime(0.001, now + 0.14);
       osc.connect(gain);
       gain.connect(ctx.destination);
@@ -190,7 +144,7 @@
       osc.frequency.setValueAtTime(140, now);
       osc.frequency.exponentialRampToValueAtTime(85, now + 0.075);
       gain.gain.setValueAtTime(0.001, now);
-      gain.gain.linearRampToValueAtTime(0.09, now + 0.005);
+      gain.gain.linearRampToValueAtTime(0.08, now + 0.005);
       gain.gain.exponentialRampToValueAtTime(0.001, now + 0.085);
       osc.connect(gain);
       gain.connect(ctx.destination);
@@ -420,11 +374,26 @@
   }
 
   /* ========================================================================
-     4. 24-TOPIC GRAMMAR MASTERY STUDIO (0–5.0 | 5.0–6.5 | 6.5–8.0+)
+     4. 34-TOPIC GRAMMAR MASTERY STUDIO (Mất Gốc Số 0 -> 5.0 -> 6.5 -> 8.0+)
      ======================================================================== */
   const GRAMMAR_TIERS = {
+    'zero': {
+      label: '🐣 Mất Gốc Số 0 (10 Bài Siêu Dễ)',
+      lessons: [
+        { title: 'Bài 1: 7 từ chỉ "Ai" (I / You / He / She...)', explain: 'Trong tiếng Anh, đầu câu luôn cần biết AI đang làm việc gì. Chỉ có đúng 7 từ cơ bản này — thuộc 7 từ này là ghép được mọi câu!', formula: 'I (Tôi) · You (Bạn) · We (Chúng tôi) · They (Họ) · He (Anh ấy) · She (Cô ấy) · It (Nó/Vật)', trap: 'Đừng nhầm He (con trai) với She (con gái), còn đồ vật/con vật 1 cái thì dùng It.', ex: 'I am a student. She is my friend. They live in Hanoi.', vi: 'Tôi là sinh viên. Cô ấy là bạn tôi. Họ sống ở Hà Nội.', q: 'Muốn nói "Cô ấy là giáo viên", chọn từ đầu câu nào?', opts: ['He is a teacher.', 'She is a teacher.', 'It is a teacher.'], ans: 1, exp: 'Chính xác! "Cô ấy" (nữ) luôn dùng She.' },
+        { title: 'Bài 2: Động từ "am / is / are" (Thì · Là · Ở)', explain: 'Khi câu KHÔNG có hành động (chỉ tả tính chất như "vui, đẹp, cao" hoặc nghề nghiệp "là sinh viên"), tiếng Anh BẮT BUỘC phải có am / is / are ở giữa.', formula: 'I → am  |  He / She / It → is  |  You / We / They → are', trap: 'Người Việt hay bỏ quên am/is/are: viết "I happy" ❌ → Đúng phải là "I am happy" ✅!', ex: 'I am happy today. This coffee is hot. We are ready.', vi: 'Hôm nay tôi vui. Ly cà phê này nóng. Chúng tôi đã sẵn sàng.', q: 'Điền từ đúng vào chỗ trống: "She ___ very kind." (Cô ấy rất tốt bụng)', opts: ['am', 'is', 'are'], ans: 1, exp: 'Quá chuẩn! He / She / It luôn đi với "is".' },
+        { title: 'Bài 3: Ghép câu 3 mảnh (Ai + Làm gì + Cái gì)', explain: 'Thứ tự câu tiếng Anh GIỐNG HỆT tiếng Việt! Cứ xếp đúng 3 mảnh: [Ai] + [Làm gì] + [Cái gì] là ra câu chuẩn ngay.', formula: '[Ai - S]  +  [Hành động - V]  +  [Cái gì - O]', trap: 'Đừng thêm "am/is/are" trước động từ thường! Không viết "I am like coffee" ❌ → Chỉ viết "I like coffee" ✅.', ex: 'I drink water every morning. We study English together.', vi: 'Tôi uống nước mỗi sáng. Chúng tôi học tiếng Anh cùng nhau.', q: 'Chọn câu ĐÚNG nghĩa "Tôi thích nghe nhạc":', opts: ['I am like music.', 'I like music.', 'Like I music.'], ans: 1, exp: 'Chuẩn 100%! "like" đã là động từ rồi nên không cần thêm "am".' },
+        { title: 'Bài 4: Thói quen hằng ngày (Khi nào thêm -s?)', explain: 'Khi nói về thói quen mỗi ngày, chỉ cần nhớ ĐÚNG 1 QUY TẮC: Nếu chủ ngữ là 1 người khác (He / She / It / tên 1 người) thì thêm đuôi -s vào động từ.', formula: 'I/You/We/They + V gốc (work)  |  He/She/It + V-s (works)', trap: 'Hay quên chữ -s ở cuối khi nói về bố, mẹ, bạn mình (My brother work ❌ → My brother works ✅).', ex: 'I read books at night, and my sister reads comics.', vi: 'Tôi đọc sách buổi tối, còn em gái tôi đọc truyện tranh.', q: 'Chọn câu ĐÚNG cho "Anh ấy uống cà phê mỗi sáng":', opts: ['He drink coffee every morning.', 'He drinks coffee every morning.', 'He is drink coffee every morning.'], ans: 1, exp: 'Tuyệt vời! Chủ ngữ là "He" nên động từ "drink" phải thêm -s thành "drinks".' },
+        { title: 'Bài 5: Nói "Không..." & Đặt câu hỏi "Có... không?"', explain: 'Muốn nói "không làm gì", chỉ cần kẹp "don’t" (hoặc "doesn’t" cho He/She/It) trước động từ. Muốn hỏi, đưa "Do / Does" lên đầu câu.', formula: 'Phủ định: don’t / doesn’t + V gốc  |  Hỏi: Do / Does + S + V gốc?', trap: 'Khi đã dùng "doesn’t" hoặc "Does", động từ phía sau TRẢ VỀ GỐC (không thêm -s nữa: Does she likes ❌ → Does she like ✅).', ex: 'I don’t eat fast food. Do you like reading books?', vi: 'Tôi không ăn đồ ăn nhanh. Bạn có thích đọc sách không?', q: 'Chọn câu đúng nghĩa "Tôi không uống trà":', opts: ['I no drink tea.', 'I am not drink tea.', 'I don’t drink tea.'], ans: 2, exp: 'Chuẩn xác! Phủ định với động từ thường "drink" dùng "don’t drink".' },
+        { title: 'Bài 6: Kể chuyện Hôm Qua (Quá khứ đơn)', explain: 'Chuyện ĐÃ XẢY RA hôm qua, tuần trước, năm ngoái: chỉ cần thêm đuôi "-ed" vào động từ (work → worked). Một vài từ quen thuộc đổi chữ (go → went, eat → ate).', formula: 'Chuyện đã qua: V-ed (worked, played) · Hoặc đổi dạng (go→went, see→saw, buy→bought)', trap: 'Thấy chữ "yesterday / last week / in 2022" là nhớ đổi sang quá khứ ngay nhé!', ex: 'Yesterday, I walked to the park and bought a warm cup of tea.', vi: 'Hôm qua tôi đi bộ ra công viên và mua một ly trà ấm.', q: 'Chọn câu ĐÚNG cho "Hôm qua tôi đã đi học":', opts: ['Yesterday, I go to school.', 'Yesterday, I went to school.', 'Yesterday, I going to school.'], ans: 1, exp: 'Đúng rồi! Quá khứ của "go" là "went".' },
+        { title: 'Bài 7: Nói về Ngày Mai (Tương lai đơn — Dễ nhất!)', explain: 'Thì dễ nhất tiếng Anh! Bất kể chủ ngữ là ai (I, He, She, They...), muốn nói "SẼ làm gì" chỉ cần đặt "will" trước động từ gốc.', formula: 'Mọi chủ ngữ + will + V gốc (KHÔNG thêm s/ed/ing!)', trap: 'Không thêm "to" sau will (I will to study ❌ → I will study ✅).', ex: 'Tomorrow, I will wake up early and practice English for twenty minutes.', vi: 'Ngày mai tôi sẽ dậy sớm và luyện tiếng Anh 20 phút.', q: 'Chọn câu ĐÚNG cho "Cô ấy sẽ thăm Hà Nội tuần tới":', opts: ['She will visits Hanoi next week.', 'She will to visit Hanoi next week.', 'She will visit Hanoi next week.'], ans: 2, exp: 'Quá chuẩn! Sau "will" luôn là động từ gốc "visit".' },
+        { title: 'Bài 8: Một cái (a / an) & Nhiều cái (thêm -s)', explain: 'Trong tiếng Anh, nếu đếm được 1 cái thì nhớ đặt "a" (hoặc "an" trước âm u, e, o, a, i). Từ 2 cái trở lên thì thêm "-s" vào cuối danh từ.', formula: '1 cái: a book · an apple  |  Nhiều cái: two books · three apples', trap: 'Tiếng Việt nói "Tôi có 2 cuốn sách" không đổi chữ sách, nhưng tiếng Anh BẮT BUỘC thêm -s: "two books" ✅.', ex: 'I have an orange and two bananas in my bag.', vi: 'Tôi có một quả cam và hai quả chuối trong túi.', q: 'Chọn cụm viết ĐÚNG 100%:', opts: ['a apple and two book', 'an apple and two books', 'an apple and two book'], ans: 1, exp: 'Chính xác! "apple" bắt đầu bằng nguyên âm a → dùng "an"; "two" là số nhiều → "books".' },
+        { title: 'Bài 9: Tính từ đứng TRƯỚC Danh từ (Ngược tiếng Việt!)', explain: 'Đây là điểm khác lớn nhất so với tiếng Việt: Tiếng Việt nói "ngôi nhà ĐẸP", tiếng Anh phải đảo ngược thành "ĐẸP ngôi nhà" (beautiful house)!', formula: 'a / an + [Tính từ mô tả] + [Danh từ]', trap: 'Không dịch xuôi từng chữ "a house big" ❌ → Phải đảo lại thành "a big house" ✅!', ex: 'We live in a quiet room near a beautiful green park.', vi: 'Chúng tôi sống trong một căn phòng yên tĩnh gần một công viên xanh đẹp.', q: 'Dịch đúng cụm "một tách cà phê nóng":', opts: ['a coffee hot', 'a hot coffee', 'hot a coffee'], ans: 1, exp: 'Quá chuẩn! Tính từ "hot" đứng trước danh từ "coffee" → "a hot coffee".' },
+        { title: 'Bài 10: Nối 2 câu ngắn bằng and / but / because / so', explain: 'Ghép 2 câu ngắn thành 1 câu dài tự nhiên chỉ bằng 4 từ nối cực dễ: and (và), but (nhưng), because (bởi vì), so (vì vậy).', formula: 'Câu 1 + and / but / because / so + Câu 2', trap: 'Nhớ KHÔNG dùng cả "because" lẫn "so" trong cùng 1 câu (chỉ chọn 1 trong 2 từ thôi!).', ex: 'I study English every day because I want to get a better job.', vi: 'Tôi học tiếng Anh mỗi ngày bởi vì tôi muốn có công việc tốt hơn.', q: 'Điền từ nối đúng nghĩa "Tôi mệt NHƯNG tôi vẫn vui":', opts: ['I am tired and I am happy.', 'I am tired because I am happy.', 'I am tired, but I am still happy.'], ans: 2, exp: 'Chuẩn 100%! Hai ý trái ngược nhau nối bằng "but" (nhưng).' }
+      ]
+    },
     '0-5.0': {
-      label: '🌱 Band 0.0 → 5.0 (Nền tảng chắc gốc)',
+      label: '🌱 Band 3.5 → 5.0 (Nền tảng IELTS)',
       lessons: [
         { title: '1. 6 Thì cốt lõi IELTS', formula: 'HTĐ (sự thật) · QKĐ (quá khứ) · HTHT (have/has + V3) · TLĐ (will + V) · QKTD · Bị động (be + V3)', trap: 'Hay quên thêm -s/-es ngôi thứ 3 số ít (He go ❌ → He goes ✅) và quên chia QKĐ khi kể chuyện Part 2.', ex: 'Renewable energy has grown rapidly since 2015, and sales rose sharply last year.', vi: 'Năng lượng tái tạo đã tăng nhanh từ 2015, và doanh số đã tăng mạnh năm ngoái.', q: 'Chọn câu chia thì ĐÚNG cho biểu đồ năm 2010–2020:', opts: ['Car sales rise sharply in 2015.', 'Car sales rose sharply in 2015.', 'Car sales has risen in 2015.'], ans: 1, exp: 'Mốc quá khứ cụ thể "in 2015" bắt buộc dùng Quá khứ đơn (rose).' },
         { title: '2. Câu đơn S–V–O (Bỏ Vietlish)', formula: 'Chủ ngữ (S) + Động từ chính (V) + Tân ngữ (O) — Mỗi mệnh đề CHỈ có 1 động từ chính!', trap: 'Lỗi kinh điển của người Việt: "I am agree" ❌ (thừa am), "Many people very like" ❌ (thiếu be/dùng sai vị trí).', ex: 'Many young adults prefer working in flexible hybrid teams.', vi: 'Nhiều người trẻ thích làm việc trong các nhóm kết hợp linh hoạt.', q: 'Chọn câu KHÔNG dính lỗi Vietlish:', opts: ['I am totally agree with this opinion.', 'There are many students like online courses.', 'Many students appreciate the flexibility of online courses.'], ans: 2, exp: '"agree" là động từ thường (không đi với am); không viết "There are S + V" thiếu "who".' },
@@ -450,7 +419,7 @@
       ]
     },
     '6.5-8.0': {
-      label: '👑 Band 6.5 → 8.0+ (Tinh hoa ăn điểm GRA)',
+      label: '👑 Band 6.5 → 8.0+ (Tinh hoa GRA)',
       lessons: [
         { title: '1. Đảo ngữ phủ định (Negative Inversion)', formula: 'Not only + trợ ĐT + S + V, but S + also + V · Seldom / Rarely + do/does + S + V', trap: 'Quên đảo trợ động từ lên trước chủ ngữ ("Not only cycling saves" ❌ → "Not only does cycling save" ✅).', ex: 'Not only does cycling reduce emissions, but it also improves cardiovascular health.', vi: 'Đạp xe không chỉ giảm khí thải mà còn cải thiện sức khỏe tim mạch.', q: 'Chọn câu đảo ngữ CHUẨN Band 8.0:', opts: ['Not only electric cars cut pollution, but they save fuel.', 'Not only do electric cars cut pollution, but they also save fuel.', 'Not only does electric cars cut pollution, but also save fuel.'], ans: 1, exp: '"electric cars" số nhiều → mượn trợ động từ "do" + động từ nguyên mẫu "cut".' },
         { title: '2. Đảo ngữ câu điều kiện (Were / Should)', formula: 'Should + S + V, S + will/may + V (Loại 1) · Were + S + to V, S + would + V (Loại 2)', trap: 'Nhớ BỎ chữ "If" khi đã đảo "Should / Were" lên đầu câu!', ex: 'Were governments to subsidize green transit, private car usage would decline markedly.', vi: 'Nếu chính phủ trợ giá giao thông xanh, việc dùng xe cá nhân sẽ giảm rõ rệt.', q: 'Viết lại bằng đảo ngữ điều kiện loại 2: "If cities built more parks..."', opts: ['Were cities to build more parks...', 'If were cities to build more parks...', 'Should cities built more parks...'], ans: 0, exp: 'Đảo ngữ loại 2: "Were + S + to V" (bỏ hẳn If).' },
@@ -465,7 +434,7 @@
   };
 
   function renderGrammarStudioInto(container, isInFocusRoom = false) {
-    let tier = '0-5.0';
+    let tier = 'zero';
     let lIdx = 0;
     let picked = null;
 
@@ -476,8 +445,8 @@
       container.innerHTML = `
         <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px">
           <div>
-            <span class="v51-j-badge">📐 GIÁO TRÌNH NGỮ PHÁP 3 TẦNG BAND (24 CHUYÊN ĐỀ CHẮC ĂN LÊN BAND)</span>
-            <h3 style="font-family:'Fraunces',Georgia,serif;font-size:17px;font-weight:800;margin:4px 0 0">Chọn Band mục tiêu → Học công thức, tránh bẫy Việt &amp; Thực hành ngay</h3>
+            <span class="v51-j-badge">📐 GIÁO TRÌNH NGỮ PHÁP 4 TẦNG (MẤT GỐC SỐ 0 → 5.0 → 6.5 → 8.0+)</span>
+            <h3 style="font-family:'Fraunces',Georgia,serif;font-size:17px;font-weight:800;margin:4px 0 0">34 chuyên đề từ con số 0 cực dễ hiểu — học tới đâu chắc tới đó</h3>
           </div>
           ${!isInFocusRoom ? `<button type="button" id="v62-open-gram-focus" class="v52-vbtn pri">🎯 Mở Phòng Tập Trung 1 Màn Hình</button>` : ''}
         </div>
@@ -496,15 +465,17 @@
 
         <div class="v62-lesson-card" style="margin-top:12px">
           <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
-            <strong style="font-size:15px;color:var(--accent)">${esc(les.title)}</strong>
-            <div style="display:flex;gap:5px">
-              <button type="button" class="v52-vbtn pri" id="v62-g-say">🔊 Nghe câu mẫu HD</button>
-              <button type="button" class="v52-vbtn" id="v62-g-next">Chuyên đề tiếp →</button>
+            <strong style="font-size:15.5px;color:var(--accent)">${esc(les.title)}</strong>
+            <div style="display:flex;gap:5px;flex-wrap:wrap">
+              <button type="button" class="v52-vbtn pri" id="v62-g-say">🔊 Nghe câu mẫu</button>
+              <button type="button" class="v52-vbtn" id="v62-g-slow">🐢 Nghe chậm</button>
+              <button type="button" class="v52-vbtn" id="v62-g-next">Bài tiếp →</button>
             </div>
           </div>
 
+          ${les.explain ? `<div style="padding:10px 13px;border-radius:12px;background:rgba(14,90,84,0.08);border:1px solid rgba(14,90,84,0.22);font-size:13px;line-height:1.55">💡 <strong>Hiểu siêu nhanh:</strong> ${esc(les.explain)}</div>` : ''}
           <div class="v62-formula-box">🧩 Công thức: ${esc(les.formula)}</div>
-          <div class="v62-trap-box">⚠️ <strong>Bẫy cần tránh:</strong> ${esc(les.trap)}</div>
+          <div class="v62-trap-box">⚠️ <strong>Lỗi người Việt hay sai:</strong> ${esc(les.trap)}</div>
 
           <div style="padding:11px 13px;border-radius:13px;background:var(--surface-card);border:1px solid var(--border-subtle)">
             <div style="font-family:'Fraunces',Georgia,serif;font-size:15px;font-weight:700;line-height:1.6">“${esc(les.ex)}”</div>
@@ -538,6 +509,8 @@
         b.onclick = () => { playKeyClick(false); lIdx = Number(b.dataset.g62Idx); picked = null; render(); };
       });
       container.querySelector('#v62-g-say').onclick = () => say(les.ex, 'en-GB', 0.9);
+      const slowB = container.querySelector('#v62-g-slow');
+      if (slowB) slowB.onclick = () => say(les.ex, 'en-GB', 0.72);
       container.querySelector('#v62-g-next').onclick = () => {
         playKeyClick(true);
         lIdx = (lIdx + 1) % curTier.lessons.length;
