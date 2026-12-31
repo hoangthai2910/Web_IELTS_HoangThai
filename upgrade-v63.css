@@ -1,0 +1,111 @@
+/* ==========================================================================
+   Lucas Band 8.0 — Upgrade v63:
+   AIO English Flagship Deep Typing UI Polish (inherits all 7 themes cleanly)
+   ========================================================================== */
+
+#vocab-deep-view {
+  max-width: 780px;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+/* AIO Live Telemetry Bar (WPM · Accuracy · Word Progress · Daily Count) */
+#v63-deep-stats {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px 14px;
+  border-radius: 16px;
+  background: var(--surface-muted);
+  border: 1px solid var(--border-subtle);
+  margin-bottom: 10px;
+}
+.v63-stat-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 11.5px;
+  font-weight: 700;
+  color: var(--text-secondary);
+}
+.v63-stat-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.v63-stat-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: var(--surface-card);
+  border: 1px solid var(--border-subtle);
+  color: var(--text-primary);
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  font-weight: 700;
+}
+.v63-word-prog-track {
+  width: 100%;
+  height: 5px;
+  border-radius: 999px;
+  background: var(--surface-card);
+  overflow: hidden;
+  border: 1px solid var(--border-subtle);
+}
+.v63-word-prog-fill {
+  height: 100%;
+  width: 0%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--accent, #0E5A54), #14B8A6);
+  transition: width 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Polished AIO Target Preview Box */
+#vocab-deep-view #deepModelPreview {
+  font-family: 'Fraunces', Georgia, serif !important;
+  font-size: 1.18rem !important;
+  line-height: 1.75 !important;
+  letter-spacing: 0.01em;
+  padding: 14px 16px !important;
+  border-radius: 16px !important;
+  background: var(--surface-card) !important;
+  border: 1.5px solid var(--border-subtle) !important;
+  box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.03);
+}
+
+/* Polished AIO Live Diff Chips */
+#vocab-deep-view #deepLiveDiff {
+  min-height: 44px;
+  padding: 9px 12px !important;
+  border-radius: 14px !important;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+/* Polished AIO Typing Input Field */
+#vocab-deep-view #deepTypingInput {
+  font-family: 'JetBrains Mono', monospace !important;
+  font-size: 15px !important;
+  padding: 13px 16px !important;
+  border-radius: 16px !important;
+  border: 2px solid var(--border-strong) !important;
+  background: var(--surface-card) !important;
+  transition: border-color 0.16s ease, box-shadow 0.16s ease !important;
+}
+#vocab-deep-view #deepTypingInput:focus {
+  border-color: var(--accent, #0E5A54) !important;
+  box-shadow: 0 0 0 4px rgba(14, 90, 84, 0.14) !important;
+}
+
+/* Refined 3-Step Pill Bar */
+#v41DeepStepperRow > * {
+  border-radius: 12px !important;
+  font-weight: 800 !important;
+  letter-spacing: 0.01em;
+}

@@ -25,60 +25,47 @@
      1. WEB AUDIO MECHANICAL KEYSTROKE ("CẠCH CẠCH") + WORD-POP CHIME ENGINE
      ======================================================================== */
   let actx = null;
-  let keyBuffers = null;
-  let spaceBuffer = null;
-  let backBuffer = null;
+  const LS_SFX_PROFILE = 'lucas_v63_sfx_profile';
+  const SFX_PROFILES = [
+    { id: 'creamy', label: '🫧 Creamy AIO' },
+    { id: 'soft',   label: '⌨️ Êm nhẹ' },
+    { id: 'pop',    label: '💧 Giọt nước' },
+    { id: 'off',    label: '🔇 Tắt tiếng' }
+  ];
+  let sfxProfile = localStorage.getItem(LS_SFX_PROFILE) || (sfxEnabled ? 'creamy' : 'off');
+  if (!SFX_PROFILES.some((p) => p.id === sfxProfile)) sfxProfile = 'creamy';
 
-  // Build authentic 3-layer mechanical PBT keycap "lạch cạch" buffers (0% beep, 100% tactile switch clack)
-  function buildMechanicalKeyBuffer(ctx, variant = 'normal') {
+  let creamyNorm = null, creamySpace = null, creamyBack = null;
+
+  // Build velvety-warm "Creamy Linear PBT" thock buffers (ZERO harsh high-freq sine, ZERO clipping!)
+  function buildCreamyThockBuffer(ctx, variant = 'normal') {
     const sr = ctx.sampleRate;
-    const dur = variant === 'space' ? 0.055 : 0.042;
+    const dur = variant === 'space' ? 0.048 : 0.032;
     const len = Math.floor(sr * dur);
     const buf = ctx.createBuffer(1, len, sr);
     const ch = buf.getChannelData(0);
 
-    // Subtle per-key acoustic variation so fast typing feels like a real mechanical keyboard
-    const rand = (a, b) => a + Math.random() * (b - a);
-    const clickFreq = variant === 'space' ? 2400 : (variant === 'back' ? 3100 : rand(3400, 4300));
-    const clackFreq = variant === 'space' ? 920  : (variant === 'back' ? 1350 : rand(1450, 1950));
-    const thockFreq = variant === 'space' ? 155  : (variant === 'back' ? 210  : rand(220, 290));
-    const clackDelay = Math.floor(sr * (variant === 'space' ? 0.009 : 0.0065));
-    const thockDelay = Math.floor(sr * (variant === 'space' ? 0.013 : 0.010));
+    // 2-pole smooth low-pass filter on soft noise = warm woody PBT "cốc/tock", never screechy!
+    let y1 = 0, y2 = 0;
+    const alpha = variant === 'space' ? 0.095 : (variant === 'back' ? 0.14 : 0.125);
+    const bodyF = variant === 'space' ? 115 : (variant === 'back' ? 175 : (145 + Math.random() * 25));
+    const decayNoise = variant === 'space' ? 0.0085 : 0.0052;
+    const decayBody = variant === 'space' ? 0.015 : 0.0095;
 
-    // Simple 1-pole resonant bandpass helper on white noise for organic plastic/PBT click
-    let lp1 = 0, lp2 = 0;
     for (let i = 0; i < len; i++) {
       const t = i / sr;
-      const white = Math.random() * 2 - 1;
-      lp1 += 0.35 * (white - lp1);
-      lp2 += 0.14 * (white - lp2);
-      const crispNoise = white - lp1;        // High-frequency snap
-      const midNoise = lp1 - lp2;            // Woody PBT hollow body
+      // Soft attack ramp (1.2ms) eliminates digital click/pop harshness!
+      const atk = Math.min(1, t / 0.0012);
+      const white = (Math.random() * 2 - 1);
+      y1 += alpha * (white - y1);
+      y2 += alpha * (y1 - y2);
+      const woodyTap = y2 * Math.exp(-t / decayNoise) * 2.1;
 
-      // Layer 1 (0ms): Tactile switch click ("tách")
-      const env1 = Math.exp(-t / 0.0022);
-      const s1 = (crispNoise * 0.72 + Math.sin(2 * Math.PI * clickFreq * t) * 0.28) * env1 * 0.85;
+      // Subtle warm low-mid keycap thock (damped quickly, no musical pitch)
+      const f = bodyF * (1 + 0.45 * Math.exp(-t / 0.004));
+      const thock = Math.sin(2 * Math.PI * f * t) * Math.exp(-t / decayBody) * (variant === 'space' ? 0.42 : 0.28);
 
-      // Layer 2 (~6.5ms): Keycap plastic clack ("cạch")
-      let s2 = 0;
-      if (i >= clackDelay) {
-        const t2 = (i - clackDelay) / sr;
-        const env2 = Math.exp(-t2 / 0.0055);
-        s2 = (midNoise * 0.65 + Math.sin(2 * Math.PI * clackFreq * t2) * 0.35) * env2 * 0.95;
-      }
-
-      // Layer 3 (~10ms): Bottom-out plate thock (deeper on Space/Enter)
-      let s3 = 0;
-      if (i >= thockDelay) {
-        const t3 = (i - thockDelay) / sr;
-        const env3 = Math.exp(-t3 / (variant === 'space' ? 0.014 : 0.009));
-        const sweep = thockFreq * (1 + 0.8 * Math.exp(-t3 / 0.004));
-        s3 = Math.sin(2 * Math.PI * sweep * t3) * env3 * (variant === 'space' ? 0.62 : 0.38);
-      }
-
-      // Soft clip for punchy, clean tablet & laptop speaker playback
-      const mix = (s1 + s2 + s3) * 0.95;
-      ch[i] = Math.tanh(mix);
+      ch[i] = (woodyTap + thock) * atk * 0.65;
     }
     return buf;
   }
@@ -88,15 +75,15 @@
     if (!AC) return null;
     if (!actx) actx = new AC();
     if (actx.state === 'suspended') actx.resume().catch(() => {});
-    if (!keyBuffers && actx) {
-      keyBuffers = [
-        buildMechanicalKeyBuffer(actx, 'normal'),
-        buildMechanicalKeyBuffer(actx, 'normal'),
-        buildMechanicalKeyBuffer(actx, 'normal'),
-        buildMechanicalKeyBuffer(actx, 'normal')
+    if (!creamyNorm && actx) {
+      creamyNorm = [
+        buildCreamyThockBuffer(actx, 'normal'),
+        buildCreamyThockBuffer(actx, 'normal'),
+        buildCreamyThockBuffer(actx, 'normal'),
+        buildCreamyThockBuffer(actx, 'normal')
       ];
-      spaceBuffer = buildMechanicalKeyBuffer(actx, 'space');
-      backBuffer = buildMechanicalKeyBuffer(actx, 'back');
+      creamySpace = buildCreamyThockBuffer(actx, 'space');
+      creamyBack = buildCreamyThockBuffer(actx, 'back');
     }
     return actx;
   }
@@ -115,56 +102,84 @@
   let lastClickTs = 0;
   let keyCycle = 0;
   function playKeyClick(mode = false) {
-    if (!sfxEnabled) return;
+    if (sfxProfile === 'off') return;
     const tMs = performance.now();
-    if (tMs - lastClickTs < 24) return; // Dedupe keydown + input firing on same key
+    if (tMs - lastClickTs < 26) return;
     lastClickTs = tMs;
     const ctx = getAudioCtx();
-    if (!ctx || !keyBuffers) return;
+    if (!ctx || !creamyNorm) return;
     try {
       if (ctx.state === 'suspended') ctx.resume().catch(() => {});
-      const src = ctx.createBufferSource();
-      if (mode === true || mode === 'space') {
-        src.buffer = spaceBuffer;
-        src.playbackRate.value = 0.96 + Math.random() * 0.08;
-      } else if (mode === 'back') {
-        src.buffer = backBuffer;
-        src.playbackRate.value = 0.95 + Math.random() * 0.1;
-      } else {
-        src.buffer = keyBuffers[keyCycle++ % keyBuffers.length];
-        src.playbackRate.value = 0.93 + Math.random() * 0.14;
+      const now = ctx.currentTime;
+
+      if (sfxProfile === 'pop') {
+        // Gentle water-drop soft pop
+        const osc = ctx.createOscillator();
+        const g = ctx.createGain();
+        osc.type = 'sine';
+        const f0 = (mode === true || mode === 'space') ? 260 : (380 + Math.random() * 55);
+        osc.frequency.setValueAtTime(f0, now);
+        osc.frequency.exponentialRampToValueAtTime(f0 * 1.32, now + 0.025);
+        g.gain.setValueAtTime(0.001, now);
+        g.gain.linearRampToValueAtTime(0.09, now + 0.004);
+        g.gain.exponentialRampToValueAtTime(0.001, now + 0.032);
+        osc.connect(g);
+        g.connect(ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.036);
+        return;
       }
+
+      // 'creamy' (AIO Creamy Thock) or 'soft' (lighter midrange tap)
+      const src = ctx.createBufferSource();
+      const lp = ctx.createBiquadFilter();
+      lp.type = 'lowpass';
+      lp.frequency.setValueAtTime(sfxProfile === 'soft' ? 1450 : 980, now);
+
+      if (mode === true || mode === 'space') {
+        src.buffer = creamySpace;
+        src.playbackRate.value = 0.96 + Math.random() * 0.06;
+      } else if (mode === 'back') {
+        src.buffer = creamyBack;
+        src.playbackRate.value = 0.97 + Math.random() * 0.06;
+      } else {
+        src.buffer = creamyNorm[keyCycle++ % creamyNorm.length];
+        src.playbackRate.value = (sfxProfile === 'soft' ? 1.12 : 0.96) + Math.random() * 0.08;
+      }
+
       const gain = ctx.createGain();
-      gain.gain.value = (mode === true || mode === 'space') ? 0.95 : 0.82;
-      src.connect(gain);
+      gain.gain.value = (mode === true || mode === 'space') ? 0.52 : 0.42;
+      src.connect(lp);
+      lp.connect(gain);
       gain.connect(ctx.destination);
-      src.start(ctx.currentTime);
+      src.start(now);
     } catch {}
   }
 
   function playWordCorrectChime(wordIndex = 0) {
-    if (!sfxEnabled) return;
+    if (sfxProfile === 'off') return;
     const ctx = getAudioCtx();
     if (!ctx) return;
     try {
-      const notes = [523.25, 587.33, 659.25, 783.99, 880.0, 1046.5];
+      const notes = [523.25, 587.33, 659.25, 783.99, 880.0];
       const freq = notes[wordIndex % notes.length];
       const now = ctx.currentTime;
       const osc = ctx.createOscillator();
       const gain = ctx.createGain();
       osc.type = 'sine';
       osc.frequency.setValueAtTime(freq, now);
-      gain.gain.setValueAtTime(0.18, now);
-      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.16);
+      gain.gain.setValueAtTime(0.001, now);
+      gain.gain.linearRampToValueAtTime(0.08, now + 0.008);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.14);
       osc.connect(gain);
       gain.connect(ctx.destination);
       osc.start(now);
-      osc.stop(now + 0.17);
+      osc.stop(now + 0.15);
     } catch {}
   }
 
   function playWrongThud() {
-    if (!sfxEnabled) return;
+    if (sfxProfile === 'off') return;
     const ctx = getAudioCtx();
     if (!ctx) return;
     try {
@@ -172,28 +187,27 @@
       const osc = ctx.createOscillator();
       const gain = ctx.createGain();
       osc.type = 'sine';
-      osc.frequency.setValueAtTime(155, now);
-      osc.frequency.exponentialRampToValueAtTime(80, now + 0.1);
-      gain.gain.setValueAtTime(0.2, now);
-      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.11);
+      osc.frequency.setValueAtTime(140, now);
+      osc.frequency.exponentialRampToValueAtTime(85, now + 0.075);
+      gain.gain.setValueAtTime(0.001, now);
+      gain.gain.linearRampToValueAtTime(0.09, now + 0.005);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.085);
       osc.connect(gain);
       gain.connect(ctx.destination);
       osc.start(now);
-      osc.stop(now + 0.12);
+      osc.stop(now + 0.09);
     } catch {}
   }
 
   function attachKeyClickToInput(el) {
     if (!el || el.dataset.v62ClickBound) return;
     el.dataset.v62ClickBound = '1';
-    // Works on Windows physical keyboard
     el.addEventListener('keydown', (e) => {
       if (e.ctrlKey || e.metaKey || e.altKey) return;
       if (e.key === 'Shift' || e.key === 'CapsLock' || e.key === 'Tab' || e.key === 'Escape') return;
       const mode = (e.code === 'Space' || e.key === 'Enter') ? 'space' : (e.key === 'Backspace' ? 'back' : false);
       playKeyClick(mode);
     });
-    // Works on Android / Honor Pad 2 / Samsung virtual keyboards (where keydown e.key is 'Unidentified')
     el.addEventListener('beforeinput', (e) => {
       const mode = (e && e.data === ' ') ? 'space' : (e && e.inputType && e.inputType.includes('delete') ? 'back' : false);
       playKeyClick(mode);
@@ -210,21 +224,28 @@
     if (!inp || !liveEl || inp.dataset.v62Bound) return;
     inp.dataset.v62Bound = '1';
 
-    // Add SFX toggle button near Deep Typing controls
+    // Sound Profile Cyclable Pill right in Deep Typing controls
     const hintBtn = document.getElementById('deepHintBtn');
     if (hintBtn && !document.getElementById('v62-sfx-toggle')) {
       const sfxBtn = document.createElement('button');
       sfxBtn.id = 'v62-sfx-toggle';
       sfxBtn.type = 'button';
+      sfxBtn.title = 'Bấm để đổi kiểu âm thanh phím gõ (Creamy AIO / Êm nhẹ / Giọt nước / Tắt)';
       const syncBtn = () => {
-        sfxBtn.classList.toggle('on', sfxEnabled);
-        sfxBtn.textContent = sfxEnabled ? '⌨️ Cạch cạch: Bật' : '🔇 Tiếng phím: Tắt';
+        const cur = SFX_PROFILES.find((p) => p.id === sfxProfile) || SFX_PROFILES[0];
+        sfxBtn.classList.toggle('on', sfxProfile !== 'off');
+        sfxBtn.textContent = cur.label;
       };
       sfxBtn.onclick = () => {
-        sfxEnabled = !sfxEnabled;
-        try { localStorage.setItem(LS_SFX, sfxEnabled ? '1' : '0'); } catch {}
+        const curIdx = SFX_PROFILES.findIndex((p) => p.id === sfxProfile);
+        sfxProfile = SFX_PROFILES[(curIdx + 1) % SFX_PROFILES.length].id;
+        sfxEnabled = sfxProfile !== 'off';
+        try {
+          localStorage.setItem(LS_SFX_PROFILE, sfxProfile);
+          localStorage.setItem(LS_SFX, sfxEnabled ? '1' : '0');
+        } catch {}
         syncBtn();
-        if (sfxEnabled) playKeyClick(true);
+        if (sfxEnabled) playKeyClick(false);
       };
       syncBtn();
       hintBtn.parentNode.insertBefore(sfxBtn, hintBtn);
