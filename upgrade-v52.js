@@ -25,6 +25,34 @@
     window.speechSynthesis.onvoiceschanged = loadVoices;
   }
 
+  const IS_ANDROID_TABLET = /android|honor|huawei|harmony|magicos|pad/i.test(navigator.userAgent || '');
+
+  // Pre-unlocked reusable Audio element so Honor Pad 2 / Android never blocks MP3 fallback with NotAllowedError
+  let sharedAudioEl = null;
+  function getSharedAudio() {
+    if (!sharedAudioEl) {
+      sharedAudioEl = new Audio();
+      sharedAudioEl.preload = 'auto';
+    }
+    return sharedAudioEl;
+  }
+
+  function playOnlineTtsMp3(text, accent = 'en-GB', rate = 0.92, onDone = null) {
+    const clean = String(text || '').replace(/\s+/g, ' ').trim();
+    if (!clean) { if (onDone) onDone(); return; }
+    const tl = String(accent || 'en-GB').toLowerCase().includes('us') ? 'en-US' : 'en-GB';
+    const q = encodeURIComponent(clean.slice(0, 190));
+    const url = `https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl=${tl}&q=${q}`;
+    const audio = getSharedAudio();
+    try { audio.pause(); } catch {}
+    audio.src = url;
+    try { audio.playbackRate = Math.min(1.25, Math.max(0.68, Number(rate) || 0.92)); } catch {}
+    audio.onended = () => { if (typeof onDone === 'function') onDone(); };
+    audio.onerror = () => { if (typeof onDone === 'function') onDone(); };
+    const p = audio.play();
+    if (p && typeof p.catch === 'function') p.catch(() => { if (typeof onDone === 'function') onDone(); });
+  }
+
   function pickBestVoice(accent = 'en-GB') {
     const voices = loadVoices();
     if (!voices.length) return null;
@@ -37,11 +65,18 @@
       if (lang.startsWith(langPrefix)) s += 50;
       else if (lang.startsWith(shortLang)) s += 20;
       else return -100;
-      if (/natural|neural|online \(natural\)/.test(name)) s += 60;
-      if (/google uk english|google us english|google australian/.test(name)) s += 52;
-      if (/enhanced|premium|siri|libby|ryan|sonia|aria|jenny|guy|daniel|samantha|karen|serena|martha/.test(name)) s += 42;
-      if (/espeak|compact|robot|default/.test(name)) s -= 25;
-      if (v.localService === false) s += 10;
+      if (IS_ANDROID_TABLET) {
+        // Honor Pad 2 / Android tablets hang silently on non-local online voices! Prefer local voices.
+        if (v.localService === true) s += 65;
+        else s -= 40;
+        if (/google|english|en-gb|en-us/.test(name)) s += 25;
+      } else {
+        if (/natural|neural|online \(natural\)/.test(name)) s += 60;
+        if (/google uk english|google us english|google australian/.test(name)) s += 52;
+        if (/enhanced|premium|siri|libby|ryan|sonia|aria|jenny|guy|daniel|samantha|karen|serena|martha/.test(name)) s += 42;
+        if (v.localService === false) s += 10;
+      }
+      if (/espeak|compact|robot/.test(name)) s -= 25;
       return s;
     };
     return [...voices].sort((a, b) => scoreVoice(b) - scoreVoice(a))[0] || null;
@@ -54,18 +89,21 @@
     if (!clean) { if (onDone) onDone(); return; }
     const myRun = ++speakRun;
 
+    // Stop any playing fallback MP3
+    if (sharedAudioEl) { try { sharedAudioEl.pause(); } catch {} }
+
     if (!('speechSynthesis' in window)) {
-      if (typeof window.speakText === 'function') window.speakText(clean, accent, rate, onDone);
+      playOnlineTtsMp3(clean, accent, rate, onDone);
       return;
     }
 
+    const wasBusy = !!(window.speechSynthesis.speaking || window.speechSynthesis.pending);
     try {
       window.speechSynthesis.cancel();
       if (window.speechSynthesis.paused) window.speechSynthesis.resume();
     } catch {}
 
-    // Split longer sentences into natural breath clauses for human-like cadence
-    const clauses = clean.length > 65
+    const clauses = clean.length > 75
       ? clean.split(/(?<=[,;:.!?])\s+/).filter(Boolean)
       : [clean];
 
@@ -89,11 +127,12 @@
       if (keepUtterances.length > 8) keepUtterances.shift();
 
       let started = false;
+      // Fast 750ms watchdog: if Honor Pad 2 / Android TTS stays silent, immediately play MP3 stream!
       const watchdog = setTimeout(() => {
         if (myRun !== speakRun || started) return;
         try { window.speechSynthesis.cancel(); } catch {}
-        if (typeof window.speakText === 'function') window.speakText(clean, accent, rate, onDone);
-      }, 1400);
+        playOnlineTtsMp3(clean, accent, rate, onDone);
+      }, IS_ANDROID_TABLET ? 750 : 1200);
 
       u.onstart = () => {
         started = true;
@@ -102,7 +141,7 @@
       u.onend = () => {
         clearTimeout(watchdog);
         if (myRun !== speakRun) return;
-        if (idx < clauses.length) setTimeout(speakNext, 120);
+        if (idx < clauses.length) setTimeout(speakNext, 110);
         else if (typeof onDone === 'function') onDone();
       };
       u.onerror = (ev) => {
@@ -110,20 +149,23 @@
         if (myRun !== speakRun) return;
         const err = ev && ev.error ? String(ev.error).toLowerCase() : '';
         if (err === 'canceled' || err === 'interrupted') return;
-        if (typeof window.speakText === 'function') window.speakText(clean, accent, rate, onDone);
+        playOnlineTtsMp3(clean, accent, rate, onDone);
       };
       try {
         if (window.speechSynthesis.paused) window.speechSynthesis.resume();
         window.speechSynthesis.speak(u);
       } catch {
         clearTimeout(watchdog);
-        if (typeof window.speakText === 'function') window.speakText(clean, accent, rate, onDone);
+        playOnlineTtsMp3(clean, accent, rate, onDone);
       }
     };
 
-    setTimeout(speakNext, 75);
+    // Call synchronously inside user gesture when idle (prevents Android/Honor WebView gesture drop)
+    if (wasBusy) setTimeout(speakNext, 70);
+    else speakNext();
   }
   window.v52SpeakHD = speakHD;
+  window.v61PlayMp3Direct = playOnlineTtsMp3;
 
   /* ========================================================================
      2. CURATED HIGH-BAND IELTS PHRASE PACK (100% Rich Vietnamese Chunk Gloss)

@@ -27,7 +27,7 @@
     if (!('serviceWorker' in navigator)) return;
     const banner = document.createElement('div');
     banner.id = 'lb30-update-banner';
-    banner.innerHTML = '<span>✨ Đã có bản Lucas Band 8.0 v60 (Sửa lỗi bộ lọc Từ đơn &amp; nút thẻ bị ép dọc trên điện thoại · Tách riêng hoàn toàn giáo trình 0.0–3.5 không lẫn Band 7.0–8.5)!</span><button type="button" id="lb30-reload">Cập nhật ngay</button>';
+    banner.innerHTML = '<span>✨ Đã có bản Lucas Band 8.0 v61 (Sửa triệt để loa cụm từ im ru trên Honor Pad 2 · Thanh ôn riêng từng Band 0–8.0+ · +84 từ vựng Cambridge 19 &amp; Ngọc Bách)!</span><button type="button" id="lb30-reload">Cập nhật ngay</button>';
     document.body.appendChild(banner);
     let waiting = null;
     banner.querySelector('#lb30-reload').onclick = () => {

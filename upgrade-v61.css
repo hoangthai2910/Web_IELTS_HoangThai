@@ -1,0 +1,69 @@
+/* ==========================================================================
+   Lucas Band 8.0 — Upgrade v61:
+   Per-Band Vocabulary Track Switcher & Progress Bar (inherits all 7 themes cleanly)
+   ========================================================================== */
+
+#v61-band-track-bar {
+  border-radius: 18px;
+  padding: 12px 14px;
+  border: 1px solid var(--border-subtle);
+  background: var(--surface-card);
+  box-shadow: var(--v50-card-shadow), var(--v50-rim);
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  margin-bottom: 12px;
+}
+
+.v61-band-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.v61-band-pill {
+  padding: 6px 11px;
+  border-radius: 11px;
+  border: 1.5px solid var(--border-subtle);
+  background: var(--surface-muted);
+  color: var(--text-primary);
+  font-size: 11.5px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.14s ease;
+  white-space: nowrap;
+}
+.v61-band-pill:hover {
+  border-color: var(--accent, #0E5A54);
+  color: var(--accent, #0E5A54);
+}
+.v61-band-pill.active {
+  background: var(--accent, #0E5A54);
+  border-color: var(--accent, #0E5A54);
+  color: #ffffff;
+  box-shadow: 0 4px 12px -6px rgba(14, 90, 84, 0.55);
+}
+
+.v61-band-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 11.5px;
+  color: var(--text-secondary);
+}
+
+.v61-prog-track {
+  width: 100%;
+  height: 6px;
+  border-radius: 999px;
+  background: var(--surface-muted);
+  overflow: hidden;
+}
+.v61-prog-fill {
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--accent, #0E5A54), #14B8A6);
+  transition: width 0.25s ease;
+}
