@@ -27,7 +27,7 @@
     if (!('serviceWorker' in navigator)) return;
     const banner = document.createElement('div');
     banner.id = 'lb30-update-banner';
-    banner.innerHTML = '<span>✨ Đã có bản Lucas Band 8.0 v64 (Âm phím cơ THẬT thu âm từ Monkeytype NK Cream &amp; Click · Ngữ pháp Mất Gốc Số 0 siêu dễ hiểu có đọc chậm · +30 từ vựng cơ bản &amp; Giải thích nhanh sau khi gõ câu)!</span><button type="button" id="lb30-reload">Cập nhật ngay</button>';
+    banner.innerHTML = '<span>✨ Đã có bản Lucas Band 8.0 v65 (Gõ câu sâu có Combo/XP/Pháo sáng · Nhắc ôn lại tự động sau 15 phút có nút Bỏ qua · +45 từ &amp; nối câu bản xứ 0–5.0 · Nâng cấp Pro Lab 4 kỹ năng)!</span><button type="button" id="lb30-reload">Cập nhật ngay</button>';
     document.body.appendChild(banner);
     let waiting = null;
     banner.querySelector('#lb30-reload').onclick = () => {

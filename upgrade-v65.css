@@ -1,0 +1,232 @@
+/* ==========================================================================
+   Lucas Band 8.0 — Upgrade v65 CSS
+   Theme-safe styling (uses existing CSS vars; keeps all 7 themes untouched):
+   1. Deep Typing Alive: Combo Streak badge, XP pill, Encouragement bar, Sparkle burst
+   2. 15-Minute Active Recall Pill & Review Card Modal
+   3. 4-Skill Pro Quality Upgrade Cards (Listening / Reading / Writing / Speaking)
+   ========================================================================== */
+
+/* --- 1. Deep Typing Alive --- */
+.v65-alive-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  margin-top: 6px;
+  padding-top: 6px;
+  border-top: 1px dashed var(--border-subtle, rgba(14, 90, 84, 0.16));
+}
+
+.v65-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 9px;
+  border-radius: 999px;
+  font-size: 11.5px;
+  font-weight: 800;
+  background: var(--surface-card, rgba(255, 255, 255, 0.8));
+  border: 1px solid var(--border-subtle, rgba(14, 90, 84, 0.2));
+  color: var(--text-primary, inherit);
+  transition: transform 0.18s ease, background 0.18s ease;
+}
+
+.v65-pill.combo-hot {
+  background: rgba(234, 88, 12, 0.14);
+  border-color: rgba(234, 88, 12, 0.42);
+  color: #c2410c;
+}
+
+.v65-pill.pop {
+  animation: v65Pop 0.34s cubic-bezier(0.22, 1.4, 0.36, 1);
+}
+
+.v65-encourage {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--accent, #0e5a54);
+  min-height: 18px;
+}
+
+.v65-sparkle-layer {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 9998;
+  overflow: hidden;
+}
+
+.v65-sparkle-dot {
+  position: fixed;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  pointer-events: none;
+  animation: v65Sparkle 0.78s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@keyframes v65Pop {
+  0% { transform: scale(1); }
+  45% { transform: scale(1.22); }
+  100% { transform: scale(1); }
+}
+
+@keyframes v65Sparkle {
+  0% {
+    opacity: 1;
+    transform: translate(0, 0) scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(var(--dx, 0px), var(--dy, -60px)) scale(0.2);
+  }
+}
+
+/* --- 2. 15-Minute Active Recall Floating Pill & Modal --- */
+#v65-recall-pill {
+  position: fixed;
+  left: 16px;
+  bottom: 84px;
+  z-index: 9200;
+  display: none;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 14px;
+  border-radius: 999px;
+  background: var(--accent, #0e5a54);
+  color: #fff;
+  font-size: 12.5px;
+  font-weight: 800;
+  border: 2px solid rgba(255, 255, 255, 0.35);
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.22);
+  cursor: pointer;
+  animation: v65Pulse 2.1s infinite;
+}
+
+#v65-recall-pill.show {
+  display: inline-flex;
+}
+
+@keyframes v65Pulse {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.045); }
+}
+
+#v65-recall-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 9600;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  background: rgba(15, 23, 42, 0.52);
+  backdrop-filter: blur(4px);
+}
+
+#v65-recall-modal.show {
+  display: flex;
+}
+
+.v65-recall-card {
+  width: 100%;
+  max-width: 520px;
+  border-radius: 18px;
+  padding: 18px;
+  background: var(--surface-card, #ffffff);
+  color: var(--text-primary, #1e293b);
+  border: 1px solid var(--border-subtle, rgba(14, 90, 84, 0.22));
+  box-shadow: 0 22px 48px rgba(0, 0, 0, 0.24);
+}
+
+.v65-recall-input {
+  width: 100%;
+  margin-top: 10px;
+  padding: 10px 13px;
+  border-radius: 12px;
+  border: 1.5px solid var(--border-subtle, rgba(14, 90, 84, 0.28));
+  background: var(--surface-bg, rgba(255, 255, 255, 0.9));
+  color: var(--text-primary, inherit);
+  font-size: 15px;
+  font-weight: 700;
+  outline: none;
+}
+
+.v65-recall-input:focus {
+  border-color: var(--accent, #0e5a54);
+}
+
+/* --- 3. 4-Skill Pro Quality Upgrade Cards --- */
+.v65-skill-card {
+  margin-top: 14px;
+  padding: 16px;
+  border-radius: 16px;
+  background: var(--surface-card, rgba(255, 255, 255, 0.85));
+  border: 1px solid var(--border-subtle, rgba(14, 90, 84, 0.2));
+}
+
+.v65-skill-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.v65-skill-title {
+  font-family: 'Fraunces', Georgia, serif;
+  font-size: 16px;
+  font-weight: 800;
+  margin: 4px 0 0;
+}
+
+.v65-box {
+  padding: 11px 13px;
+  border-radius: 12px;
+  background: rgba(14, 90, 84, 0.06);
+  border: 1px solid var(--border-subtle, rgba(14, 90, 84, 0.16));
+  font-size: 13.5px;
+  line-height: 1.6;
+}
+
+.v65-compare-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 10px;
+  margin-top: 10px;
+}
+
+@media (min-width: 720px) {
+  .v65-compare-grid {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+.v65-b5-box {
+  padding: 11px 13px;
+  border-radius: 12px;
+  background: rgba(220, 38, 38, 0.06);
+  border: 1px solid rgba(220, 38, 38, 0.22);
+  font-size: 13.5px;
+  line-height: 1.55;
+}
+
+.v65-b7-box {
+  padding: 11px 13px;
+  border-radius: 12px;
+  background: rgba(22, 163, 74, 0.08);
+  border: 1px solid rgba(22, 163, 74, 0.26);
+  font-size: 13.5px;
+  line-height: 1.55;
+}
+
+.v65-conn-mark {
+  display: inline-block;
+  padding: 1px 6px;
+  border-radius: 6px;
+  background: rgba(14, 90, 84, 0.15);
+  color: var(--accent, #0e5a54);
+  font-weight: 800;
+}
