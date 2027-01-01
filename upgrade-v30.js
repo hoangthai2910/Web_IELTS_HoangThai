@@ -27,15 +27,26 @@
     if (!('serviceWorker' in navigator)) return;
     const banner = document.createElement('div');
     banner.id = 'lb30-update-banner';
-    banner.innerHTML = '<span>✨ Đã có bản Lucas Band 8.0 v69 (Giọng đọc Studio Youdao UK/US siêu trong trên iPhone/Android — nghe lại vô hạn · Sửa bố cục Mobile không che thanh dưới · Xưởng Paraphrase &amp; Dàn ý 2 phút IELTS Ngọc Bách 2027 +30 từ Band 8.0)!</span><button type="button" id="lb30-reload">Cập nhật ngay</button>';
+    banner.style.zIndex = '100080';
+    banner.innerHTML = '<span>✨ Đã có bản Lucas Band 8.0 v70 (Tự động cập nhật trên iPhone · Giọng Studio UK/US phát mượt + nút đổi nguồn giọng · +30 cụm từ vựng chất lượng cao)!</span><button type="button" id="lb30-reload">Cập nhật ngay</button>';
     document.body.appendChild(banner);
     let waiting = null;
+    let refreshing = false;
     banner.querySelector('#lb30-reload').onclick = () => {
       if (waiting) waiting.postMessage({ type: 'SKIP_WAITING' });
       window.location.reload();
     };
+    navigator.serviceWorker.addEventListener('controllerchange', () => {
+      if (refreshing) return;
+      refreshing = true;
+      window.location.reload();
+    });
     navigator.serviceWorker.getRegistration().then((reg) => {
       if (!reg) return;
+      reg.update().catch(() => {});
+      document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'visible') reg.update().catch(() => {});
+      });
       if (reg.waiting) { waiting = reg.waiting; banner.classList.add('show'); }
       reg.addEventListener('updatefound', () => {
         const nw = reg.installing;

@@ -42,11 +42,19 @@
   }
 
   // Pre-unlocked reusable Audio element (NEVER set crossOrigin on TTS MP3!)
+  const LS_VOICE_ENGINE = 'lucas_v70_voice_engine';
+  function getVoiceEngine() {
+    const v = localStorage.getItem(LS_VOICE_ENGINE);
+    return (v === 'google' || v === 'device') ? v : 'studio';
+  }
+
   let sharedAudioEl = null;
   function getSharedAudio() {
     if (!sharedAudioEl) {
       sharedAudioEl = new Audio();
       sharedAudioEl.preload = 'auto';
+      sharedAudioEl.setAttribute('playsinline', '');
+      sharedAudioEl.setAttribute('webkit-playsinline', '');
       window.__v52SharedAudio = sharedAudioEl;
     }
     return sharedAudioEl;
@@ -56,12 +64,9 @@
     const isUs = String(accent || 'en-GB').toLowerCase().includes('us');
     const q = encodeURIComponent(chunk);
     const tl = isUs ? 'en-US' : 'en-GB';
-    // 1. Youdao Studio Dictionary Voice (UK=type 1, US=type 2) — HTTP 200 even with Referer, crystal clear!
-    // 2. Google Translate TTS (works with no-referrer meta tag)
-    return [
-      `https://dict.youdao.com/dictvoice?audio=${q}&type=${isUs ? 2 : 1}`,
-      `https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl=${tl}&q=${q}`
-    ];
+    const youdao = `https://dict.youdao.com/dictvoice?audio=${q}&type=${isUs ? 2 : 1}`;
+    const google = `https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl=${tl}&q=${q}`;
+    return getVoiceEngine() === 'google' ? [google, youdao] : [youdao, google];
   }
 
   function speakViaBrowserSynth(clean, accent, rate, onDone) {
@@ -70,7 +75,6 @@
       return;
     }
     try {
-      // iOS Safari bug: ONLY call cancel() if actually speaking/pending, otherwise it kills the new utterance!
       if (window.speechSynthesis.speaking || window.speechSynthesis.pending) {
         window.speechSynthesis.cancel();
       }
@@ -117,7 +121,6 @@
       const tryUrl = () => {
         if (myMp3 !== mp3Run) return;
         if (uIdx >= urls.length) {
-          // Offline or both MP3 endpoints blocked -> fallback to local device voice
           speakViaBrowserSynth(chunk, accent, rate, () => {
             if (myMp3 === mp3Run) playNextPart();
           });
@@ -130,7 +133,7 @@
         } else {
           audio.src = url;
         }
-        audio.volume = 0.94;
+        audio.volume = 0.95;
         try {
           audio.preservesPitch = true;
           audio.mozPreservesPitch = true;
@@ -192,8 +195,7 @@
   function speakHD(text, accent = 'en-GB', rate = 0.92, onDone = null) {
     const clean = sanitizeTtsText(text);
     if (!clean) { if (onDone) onDone(); return; }
-    // Play Studio MP3 (Youdao UK/US -> Google TTS -> Browser Synth offline fallback) synchronously inside user tap!
-    if (navigator.onLine === false) {
+    if (navigator.onLine === false || getVoiceEngine() === 'device') {
       speakViaBrowserSynth(clean, accent, rate, onDone);
     } else {
       playOnlineTtsMp3(clean, accent, rate, onDone);
@@ -202,6 +204,29 @@
   window.v52SpeakHD = speakHD;
   window.speakHD = speakHD;
   window.v61PlayMp3Direct = playOnlineTtsMp3;
+
+  // Mount 1-tap Voice Engine Switcher next to #deepSpeakSlowBtn so user can always test/switch voices
+  function mountVoiceEngineBtn() {
+    const slowBtn = document.getElementById('deepSpeakSlowBtn');
+    if (!slowBtn || !slowBtn.parentNode || document.getElementById('v70-voice-eng-btn')) return;
+    const btn = document.createElement('button');
+    btn.id = 'v70-voice-eng-btn';
+    btn.type = 'button';
+    btn.className = 'px-2.5 py-1 rounded-lg surface-card text-xs font-semibold hover:opacity-85 transition';
+    const labels = { studio: '🎙️ Studio', google: '🌐 Google', device: '📱 Máy' };
+    const sync = () => { btn.textContent = labels[getVoiceEngine()]; btn.title = 'Đổi nguồn giọng đọc nếu giọng hiện tại không hợp tai'; };
+    sync();
+    btn.onclick = () => {
+      const order = ['studio', 'google', 'device'];
+      const next = order[(order.indexOf(getVoiceEngine()) + 1) % order.length];
+      localStorage.setItem(LS_VOICE_ENGINE, next);
+      sync();
+      speakHD(window.__activeDeepTarget || 'Voice ready', 'en-GB', 0.92);
+    };
+    slowBtn.parentNode.appendChild(btn);
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => setTimeout(mountVoiceEngineBtn, 300));
+  else setTimeout(mountVoiceEngineBtn, 300);
 
   /* ========================================================================
      2. CURATED HIGH-BAND IELTS PHRASE PACK (100% Rich Vietnamese Chunk Gloss)
