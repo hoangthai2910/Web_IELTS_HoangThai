@@ -39,16 +39,33 @@
     click: ['./sounds/click_1.wav', './sounds/click_2.wav', './sounds/click_3.wav']
   };
   const decodedPacks = { cream: [], click: [] };
-  let wavLoadingStarted = false;
+  const rawWavPacks = { cream: [], click: [] };
+  let wavDecodeStarted = false;
+
+  // Pre-fetch raw WAV bytes immediately on page load (no user gesture needed for fetch!)
+  Object.keys(REAL_WAV_URLS).forEach((packName) => {
+    REAL_WAV_URLS[packName].forEach((url) => {
+      fetch(url)
+        .then((r) => (r.ok ? r.arrayBuffer() : null))
+        .then((ab) => {
+          if (!ab) return;
+          rawWavPacks[packName].push(ab);
+          if (actx) {
+            actx.decodeAudioData(ab.slice(0))
+              .then((buf) => { if (buf) decodedPacks[packName].push(buf); })
+              .catch(() => {});
+          }
+        })
+        .catch(() => {});
+    });
+  });
 
   function loadRealKeyboardWavs(ctx) {
-    if (wavLoadingStarted || !ctx) return;
-    wavLoadingStarted = true;
-    Object.keys(REAL_WAV_URLS).forEach((packName) => {
-      REAL_WAV_URLS[packName].forEach((url) => {
-        fetch(url)
-          .then((r) => (r.ok ? r.arrayBuffer() : null))
-          .then((ab) => (ab ? ctx.decodeAudioData(ab.slice(0)) : null))
+    if (wavDecodeStarted || !ctx) return;
+    wavDecodeStarted = true;
+    Object.keys(rawWavPacks).forEach((packName) => {
+      rawWavPacks[packName].forEach((ab) => {
+        ctx.decodeAudioData(ab.slice(0))
           .then((buf) => { if (buf) decodedPacks[packName].push(buf); })
           .catch(() => {});
       });

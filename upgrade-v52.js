@@ -48,16 +48,18 @@
     return (v === 'google' || v === 'device') ? v : 'studio';
   }
 
-  let sharedAudioEl = null;
-  function getSharedAudio() {
-    if (!sharedAudioEl) {
-      sharedAudioEl = new Audio();
-      sharedAudioEl.preload = 'auto';
-      sharedAudioEl.setAttribute('playsinline', '');
-      sharedAudioEl.setAttribute('webkit-playsinline', '');
-      window.__v52SharedAudio = sharedAudioEl;
-    }
-    return sharedAudioEl;
+  let activeAudioEl = null;
+  function stopActiveMp3() {
+    if (!activeAudioEl) return;
+    try {
+      activeAudioEl.onplaying = null;
+      activeAudioEl.onended = null;
+      activeAudioEl.onerror = null;
+      activeAudioEl.pause();
+      activeAudioEl.removeAttribute('src');
+    } catch {}
+    activeAudioEl = null;
+    window.__v52SharedAudio = null;
   }
 
   function buildMp3Urls(chunk, accent) {
@@ -99,13 +101,13 @@
     const clean = sanitizeTtsText(text);
     if (!clean) { if (onDone) onDone(); return; }
     const myMp3 = ++mp3Run;
+    stopActiveMp3();
     if ('speechSynthesis' in window && (window.speechSynthesis.speaking || window.speechSynthesis.pending)) {
       try { window.speechSynthesis.cancel(); } catch {}
     }
     const parts = clean.length > 165
       ? clean.match(/[^.!?,;]+[.!?,;]*/g).map((s) => s.trim()).filter(Boolean)
       : [clean];
-    const audio = getSharedAudio();
     let pIdx = 0;
 
     const playNextPart = () => {
@@ -120,6 +122,7 @@
 
       const tryUrl = () => {
         if (myMp3 !== mp3Run) return;
+        stopActiveMp3();
         if (uIdx >= urls.length) {
           speakViaBrowserSynth(chunk, accent, rate, () => {
             if (myMp3 === mp3Run) playNextPart();
@@ -127,33 +130,57 @@
           return;
         }
         const url = urls[uIdx++];
-        try { audio.pause(); } catch {}
-        if (audio.src === url) {
-          try { audio.currentTime = 0; } catch {}
-        } else {
-          audio.src = url;
-        }
+        // Always create a fresh Audio() instance — Youdao/Google TTS streams lack Accept-Ranges so currentTime=0 stalls on 2nd tap!
+        const audio = new Audio();
+        audio.preload = 'auto';
+        audio.setAttribute('playsinline', '');
+        audio.setAttribute('webkit-playsinline', '');
         audio.volume = 0.95;
+        activeAudioEl = audio;
+        window.__v52SharedAudio = audio;
+
+        let started = false;
+        let failed = false;
+        const failAndNext = () => {
+          if (failed || myMp3 !== mp3Run) return;
+          failed = true;
+          clearTimeout(stallTimer);
+          tryUrl();
+        };
+
+        // 2.2s stall watchdog: if Youdao/Google hangs on mobile data, immediately jump to next voice!
+        const stallTimer = setTimeout(() => {
+          if (!started && myMp3 === mp3Run) failAndNext();
+        }, 2200);
+
+        audio.onplaying = () => {
+          if (myMp3 !== mp3Run) { try { audio.pause(); } catch {} return; }
+          started = true;
+          clearTimeout(stallTimer);
+        };
+        audio.onended = () => {
+          clearTimeout(stallTimer);
+          if (myMp3 !== mp3Run) return;
+          if (pIdx < parts.length) playNextPart();
+          else if (typeof onDone === 'function') onDone();
+        };
+        audio.onerror = () => {
+          failAndNext();
+        };
+
+        audio.src = url;
         try {
           audio.preservesPitch = true;
           audio.mozPreservesPitch = true;
           audio.webkitPreservesPitch = true;
           audio.playbackRate = Math.min(1.18, Math.max(0.8, Number(rate) || 0.94));
         } catch {}
-        audio.onended = () => {
-          if (myMp3 !== mp3Run) return;
-          if (pIdx < parts.length) playNextPart();
-          else if (typeof onDone === 'function') onDone();
-        };
-        audio.onerror = () => {
-          if (myMp3 !== mp3Run) return;
-          tryUrl();
-        };
+
         const p = audio.play();
         if (p && typeof p.catch === 'function') {
           p.catch(() => {
             if (myMp3 !== mp3Run) return;
-            tryUrl();
+            failAndNext();
           });
         }
       };

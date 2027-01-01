@@ -28,7 +28,7 @@
     const banner = document.createElement('div');
     banner.id = 'lb30-update-banner';
     banner.style.zIndex = '100080';
-    banner.innerHTML = '<span>✨ Đã có bản Lucas Band 8.0 v70 (Tự động cập nhật trên iPhone · Giọng Studio UK/US phát mượt + nút đổi nguồn giọng · +30 cụm từ vựng chất lượng cao)!</span><button type="button" id="lb30-reload">Cập nhật ngay</button>';
+    banner.innerHTML = '<span>✨ Đã có bản Lucas Band 8.0 v71 (Sửa triệt để lỗi âm thanh lúc lên lúc không trên Xiaomi / Samsung / Honor Pad 2 / Laptop Asus — phát mới 100% mỗi lần bấm + tải sẵn âm phím cơ)!</span><button type="button" id="lb30-reload">Cập nhật ngay</button>';
     document.body.appendChild(banner);
     let waiting = null;
     let refreshing = false;
