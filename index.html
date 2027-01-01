@@ -4814,6 +4814,10 @@ Ultimately, short-form videos are not inherently harmful, but intentional bounda
 
     let __speakRunId = 0;
     function speakText(text, accent = 'en-GB', rate = 0.92, onDone = null) {
+      if (typeof window.v52SpeakHD === 'function') {
+        window.v52SpeakHD(text, accent, rate, onDone);
+        return;
+      }
       const finishSpeak = () => { try { if (typeof onDone === 'function') onDone(); } catch (_) {} };
       const clean = String(text || '').replace(/\s+/g, ' ').trim();
       if (!clean) { finishSpeak(); return; }
@@ -14286,7 +14290,7 @@ In my view, framing this issue as an either-or choice is misguided. Governments 
 
   <dialog id="v39WordModal" class="v39-dialog rounded-2xl p-0 max-w-xl w-[94vw] shadow-2xl border" aria-label="Chi tiết từ vựng chuẩn Từ điển"></dialog>
   <dialog id="v41QuickCaptureDialog" class="v39-dialog rounded-2xl p-0 max-w-xl w-[94vw] shadow-2xl border" aria-label="Bắt từ ở mọi nơi &amp; Tạo bộ từ thông minh"></dialog>
-  <script src="./upgrade-v30.js?v=70" defer></script>
+  <script src="./upgrade-v30.js?v=71" defer></script>
   <script src="./upgrade-v39.js?v=42" defer></script>
   <script src="./upgrade-v40.js?v=42" defer></script>
   <script src="./upgrade-v41.js?v=42" defer></script>
@@ -14300,7 +14304,7 @@ In my view, framing this issue as an either-or choice is misguided. Governments 
   <script src="./upgrade-v49.js?v=50" defer></script>
   <script src="./upgrade-v50.js?v=60" defer></script>
   <script src="./upgrade-v51.js?v=52" defer></script>
-  <script src="./upgrade-v52.js?v=70" defer></script>
+  <script src="./upgrade-v52.js?v=71" defer></script>
   <script src="./upgrade-v53.js?v=55" defer></script>
   <script src="./upgrade-v54.js?v=55" defer></script>
   <script src="./upgrade-v55.js?v=56" defer></script>
@@ -14310,7 +14314,7 @@ In my view, framing this issue as an either-or choice is misguided. Governments 
   <script src="./upgrade-v61.js?v=62" defer></script>
   <script src="./upgrade-v62.js?v=67" defer></script>
   <script src="./upgrade-v63.js?v=69" defer></script>
-  <script src="./upgrade-v65.js?v=70" defer></script>
-  <script src="./upgrade-v67.js?v=70" defer></script>
+  <script src="./upgrade-v65.js?v=71" defer></script>
+  <script src="./upgrade-v67.js?v=71" defer></script>
 </body>
 </html>

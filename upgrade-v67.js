@@ -194,6 +194,64 @@
         ' its lowest point in the final year.'
       ],
       modelFullText: 'Between 2010 and 2020, solar power output rose sharply from 10% to 42%. Meanwhile, coal consumption declined steadily, reaching its lowest point in the final year.'
+    },
+    {
+      title: 'Task 2 · Cân bằng Công việc & Cuộc sống (Work-Life Balance)',
+      level: 'Band 5.0 → Band 7.5+',
+      draft: [
+        'Many employees work overtime every day ',
+        { id: 'w1', bad: 'for earning', fix: 'to earn', why: 'Diễn đạt mục đích của hành động dùng "to + V" (to earn), KHÔNG dùng "for + V-ing"!' },
+        ' higher salaries. However, ',
+        { id: 'w2', bad: 'this cause', fix: 'this causes', why: 'Đại từ số ít "this" làm chủ ngữ bắt buộc động từ phải chia số ít "causes".' },
+        ' serious health problems and ',
+        { id: 'w3', bad: 'less time', fix: 'leaves little time', why: 'Thiếu động từ song song với "causes" — dùng "leaves little time" giúp câu cân đối và tự nhiên hơn.' },
+        ' for family. Companies should offer ',
+        { id: 'w4', bad: 'flexible working time', fix: 'flexible working hours', why: 'Collocation chuẩn bản xứ luôn dùng số nhiều "flexible working hours" (giờ làm việc linh hoạt).' },
+        ' so staff can ',
+        { id: 'w5', bad: 'cope up with', fix: 'cope with', why: 'Lỗi cực phổ biến: chỉ dùng "cope WITH" — tuyệt đối không có chữ "up"!' },
+        ' daily stress.'
+      ],
+      model: [
+        'Many employees routinely work overtime ',
+        { id: 'w1', text: 'to earn' },
+        ' higher incomes. However, ',
+        { id: 'w2', text: 'this causes' },
+        ' chronic fatigue and ',
+        { id: 'w3', text: 'leaves little time' },
+        ' for family life. Employers ought to offer ',
+        { id: 'w4', text: 'flexible working hours' },
+        ' so staff can effectively ',
+        { id: 'w5', text: 'cope with' },
+        ' workplace pressure.'
+      ],
+      modelFullText: 'Many employees routinely work overtime to earn higher incomes. However, this causes chronic fatigue and leaves little time for family life. Employers ought to offer flexible working hours so staff can effectively cope with workplace pressure.'
+    },
+    {
+      title: 'Task 1 · Biểu đồ Cột (Chi tiêu Hộ gia đình)',
+      level: 'Band 5.0 → Band 7.5+',
+      draft: [
+        'The bar chart ',
+        { id: 'b1', bad: 'compare', fix: 'compares', why: 'Chủ ngữ số ít "The bar chart" → động từ mở bài Task 1 bắt buộc thêm s: "compares"!' },
+        ' household spending ',
+        { id: 'b2', bad: 'in', fix: 'across', why: 'So sánh nhiều quốc gia/thành phố dùng "across four nations" tự nhiên và học thuật hơn "in".' },
+        ' four nations in 2020. Overall, housing ',
+        { id: 'b3', bad: 'was the biggest', fix: 'accounted for the largest share', why: 'Thay "was the biggest" (Band 5.0) bằng cụm tủ Task 1 "accounted for the largest share" (chiếm tỷ trọng lớn nhất → Band 7.5+).' },
+        ' of expenditure, ',
+        { id: 'b4', bad: 'but', fix: 'whereas', why: 'Dùng liên từ đối chiếu học thuật "whereas" thay cho "but" trong Task 1.' },
+        ' leisure received the smallest proportion.'
+      ],
+      model: [
+        'The bar chart ',
+        { id: 'b1', text: 'compares' },
+        ' household spending ',
+        { id: 'b2', text: 'across' },
+        ' four nations in 2020. Overall, housing ',
+        { id: 'b3', text: 'accounted for the largest share' },
+        ' of expenditure, ',
+        { id: 'b4', text: 'whereas' },
+        ' leisure consistently received the smallest proportion.'
+      ],
+      modelFullText: 'The bar chart compares household spending across four nations in 2020. Overall, housing accounted for the largest share of expenditure, whereas leisure consistently received the smallest proportion.'
     }
   ];
 

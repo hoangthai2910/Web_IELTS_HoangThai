@@ -41,47 +41,77 @@
       .trim();
   }
 
-  // Pre-unlocked reusable Audio element so Honor Pad 2 / Android / iOS never blocks MP3 fallback
+  // Pre-unlocked reusable Audio element (NEVER set crossOrigin on Google TTS MP3 or browsers block with CORS!)
   let sharedAudioEl = null;
   function getSharedAudio() {
     if (!sharedAudioEl) {
       sharedAudioEl = new Audio();
       sharedAudioEl.preload = 'auto';
-      sharedAudioEl.crossOrigin = 'anonymous';
+      window.__v52SharedAudio = sharedAudioEl;
     }
     return sharedAudioEl;
   }
 
+  let mp3Run = 0;
   function playOnlineTtsMp3(text, accent = 'en-GB', rate = 0.92, onDone = null) {
     const clean = sanitizeTtsText(text);
     if (!clean) { if (onDone) onDone(); return; }
+    const myMp3 = ++mp3Run;
     // Always stop browser TTS before starting MP3 so two voices NEVER overlap/crackle
     if ('speechSynthesis' in window) {
       try { window.speechSynthesis.cancel(); } catch {}
     }
     const tl = String(accent || 'en-GB').toLowerCase().includes('us') ? 'en-US' : 'en-GB';
-    const q = encodeURIComponent(clean.slice(0, 190));
-    const url = `https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl=${tl}&q=${q}`;
+    // Split long passages into <= 170-char chunks so full sentences play completely
+    const parts = clean.length > 170
+      ? clean.match(/[^.!?,;]+[.!?,;]*/g).map((s) => s.trim()).filter(Boolean)
+      : [clean];
     const audio = getSharedAudio();
-    try { audio.pause(); audio.currentTime = 0; } catch {}
-    audio.src = url;
-    audio.volume = 0.92;
-    try {
-      audio.preservesPitch = true;
-      audio.mozPreservesPitch = true;
-      audio.webkitPreservesPitch = true;
-      // Keep MP3 playbackRate >= 0.82 so low-bitrate TTS streams never crackle or distort
-      audio.playbackRate = Math.min(1.15, Math.max(0.82, Number(rate) || 0.94));
-    } catch {}
-    audio.onplay = () => {
-      if ('speechSynthesis' in window) {
-        try { window.speechSynthesis.cancel(); } catch {}
+    let pIdx = 0;
+
+    const playNextPart = () => {
+      if (myMp3 !== mp3Run) return;
+      if (pIdx >= parts.length) {
+        if (typeof onDone === 'function') onDone();
+        return;
+      }
+      const chunk = parts[pIdx++].slice(0, 185);
+      const q = encodeURIComponent(chunk);
+      const url = `https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl=${tl}&q=${q}`;
+      try { audio.pause(); } catch {}
+      // Force reload even when replaying the exact same phrase multiple times
+      if (audio.src === url) {
+        try { audio.currentTime = 0; } catch {}
+      } else {
+        audio.src = url;
+      }
+      audio.volume = 0.92;
+      try {
+        audio.preservesPitch = true;
+        audio.mozPreservesPitch = true;
+        audio.webkitPreservesPitch = true;
+        audio.playbackRate = Math.min(1.15, Math.max(0.82, Number(rate) || 0.94));
+      } catch {}
+      audio.onplay = () => {
+        if ('speechSynthesis' in window) {
+          try { window.speechSynthesis.cancel(); } catch {}
+        }
+      };
+      audio.onended = () => {
+        if (myMp3 !== mp3Run) return;
+        if (pIdx < parts.length) playNextPart();
+        else if (typeof onDone === 'function') onDone();
+      };
+      audio.onerror = () => {
+        if (myMp3 !== mp3Run) return;
+        if (typeof onDone === 'function') onDone();
+      };
+      const p = audio.play();
+      if (p && typeof p.catch === 'function') {
+        p.catch(() => { if (typeof onDone === 'function') onDone(); });
       }
     };
-    audio.onended = () => { if (typeof onDone === 'function') onDone(); };
-    audio.onerror = () => { if (typeof onDone === 'function') onDone(); };
-    const p = audio.play();
-    if (p && typeof p.catch === 'function') p.catch(() => { if (typeof onDone === 'function') onDone(); });
+    playNextPart();
   }
 
   function pickBestVoice(accent = 'en-GB') {
@@ -114,21 +144,23 @@
   }
 
   let speakRun = 0;
+  let preferMp3Session = false;
   const keepUtterances = [];
   function speakHD(text, accent = 'en-GB', rate = 0.92, onDone = null) {
     const clean = sanitizeTtsText(text);
     if (!clean) { if (onDone) onDone(); return; }
     const myRun = ++speakRun;
+    mp3Run++; // Cancel any in-flight MP3 chain
 
     // Stop any playing fallback MP3 immediately
     if (sharedAudioEl) { try { sharedAudioEl.pause(); sharedAudioEl.currentTime = 0; } catch {} }
 
-    if (!('speechSynthesis' in window)) {
+    // If speechSynthesis previously stalled on this mobile device, go straight to crystal-clear MP3!
+    if (!('speechSynthesis' in window) || preferMp3Session) {
       playOnlineTtsMp3(clean, accent, rate, onDone);
       return;
     }
 
-    const wasBusy = !!(window.speechSynthesis.speaking || window.speechSynthesis.pending);
     try {
       window.speechSynthesis.cancel();
       if (window.speechSynthesis.paused) window.speechSynthesis.resume();
@@ -154,17 +186,18 @@
       if (bestVoice) u.voice = bestVoice;
       u.rate = Math.min(1.2, Math.max(0.72, Number(rate) || 0.92));
       u.pitch = 1.0;
-      u.volume = 0.92; // Avoid mobile speaker digital clipping/crackling
+      u.volume = 0.92;
       keepUtterances.push(u);
-      if (keepUtterances.length > 8) keepUtterances.shift();
+      if (keepUtterances.length > 10) keepUtterances.shift();
 
       let started = false;
       const watchdog = setTimeout(() => {
         if (myRun !== speakRun || started || fellBackToMp3) return;
         fellBackToMp3 = true;
+        preferMp3Session = true; // Remember that device synth stalled so next taps are instant!
         try { window.speechSynthesis.cancel(); } catch {}
         playOnlineTtsMp3(clean, accent, rate, onDone);
-      }, IS_ANDROID_TABLET ? 900 : 1400);
+      }, IS_ANDROID_TABLET ? 650 : 950);
 
       u.onstart = () => {
         if (myRun !== speakRun || fellBackToMp3) {
@@ -178,7 +211,7 @@
       u.onend = () => {
         clearTimeout(watchdog);
         if (myRun !== speakRun || fellBackToMp3) return;
-        if (idx < clauses.length) setTimeout(speakNext, 110);
+        if (idx < clauses.length) setTimeout(speakNext, 90);
         else if (typeof onDone === 'function') onDone();
       };
       u.onerror = (ev) => {
@@ -187,6 +220,7 @@
         const err = ev && ev.error ? String(ev.error).toLowerCase() : '';
         if (err === 'canceled' || err === 'interrupted') return;
         fellBackToMp3 = true;
+        preferMp3Session = true;
         playOnlineTtsMp3(clean, accent, rate, onDone);
       };
       try {
@@ -195,12 +229,13 @@
       } catch {
         clearTimeout(watchdog);
         fellBackToMp3 = true;
+        preferMp3Session = true;
         playOnlineTtsMp3(clean, accent, rate, onDone);
       }
     };
 
-    if (wasBusy) setTimeout(speakNext, 80);
-    else speakNext();
+    // Always call synchronously inside the user tap gesture so iOS/Android never drops the 2nd click!
+    speakNext();
   }
   window.v52SpeakHD = speakHD;
   window.speakHD = speakHD;

@@ -630,6 +630,46 @@
       opts: ['Lũ lụt lớn', 'Bảo trì đá kém', 'Động đất'],
       ans: 1,
       exp: '"Although... assumed" là quan điểm cũ (bẫy); "primary culprit" = main cause → bảo trì đá kém.'
+    },
+    {
+      part: 'Part 1 · Bẫy đánh vần & số phòng',
+      script: 'Your appointment is in room B-14 on the ground floor. Sorry, let me double-check the screen—they moved Dr. Green to room D-40 upstairs.',
+      q: 'Cuộc hẹn cuối cùng diễn ra ở phòng nào?',
+      opts: ['B-14', 'D-14', 'D-40'],
+      ans: 2,
+      exp: 'Bẫy kép cực hay ra ở Part 1: chữ B vs D và số 14 (fourteen) vs 40 (forty). Luôn nghe câu tự sửa "Sorry, let me double-check..."!'
+    },
+    {
+      part: 'Part 2 · Bẫy hướng bản đồ (Map Labelling)',
+      script: 'Walk straight past the fountain, turn left at the rose garden, and you will see the gift shop directly opposite the ticket booth.',
+      q: 'Cửa hàng quà lưu niệm nằm ở vị trí nào?',
+      opts: ['Ngay cạnh đài phun nước', 'Đối diện quầy bán vé', 'Bên trong vườn hồng'],
+      ans: 1,
+      exp: 'Nghe kỹ giới từ chốt vị trí cuối: "directly opposite the ticket booth" = đối diện quầy vé.'
+    },
+    {
+      part: 'Part 3 · Bẫy phản hồi của Giảng viên (Tutor)',
+      script: 'Your bibliography is impressively thorough, yet the introduction tries to cover too many countries. Narrowing it down to two Southeast Asian cities would sharpen your argument.',
+      q: 'Giảng viên khuyên sinh viên sửa phần nào của bài luận?',
+      opts: ['Bổ sung thêm tài liệu tham khảo', 'Thu hẹp phạm vi phần mở bài còn 2 thành phố', 'Viết lại toàn bộ phần kết luận'],
+      ans: 1,
+      exp: '"bibliography is impressively thorough" là lời khen (giữ nguyên); "yet the introduction..." mới là điểm cần sửa.'
+    },
+    {
+      part: 'Part 4 · Bẫy phủ định ngầm (rarely / scarcely)',
+      script: 'Early urban planners expected rooftop gardens to eliminate summer air-conditioning bills, yet in reality they scarcely reduce cooling costs in high-rise towers.',
+      q: 'Vườn trên mái ảnh hưởng thế nào đến hóa đơn điều hòa ở tòa nhà cao tầng?',
+      opts: ['Xóa bỏ hoàn toàn tiền điện', 'Hầu như không làm giảm chi phí làm mát', 'Làm tăng gấp đôi chi phí điện'],
+      ans: 1,
+      exp: 'Từ phủ định ngầm "scarcely" = hầu như không! Người học hay bị lừa nghe thấy chữ "reduce" rồi chọn nhầm.'
+    },
+    {
+      part: 'Part 1 · Bẫy thời gian & giờ mở cửa',
+      script: 'The swimming pool opens at six-thirty on weekdays, though on Sundays we do not unlock the doors until eight-fifteen.',
+      q: 'Chủ nhật hồ bơi mở cửa lúc mấy giờ?',
+      opts: ['6:30', '8:15', '8:50'],
+      ans: 1,
+      exp: 'Chú ý đối chiếu ngày hỏi: câu hỏi hỏi "Chủ nhật" → đáp án là 8:15 (eight-fifteen), không phải 6:30 ngày thường.'
     }
   ];
 
@@ -665,6 +705,38 @@
       opts: ['TRUE', 'FALSE', 'NOT GIVEN'],
       ans: 0,
       exp: 'TRUE: "freezing temperatures" = cold weather; "lose efficiency" = reduces how well they perform.'
+    },
+    {
+      tag: 'Matching Headings · Ý chính đoạn văn',
+      passage: 'Rather than demolishing aging concrete warehouses, architects in Rotterdam have converted them into sunlit co-working hubs and public libraries, cutting construction carbon emissions by nearly half.',
+      stmt: 'Tiêu đề phù hợp nhất cho đoạn văn trên là gì?',
+      opts: ['The rising cost of modern steel', 'Environmental benefits of repurposing old buildings', 'Why public libraries are closing'],
+      ans: 1,
+      exp: 'Đoạn nói về chuyển đổi nhà kho cũ ("repurposing old buildings") giúp cắt giảm gần một nửa khí thải carbon ("environmental benefits").'
+    },
+    {
+      tag: 'TFNG · Bẫy so sánh không có trong bài',
+      passage: 'Sleep researchers found that teenagers who kept smartphones outside their bedrooms fell asleep an average of twenty-five minutes earlier than before.',
+      stmt: 'Teenagers who removed phones slept better than adults in the same study.',
+      opts: ['TRUE', 'FALSE', 'NOT GIVEN'],
+      ans: 2,
+      exp: 'NOT GIVEN: Bài chỉ so sánh thanh thiếu niên với chính họ trước đây ("than before"), hoàn toàn không nhắc đến người lớn ("adults").'
+    },
+    {
+      tag: 'YNNG · Quan điểm tác giả (Yes / No / Not Given)',
+      passage: 'Although automated essay graders save teachers hours of routine marking, they remain incapable of appreciating subtle humor or original cultural metaphors.',
+      stmt: 'The writer believes automated graders can fully evaluate creative writing.',
+      opts: ['YES', 'NO', 'NOT GIVEN'],
+      ans: 1,
+      exp: 'NO: Tác giả khẳng định máy chấm "incapable of appreciating subtle humor or original cultural metaphors" → trái ngược với "fully evaluate".'
+    },
+    {
+      tag: 'Paraphrase · Từ vựng học thuật Passage 3',
+      passage: 'Over-reliance on a single export crop left the island economy highly vulnerable to sudden shifts in international commodity prices.',
+      stmt: 'Từ "vulnerable" trong đoạn trên gần nghĩa nhất với cụm nào?',
+      opts: ['easily harmed or affected', 'completely independent', 'financially profitable'],
+      ans: 0,
+      exp: 'vulnerable to = dễ bị tổn thương/tác động bởi. Nắm kỹ từ này vì xuất hiện liên tục ở Reading Passage 2 & 3!'
     }
   ];
 
@@ -698,6 +770,24 @@
       b5: 'In conclusion, both schools and parents should help children be healthy.',
       b7: 'In conclusion, curbing childhood obesity requires a concerted effort from both educational institutions and parents alike.',
       why: 'Cụm "requires a concerted effort from both A and B alike" là mẫu kết bài Band 8.0 dùng được cho hầu hết mọi đề Task 2!'
+    },
+    {
+      type: 'Task 1 · Câu Overview chuẩn Band 8.0',
+      b5: 'Overall, City A is highest and City B is lowest in the chart.',
+      b7: 'Overall, the most salient feature of the chart is that City A consistently outperformed all other regions, whereas City B lagged far behind.',
+      why: 'Cụm "the most salient feature... outperformed... whereas... lagged far behind" giúp điểm Task Achievement & LR vọt lên 7.5–8.0!'
+    },
+    {
+      type: 'Task 2 · Nêu ví dụ thuyết phục (Health)',
+      b5: 'For example, Japan has healthy food so people live long.',
+      b7: 'A compelling illustration of this is Japan, where a diet rich in fresh seafood and vegetables underpins one of the world’s highest life expectancies.',
+      why: 'Mở ví dụ bằng "A compelling illustration of this is..., where..." + động từ C1 "underpins" tạo câu phức đẳng cấp giám khảo.'
+    },
+    {
+      type: 'Task 2 · Phản biện giải pháp (Work)',
+      b5: 'Working from home is good, but it is not enough to fix stress.',
+      b7: 'While remote work can alleviate commuting fatigue, it is by no means a panacea for chronic workplace burnout.',
+      why: 'Cấu trúc "it is by no means a panacea for..." (không hề là thuốc chữa bách bệnh) ghi điểm tư duy phản biện cực mạnh!'
     }
   ];
 
@@ -729,6 +819,34 @@
       native: 'From my point of view, hectic work schedules are the main reason. To put it simply, people feel drained by evening; as a result, they often put off working out even though they know it’s worth the effort.',
       connectors: ['From my point of view', 'To put it simply', 'as a result', 'worth the effort'],
       vi: 'Theo góc nhìn của tôi, lịch làm việc bận rộn là lý do chính. Nói đơn giản là tới tối mọi người đã cạn năng lượng; kết quả là họ hay trì hoãn tập luyện dù biết rất xứng đáng.'
+    },
+    {
+      q: 'Part 1: Do you often cook at home?',
+      b4: 'Yes, I cook at home because restaurant food is expensive.',
+      native: 'Pretty much every day, actually! Not only does cooking save me a fair bit of money, but it also lets me control fresh ingredients. Once in a blue moon I’ll grab a bite outside when I’m exhausted.',
+      connectors: ['Pretty much', 'actually', 'Not only', 'Once in a blue moon', 'grab a bite'],
+      vi: 'Thật ra hầu như ngày nào tôi cũng nấu! Tự nấu không chỉ tiết kiệm kha khá tiền mà còn giúp tôi kiểm soát nguyên liệu tươi. Hiếm lắm lúc nào quá mệt tôi mới ăn nhanh bên ngoài.'
+    },
+    {
+      q: 'Part 2: Describe a skill you learned recently',
+      b4: 'I learned English typing. It was hard at first, now it is good.',
+      native: 'Believe it or not, I used to dread typing full English sentences. At first I kept making silly typos, yet sticking to five-minute reviews really paid off. All in all, it was well worth the effort.',
+      connectors: ['Believe it or not', 'At first', 'paid off', 'All in all', 'well worth the effort'],
+      vi: 'Tin hay không thì tùy, trước đây tôi từng rất ngại gõ cả câu tiếng Anh. Ban đầu tôi hay gõ sai lặt vặt, nhưng kiên trì ôn 5 phút đã thực sự được đền đáp. Tóm lại là hoàn toàn xứng đáng.'
+    },
+    {
+      q: 'Part 3: Should children learn a foreign language early?',
+      b4: 'Yes, young kids learn fast and it helps their future job.',
+      native: 'Without a doubt, yes. Children pick up natural pronunciation effortlessly through songs and stories; on top of that, being bilingual opens huge doors for them in the long run.',
+      connectors: ['Without a doubt', 'pick up', 'on top of that', 'in the long run'],
+      vi: 'Chắc chắn rồi. Trẻ nhỏ tiếp thu phát âm tự nhiên cực nhẹ nhàng qua bài hát và truyện; thêm vào đó, biết hai ngôn ngữ mở ra cánh cửa lớn cho các em về lâu dài.'
+    },
+    {
+      q: 'Part 1: Are you a morning person or a night owl?',
+      b4: 'I like morning because it is quiet and fresh.',
+      native: 'To be fair, I used to stay up late, but now I’m definitely a morning person. Waking up early feels like a breath of fresh air, and I can figure out my priorities before the city gets noisy.',
+      connectors: ['To be fair', 'a breath of fresh air', 'figure out'],
+      vi: 'Công bằng mà nói trước tôi hay thức khuya, nhưng giờ chắc chắn là người dậy sớm. Thức dậy sớm mang lại cảm giác như làn gió mới, và tôi sắp xếp xong việc ưu tiên trước khi phố xá ồn ào.'
     }
   ];
 
