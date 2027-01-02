@@ -262,8 +262,8 @@
       card.innerHTML = `
         <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:6px">
           <div>
-            <span class="v51-j-badge">⌨️ v87 · GÕ SÂU 3 TẦNG (ĐỦ 3 NGHĨA VIỆT RIÊNG BIỆT)</span>
-            <h3 class="v76-title" style="margin-top:4px">Từ đơn ≠ Cụm từ ≠ Cả câu · Nghĩa Việt chuẩn từng tầng</h3>
+            <span class="v51-j-badge">⌨️ v88 · GÕ SÂU 3 TẦNG + PHÂN TÍCH S+V+O &amp; GIỚI TỪ</span>
+            <h3 class="v76-title" style="margin-top:4px">Từ đơn ≠ Cụm từ ≠ Cả câu · Giải thích loại từ &amp; cấu trúc câu</h3>
           </div>
           <div class="v76-btns">
             <button type="button" class="v76-btn ${listenMode ? 'warn active' : ''}" id="v84-listen-tgl">${listenMode ? '🎧 Nghe gõ' : '👁️ Có gợi ý'}</button>

@@ -125,3 +125,16 @@
   border: 1px solid var(--border-subtle, rgba(14, 90, 84, 0.22));
   box-shadow: 0 8px 26px rgba(0, 0, 0, 0.05);
 }
+
+/* Fix right-side clipping on tablet / laptop headers */
+header.aio-top-header {
+  flex-wrap: wrap !important;
+  row-gap: 6px !important;
+  max-width: 100% !important;
+  box-sizing: border-box !important;
+}
+header.aio-top-header > div:last-child {
+  flex-wrap: wrap !important;
+  justify-content: flex-end !important;
+  max-width: 100% !important;
+}
