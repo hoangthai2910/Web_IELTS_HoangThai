@@ -28,7 +28,7 @@
     const banner = document.createElement('div');
     banner.id = 'lb30-update-banner';
     banner.style.zIndex = '100080';
-    banner.innerHTML = '<span>✨ Đã có bản Lucas Band 8.0 v77 (Sửa gọn thanh Band + nút UK/US/Chậm/Studio 1 dòng + 200+ nghĩa tiếng Việt dưới mọi ô từ + gộp gọn 2 nút nổi đáy + nút ẩn nghĩa khi nghe gõ + 20 cụm mới)!</span><button type="button" id="lb30-reload">Cập nhật ngay</button>';
+    banner.innerHTML = '<span>✨ Đã có bản Lucas Band 8.0 v78 (+100 mục vốn từ chất lượng cao chia 4 Band: Collocation 2026–2027 · Paraphrase 5.0→8.0 · Cặp dễ nhầm · Idioms bản xứ + 16 bài luyện 4 kỹ năng sát đề)!</span><button type="button" id="lb30-reload">Cập nhật ngay</button>';
     document.body.appendChild(banner);
     let waiting = null;
     let refreshing = false;
