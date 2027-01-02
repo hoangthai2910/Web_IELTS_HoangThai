@@ -343,10 +343,18 @@
               ${it.family ? `<div style="margin-top:3px">🧬 <b>Word Family:</b> ${esc(it.family)}</div>` : ''}
               ${it.syn ? `<div>🔄 ${esc(it.syn)}</div>` : ''}
               ${it.tip ? `<div style="color:var(--accent);font-weight:700;margin-top:2px">💡 ${esc(it.tip)}</div>` : ''}
+              <div id="v88-host"></div>
             </div>
           ` : ''}
         </div>
       `;
+
+      if (revealed) {
+        const v88Host = card.querySelector('#v88-host');
+        if (v88Host && typeof window.v88RenderAnalyzer === 'function') {
+          window.v88RenderAnalyzer(v88Host, it.sentence);
+        }
+      }
 
       // Wire events
       card.querySelector('#v84-listen-tgl').onclick = () => { listenMode = !listenMode; revealed = false; render(true, false); };
