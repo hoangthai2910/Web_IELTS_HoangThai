@@ -28,7 +28,7 @@
     const banner = document.createElement('div');
     banner.id = 'lb30-update-banner';
     banner.style.zIndex = '100080';
-    banner.innerHTML = '<span>✨ Đã có bản Lucas Band 8.0 v71 (Sửa triệt để lỗi âm thanh lúc lên lúc không trên Xiaomi / Samsung / Honor Pad 2 / Laptop Asus — phát mới 100% mỗi lần bấm + tải sẵn âm phím cơ)!</span><button type="button" id="lb30-reload">Cập nhật ngay</button>';
+    banner.innerHTML = '<span>✨ Đã có bản Lucas Band 8.0 v72 (Bento Dashboard + 15p/ngày · Kho +60 cụm Collocation IELTS Ngọc Bách 10 chủ đề · Listening điền từ, Reading soi dẫn chứng, Writing chấm nhanh 4 tiêu chí &amp; Speaking Cue Card 1p/2p)!</span><button type="button" id="lb30-reload">Cập nhật ngay</button>';
     document.body.appendChild(banner);
     let waiting = null;
     let refreshing = false;
