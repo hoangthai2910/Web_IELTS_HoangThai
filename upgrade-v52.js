@@ -189,13 +189,6 @@
         };
 
         audio.src = url;
-        try { audio.load(); } catch {}
-        try {
-          audio.preservesPitch = true;
-          audio.mozPreservesPitch = true;
-          audio.webkitPreservesPitch = true;
-          audio.playbackRate = targetRate;
-        } catch {}
 
         const p = audio.play();
         if (p && typeof p.catch === 'function') {
@@ -252,6 +245,7 @@
   }
   window.v52SpeakHD = speakHD;
   window.speakHD = speakHD;
+  window.v52StopAudio = stopActiveMp3;
   window.v61PlayMp3Direct = playOnlineTtsMp3;
 
   // Mount 1-tap Voice Engine Switcher next to #deepSpeakSlowBtn so user can always test/switch voices
@@ -635,7 +629,11 @@
 
     const getCurrentText = () => {
       if (packMode) return IELTS_PHRASE_PACK[packIdx].en;
-      return (previewEl.textContent || '').replace(/[•_]+/g, ' ').replace(/\s+/g, ' ').trim();
+      const realTarget = String(window.__activeDeepTarget || '').trim();
+      if (realTarget) return realTarget;
+      const fallback = (previewEl.textContent || '').replace(/[•_]+/g, ' ').replace(/\s+/g, ' ').trim();
+      if (/đang ẩn|🔒|bắt đầu gõ/i.test(fallback)) return '';
+      return fallback;
     };
 
     const renderPhraseCard = () => {

@@ -28,7 +28,7 @@
     const banner = document.createElement('div');
     banner.id = 'lb30-update-banner';
     banner.style.zIndex = '100080';
-    banner.innerHTML = '<span>✨ Đã có bản Lucas Band 8.0 v73 (Sửa triệt để lỗi bấm lặp lại phát âm từ đơn/cụm từ không kêu · Sửa 4 lỗi thẻ Ôn 5p &amp; thêm nút nghe câu mẫu · Kho Ngọc Bách lên 90 cụm 10 chủ đề)!</span><button type="button" id="lb30-reload">Cập nhật ngay</button>';
+    banner.innerHTML = '<span>✨ Đã có bản Lucas Band 8.0 v74 (ĐÃ TÌM RA &amp; SỬA TẬN GỐC LỖI NÚT UK/US/CHẬM IM TIẾNG TRONG GÕ SÂU — luôn đọc đúng từ/cụm gốc dù đáp án đang ẩn)!</span><button type="button" id="lb30-reload">Cập nhật ngay</button>';
     document.body.appendChild(banner);
     let waiting = null;
     let refreshing = false;

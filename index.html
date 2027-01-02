@@ -4634,6 +4634,7 @@ Ultimately, short-form videos are not inherently harmful, but intentional bounda
       try { if ('speechSynthesis' in window) window.speechSynthesis.cancel(); } catch (e) {}
       try { if (__audioEl) { __audioEl.pause(); __audioEl.currentTime = 0; } } catch (e) {}
       try { if (typeof __activeAudioEl !== 'undefined' && __activeAudioEl) { __activeAudioEl.pause(); __activeAudioEl.currentTime = 0; __activeAudioEl = null; } } catch (e) {}
+      try { if (typeof window.v52StopAudio === 'function') window.v52StopAudio(); } catch (e) {}
       setSpeakingVisual(false);
     }
 
@@ -14292,7 +14293,7 @@ In my view, framing this issue as an either-or choice is misguided. Governments 
 
   <dialog id="v39WordModal" class="v39-dialog rounded-2xl p-0 max-w-xl w-[94vw] shadow-2xl border" aria-label="Chi tiết từ vựng chuẩn Từ điển"></dialog>
   <dialog id="v41QuickCaptureDialog" class="v39-dialog rounded-2xl p-0 max-w-xl w-[94vw] shadow-2xl border" aria-label="Bắt từ ở mọi nơi &amp; Tạo bộ từ thông minh"></dialog>
-  <script src="./upgrade-v30.js?v=76" defer></script>
+  <script src="./upgrade-v30.js?v=77" defer></script>
   <script src="./upgrade-v39.js?v=42" defer></script>
   <script src="./upgrade-v40.js?v=42" defer></script>
   <script src="./upgrade-v41.js?v=42" defer></script>
@@ -14306,7 +14307,7 @@ In my view, framing this issue as an either-or choice is misguided. Governments 
   <script src="./upgrade-v49.js?v=50" defer></script>
   <script src="./upgrade-v50.js?v=60" defer></script>
   <script src="./upgrade-v51.js?v=52" defer></script>
-  <script src="./upgrade-v52.js?v=76" defer></script>
+  <script src="./upgrade-v52.js?v=77" defer></script>
   <script src="./upgrade-v53.js?v=55" defer></script>
   <script src="./upgrade-v54.js?v=55" defer></script>
   <script src="./upgrade-v55.js?v=56" defer></script>
