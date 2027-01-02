@@ -300,17 +300,38 @@
       modal = document.createElement('div');
       modal.id = 'v65-recall-modal';
       modal.addEventListener('click', (e) => {
-        if (e.target === modal) modal.classList.remove('show');
+        if (e.target === modal) {
+          if (window.__v65AdvanceTimer) { clearTimeout(window.__v65AdvanceTimer); window.__v65AdvanceTimer = null; }
+          modal.classList.remove('show');
+        }
       });
       document.body.appendChild(modal);
     }
 
     let reviewNow = false;
+    const deferredInSession = new Set();
+
+    const clearAdvance = () => {
+      if (window.__v65AdvanceTimer) {
+        clearTimeout(window.__v65AdvanceTimer);
+        window.__v65AdvanceTimer = null;
+      }
+    };
+
+    const normRecall = (s) => String(s || '')
+      .toLowerCase()
+      .replace(/[‘’`]/g, "'")
+      .replace(/[-–—]/g, ' ')
+      .replace(/[^a-z0-9\s']/g, ' ')
+      .replace(/\s+/g, ' ')
+      .trim();
 
     const render = () => {
+      clearAdvance();
       const all = readRecallQueue();
-      const due = getDueRecalls();
-      const activePool = due.length ? due : (reviewNow ? all : []);
+      const due = getDueRecalls().filter((x) => !deferredInSession.has(x.key));
+      const earlyList = all.filter((x) => !deferredInSession.has(x.key));
+      const activePool = due.length ? due : (reviewNow ? earlyList : []);
 
       if (!activePool.length) {
         if (!forceEarly) {
@@ -356,9 +377,9 @@
         const c2 = modal.querySelector('#v65-rc-close2');
         const earlyBtn = modal.querySelector('#v65-rc-early');
         const clearBtn = modal.querySelector('#v65-rc-clear');
-        if (c1) c1.onclick = () => modal.classList.remove('show');
-        if (c2) c2.onclick = () => modal.classList.remove('show');
-        if (earlyBtn) earlyBtn.onclick = () => { reviewNow = true; render(); };
+        if (c1) c1.onclick = () => { clearAdvance(); modal.classList.remove('show'); };
+        if (c2) c2.onclick = () => { clearAdvance(); modal.classList.remove('show'); };
+        if (earlyBtn) earlyBtn.onclick = () => { deferredInSession.clear(); reviewNow = true; render(); };
         if (clearBtn) clearBtn.onclick = () => { writeRecallQueue([]); render(); };
         modal.classList.add('show');
         updateRecallBadges();
@@ -367,6 +388,7 @@
 
       const item = activePool[0];
       let revealed = false;
+      let typedDraft = '';
 
       const paint = (feedbackHtml = '') => {
         modal.innerHTML = `
@@ -388,10 +410,11 @@
             <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:10px">
               <button type="button" class="v52-vbtn pri" id="v65-rc-say">🔊 Nghe phát âm</button>
               <button type="button" class="v52-vbtn" id="v65-rc-slow">🐢 Nghe chậm</button>
+              ${item.ex ? `<button type="button" class="v52-vbtn" id="v65-rc-ex">🎧 Nghe câu mẫu</button>` : ''}
               <button type="button" class="v52-vbtn" id="v65-rc-reveal">${revealed ? '🙈 Ẩn đáp án' : '👀 Xem đáp án'}</button>
             </div>
 
-            <input type="text" id="v65-rc-inp" class="v65-recall-input" placeholder="Gõ lại từ/cụm tiếng Anh để kiểm tra (nhấn Enter)..." autocomplete="off" spellcheck="false" />
+            <input type="text" id="v65-rc-inp" class="v65-recall-input" value="${esc(typedDraft)}" placeholder="Gõ lại từ/cụm tiếng Anh để kiểm tra (nhấn Enter)..." autocomplete="off" spellcheck="false" />
             <div id="v65-rc-fb" style="margin-top:7px;font-size:12.5px;font-weight:700">${feedbackHtml}</div>
 
             <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:12px;padding-top:10px;border-top:1px dashed var(--border-subtle)">
@@ -403,12 +426,18 @@
           </div>
         `;
 
-        modal.querySelector('#v65-rc-close').onclick = () => modal.classList.remove('show');
+        const inp = modal.querySelector('#v65-rc-inp');
+        inp.addEventListener('input', () => { typedDraft = inp.value; });
+
+        modal.querySelector('#v65-rc-close').onclick = () => { clearAdvance(); modal.classList.remove('show'); };
         modal.querySelector('#v65-rc-say').onclick = () => say(item.target, 'en-GB', 0.92);
-        modal.querySelector('#v65-rc-slow').onclick = () => say(item.target, 'en-GB', 0.72);
-        modal.querySelector('#v65-rc-reveal').onclick = () => { revealed = !revealed; paint(); };
+        modal.querySelector('#v65-rc-slow').onclick = () => say(item.target, 'en-GB', 0.8);
+        const exBtn = modal.querySelector('#v65-rc-ex');
+        if (exBtn) exBtn.onclick = () => say(item.ex, 'en-GB', 0.9);
+        modal.querySelector('#v65-rc-reveal').onclick = () => { typedDraft = inp.value; revealed = !revealed; paint(); };
 
         const removeCurrent = () => {
+          clearAdvance();
           writeRecallQueue(readRecallQueue().filter((x) => x.key !== item.key));
           render();
         };
@@ -419,32 +448,37 @@
         };
 
         modal.querySelector('#v65-rc-again').onclick = () => {
+          clearAdvance();
+          deferredInSession.add(item.key);
           const q = readRecallQueue().map((x) => x.key === item.key ? { ...x, dueAt: Date.now() + RECALL_DELAY_MS } : x);
           writeRecallQueue(q);
           render();
         };
 
         modal.querySelector('#v65-rc-snooze').onclick = () => {
+          clearAdvance();
+          deferredInSession.add(item.key);
           const q = readRecallQueue().map((x) => x.key === item.key ? { ...x, dueAt: Date.now() + 2 * 60 * 1000 } : x);
           writeRecallQueue(q);
           modal.classList.remove('show');
         };
 
-        const inp = modal.querySelector('#v65-rc-inp');
         const checkNow = () => {
-          const val = (inp.value || '').trim().toLowerCase().replace(/[.,!?;:]+/g, '');
-          const ans1 = item.target.trim().toLowerCase().replace(/[.,!?;:]+/g, '');
-          const ans2 = item.word.trim().toLowerCase().replace(/[.,!?;:]+/g, '');
+          clearAdvance();
+          typedDraft = inp.value;
+          const val = normRecall(inp.value);
+          const ans1 = normRecall(item.target);
+          const ans2 = normRecall(item.word);
           if (!val) return;
           if (val === ans1 || val === ans2) {
             playGentleChime();
             burstSparkles(inp);
             const fb = modal.querySelector('#v65-rc-fb');
             if (fb) fb.innerHTML = `<span style="color:#15803D">🎉 Chính xác 100%! Trí nhớ dài hạn đã được củng cố!</span>`;
-            setTimeout(removeCurrent, 680);
+            window.__v65AdvanceTimer = setTimeout(removeCurrent, 680);
           } else {
             revealed = true;
-            paint(`<span style="color:#B91C1C">Chưa khớp rồi — xem đáp án phía trên rồi bấm “Chưa nhớ — Hẹn lại 5p” nhé!</span>`);
+            paint(`<span style="color:#B91C1C">Chưa khớp rồi — xem đáp án phía trên rồi gõ lại hoặc bấm “Chưa nhớ — Hẹn lại 5p” nhé!</span>`);
           }
         };
         modal.querySelector('#v65-rc-check').onclick = checkNow;

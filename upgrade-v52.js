@@ -48,26 +48,37 @@
     return (v === 'google' || v === 'device') ? v : 'studio';
   }
 
-  let activeAudioEl = null;
-  function stopActiveMp3() {
-    if (!activeAudioEl) return;
-    try {
-      activeAudioEl.onplaying = null;
-      activeAudioEl.onended = null;
-      activeAudioEl.onerror = null;
-      activeAudioEl.pause();
-      activeAudioEl.removeAttribute('src');
-    } catch {}
-    activeAudioEl = null;
-    window.__v52SharedAudio = null;
+  // Persistent unlocked Audio element so iOS/Android/Xiaomi/Samsung/Honor never throw NotAllowedError on fallback/chunk 2+
+  let unlockedAudioEl = null;
+  function getUnlockedAudio() {
+    if (!unlockedAudioEl) {
+      unlockedAudioEl = new Audio();
+      unlockedAudioEl.preload = 'auto';
+      unlockedAudioEl.setAttribute('playsinline', '');
+      unlockedAudioEl.setAttribute('webkit-playsinline', '');
+    }
+    return unlockedAudioEl;
   }
 
-  function buildMp3Urls(chunk, accent) {
+  function stopActiveMp3() {
+    if (!unlockedAudioEl) return;
+    try {
+      unlockedAudioEl.onplaying = null;
+      unlockedAudioEl.onloadedmetadata = null;
+      unlockedAudioEl.onended = null;
+      unlockedAudioEl.onerror = null;
+      unlockedAudioEl.pause();
+    } catch {}
+  }
+
+  function buildMp3Urls(chunk, accent, replayNonce) {
     const isUs = String(accent || 'en-GB').toLowerCase().includes('us');
     const q = encodeURIComponent(chunk);
     const tl = isUs ? 'en-US' : 'en-GB';
-    const youdao = `https://dict.youdao.com/dictvoice?audio=${q}&type=${isUs ? 2 : 1}`;
-    const google = `https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl=${tl}&q=${q}`;
+    // Cache-buster nonce forces non-seekable TTS streams (no Accept-Ranges) to replay cleanly from byte 0 on every tap!
+    const cb = replayNonce ? `&_r=${replayNonce}` : '';
+    const youdao = `https://dict.youdao.com/dictvoice?audio=${q}&type=${isUs ? 2 : 1}${cb}`;
+    const google = `https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl=${tl}&q=${q}${cb}`;
     return getVoiceEngine() === 'google' ? [google, youdao] : [youdao, google];
   }
 
@@ -88,7 +99,7 @@
     if (bestVoice) u.voice = bestVoice;
     u.rate = Math.min(1.2, Math.max(0.72, Number(rate) || 0.92));
     u.pitch = 1.0;
-    u.volume = 0.92;
+    u.volume = 0.94;
     keepUtterances.push(u);
     if (keepUtterances.length > 10) keepUtterances.shift();
     u.onend = () => { if (typeof onDone === 'function') onDone(); };
@@ -101,6 +112,7 @@
     const clean = sanitizeTtsText(text);
     if (!clean) { if (onDone) onDone(); return; }
     const myMp3 = ++mp3Run;
+    const replayNonce = `${Date.now()}_${myMp3}`;
     stopActiveMp3();
     if ('speechSynthesis' in window && (window.speechSynthesis.speaking || window.speechSynthesis.pending)) {
       try { window.speechSynthesis.cancel(); } catch {}
@@ -108,6 +120,8 @@
     const parts = clean.length > 165
       ? clean.match(/[^.!?,;]+[.!?,;]*/g).map((s) => s.trim()).filter(Boolean)
       : [clean];
+    const audio = getUnlockedAudio();
+    window.__v52SharedAudio = audio;
     let pIdx = 0;
 
     const playNextPart = () => {
@@ -117,46 +131,52 @@
         return;
       }
       const chunk = parts[pIdx++].slice(0, 180);
-      const urls = buildMp3Urls(chunk, accent);
+      const urls = buildMp3Urls(chunk, accent, replayNonce);
       let uIdx = 0;
 
       const tryUrl = () => {
         if (myMp3 !== mp3Run) return;
         stopActiveMp3();
         if (uIdx >= urls.length) {
+          window.__v73AudioState = { ok: false, fallback: 'synth', text: chunk };
           speakViaBrowserSynth(chunk, accent, rate, () => {
             if (myMp3 === mp3Run) playNextPart();
           });
           return;
         }
         const url = urls[uIdx++];
-        // Always create a fresh Audio() instance — Youdao/Google TTS streams lack Accept-Ranges so currentTime=0 stalls on 2nd tap!
-        const audio = new Audio();
-        audio.preload = 'auto';
-        audio.setAttribute('playsinline', '');
-        audio.setAttribute('webkit-playsinline', '');
+        const targetRate = Math.min(1.18, Math.max(0.8, Number(rate) || 0.94));
         audio.volume = 0.95;
-        activeAudioEl = audio;
-        window.__v52SharedAudio = audio;
 
         let started = false;
         let failed = false;
-        const failAndNext = () => {
+        const failAndNext = (reason) => {
           if (failed || myMp3 !== mp3Run) return;
           failed = true;
           clearTimeout(stallTimer);
+          window.__v73AudioState = { ok: false, reason, url };
           tryUrl();
         };
 
-        // 2.2s stall watchdog: if Youdao/Google hangs on mobile data, immediately jump to next voice!
+        // 4.0s stall guard: generous enough for mobile networks so valid Youdao MP3s aren't killed prematurely
         const stallTimer = setTimeout(() => {
-          if (!started && myMp3 === mp3Run) failAndNext();
-        }, 2200);
+          if (!started && myMp3 === mp3Run) failAndNext('stall');
+        }, 4000);
 
+        audio.onloadedmetadata = () => {
+          if (myMp3 !== mp3Run) return;
+          try {
+            audio.preservesPitch = true;
+            audio.mozPreservesPitch = true;
+            audio.webkitPreservesPitch = true;
+            audio.playbackRate = targetRate;
+          } catch {}
+        };
         audio.onplaying = () => {
           if (myMp3 !== mp3Run) { try { audio.pause(); } catch {} return; }
           started = true;
           clearTimeout(stallTimer);
+          window.__v73AudioState = { ok: true, url };
         };
         audio.onended = () => {
           clearTimeout(stallTimer);
@@ -165,22 +185,23 @@
           else if (typeof onDone === 'function') onDone();
         };
         audio.onerror = () => {
-          failAndNext();
+          failAndNext('error');
         };
 
         audio.src = url;
+        try { audio.load(); } catch {}
         try {
           audio.preservesPitch = true;
           audio.mozPreservesPitch = true;
           audio.webkitPreservesPitch = true;
-          audio.playbackRate = Math.min(1.18, Math.max(0.8, Number(rate) || 0.94));
+          audio.playbackRate = targetRate;
         } catch {}
 
         const p = audio.play();
         if (p && typeof p.catch === 'function') {
-          p.catch(() => {
+          p.catch((err) => {
             if (myMp3 !== mp3Run) return;
-            failAndNext();
+            failAndNext(err && err.name ? err.name : 'play-rejected');
           });
         }
       };
@@ -223,6 +244,7 @@
     const clean = sanitizeTtsText(text);
     if (!clean) { if (onDone) onDone(); return; }
     if (navigator.onLine === false || getVoiceEngine() === 'device') {
+      stopActiveMp3();
       speakViaBrowserSynth(clean, accent, rate, onDone);
     } else {
       playOnlineTtsMp3(clean, accent, rate, onDone);
