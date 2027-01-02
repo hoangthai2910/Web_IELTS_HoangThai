@@ -1,0 +1,75 @@
+/* ==========================================================================
+   Lucas Band 8.0 — Upgrade v85 CSS
+   1. Fixes mobile floating AI button overlap seen in screenshot:
+      Lifts #aiTutorFab & #lb31-live-fab cleanly above #v77-bottom-dock!
+   2. Theme-safe styles for IELTS Ngọc Bách 12/2026–Q1/2027 Pack (all 7 themes).
+   ========================================================================== */
+
+@media (max-width: 1023px) {
+  #aiTutorFab {
+    bottom: 120px !important;
+    left: 10px !important;
+    right: auto !important;
+    padding: 6px 11px !important;
+    font-size: 11px !important;
+    z-index: 100018 !important;
+  }
+  #lb31-live-fab {
+    bottom: 120px !important;
+    right: 10px !important;
+    left: auto !important;
+    padding: 6px 11px !important;
+    font-size: 11px !important;
+    z-index: 100018 !important;
+  }
+}
+
+.v85-card {
+  margin-top: 14px;
+  padding: 15px;
+  border-radius: 18px;
+  background: var(--surface-card, rgba(255, 255, 255, 0.95));
+  border: 1px solid var(--border-subtle, rgba(14, 90, 84, 0.22));
+  box-shadow: 0 8px 26px rgba(0, 0, 0, 0.05);
+  max-width: 100%;
+  box-sizing: border-box;
+}
+
+.v85-3col {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12px;
+  min-width: 560px;
+}
+
+.v85-3col th,
+.v85-3col td {
+  border: 1px solid var(--border-subtle, rgba(14, 90, 84, 0.16));
+  padding: 8px 9px;
+  vertical-align: top;
+  text-align: left;
+  line-height: 1.5;
+}
+
+.v85-3col th {
+  background: rgba(14, 90, 84, 0.08);
+  font-weight: 800;
+  color: var(--accent, #0e5a54);
+}
+
+.v85-stars {
+  color: #d97706;
+  font-weight: 800;
+  font-size: 11.5px;
+}
+
+.v85-diff-ok {
+  color: #15803d;
+  font-weight: 700;
+}
+
+.v85-diff-bad {
+  color: #b91c1c;
+  text-decoration: underline wavy #dc2626 1.5px;
+  font-weight: 700;
+}

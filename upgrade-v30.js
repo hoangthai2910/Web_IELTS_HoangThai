@@ -28,7 +28,7 @@
     const banner = document.createElement('div');
     banner.id = 'lb30-update-banner';
     banner.style.zIndex = '100080';
-    banner.innerHTML = '<span>✨ Đã có bản Lucas Band 8.0 v84 (Gõ sâu 3 tầng Từ đơn → Cụm → Câu · Từ loại n/v/adj/adv · XP &amp; Combo · Mini-game 60s · Nhật ký Từ hay sai · Kho 4 nguồn Ngọc Bách/Simon/Liz/Cambridge/Bản xứ)!</span><button type="button" id="lb30-reload">Cập nhật ngay</button>';
+    banner.innerHTML = '<span>✨ Đã có bản Lucas Band 8.0 v85 (Gõ sâu TỰ ĐỘNG nhảy Từ→Cụm→Câu sau 0.8s + 50 từ/lượt + sửa nút Thầy AI không đè thanh đáy + Gói IELTS Ngọc Bách 12/2026–Q1/2027)!</span><button type="button" id="lb30-reload">Cập nhật ngay</button>';
     document.body.appendChild(banner);
     let waiting = null;
     let refreshing = false;

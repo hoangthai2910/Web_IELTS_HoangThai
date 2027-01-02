@@ -1,16 +1,16 @@
 /* ==========================================================================
-   Lucas Band 8.0 — Upgrade v84 JS
+   Lucas Band 8.0 — Upgrade v84/v85 JS
    1. 3-Tier Deep Typing Studio inside the 120-Session Roadmap:
-      • Stage 1: Single Word  →  Stage 2: Collocation/Phrase  →  Stage 3: Full Sentence
-      • Colored Word-Class tags (n / v / adj / adv / colloc) + Word Family + Syn/Ant
-      • Grouped clearly by IELTS Topic
-      • Real mechanical key-click feedback + Anti-spoiler Listen/Dictation toggle
-      • Auto-logs missed items into "Nhật ký Từ hay sai" (5-min warm-up)
-      • Combo Streak + XP + Weekly Badge + Pop Celebration
-   2. 60-Second Blitz Mini-Game (Từ ↔ Nghĩa)
-   3. 4-Source Reputable IELTS Knowledge Vault:
-      Ngọc Bách (Task 1 Chart/Map/Process + Task 2 + Speaking) · Simon & Liz
-      · Cambridge / BC / IDP Criteria · Native Real-Life Upgrades
+      • AUTO-ADVANCE after 0.8s on correct answer:
+        1️⃣ Từ đơn → 2️⃣ Cụm từ (Collocation) → 3️⃣ Cả câu → Từ tiếp theo!
+      • Auto-plays UK voice & auto-focuses input when advancing step
+      • Persists exact position (idx, stage, batch offset) in localStorage
+      • 50 QUALITY items per batch (filters out short pronouns/articles like you/he/she)
+      • "🔄 Đổi bộ 50 từ mới" button for non-repeating fresh sets
+      • Colored Word-Class tags (n/v/adj/adv/cụm) + Word Family + Syn/Ant
+      • Real mechanical key-click + Anti-spoiler Listen mode + Error Log
+      • Combo Streak + XP + Weekly Badge + 60s Blitz Mini-Game
+   2. 4-Source Reputable IELTS Knowledge Vault (Ngọc Bách · Simon & Liz · Cambridge/BC/IDP · Native)
    Theme-safe (all 7 themes incl. Kindle Paper) & v74 audio-safe.
    ========================================================================== */
 (() => {
@@ -18,7 +18,15 @@
 
   const LS_V84 = 'lucas_v84_gamify';
   const LS_ERR = 'lucas_v84_errors';
+  const LS_POS = 'lucas_v84_pos';
   const LS_BAND = 'lucas_v76_band';
+
+  const STOP_WORDS = new Set([
+    'i', 'me', 'my', 'you', 'your', 'he', 'him', 'his', 'she', 'her', 'it', 'its',
+    'we', 'us', 'our', 'they', 'them', 'their', 'a', 'an', 'the', 'is', 'am', 'are',
+    'was', 'were', 'be', 'to', 'of', 'in', 'on', 'at', 'for', 'and', 'or', 'but',
+    'if', 'so', 'no', 'yes', 'do', 'did', 'go', 'up', 'by', 'as', 'this', 'that'
+  ]);
 
   let gamify = (() => {
     try {
@@ -34,8 +42,16 @@
     } catch { return []; }
   })();
 
+  let pos = (() => {
+    try {
+      const r = JSON.parse(localStorage.getItem(LS_POS) || '{}');
+      return { idx: Number(r.idx) || 0, stage: Number(r.stage) || 0, offset: Number(r.offset) || 0 };
+    } catch { return { idx: 0, stage: 0, offset: 0 }; }
+  })();
+
   function saveGamify() { try { localStorage.setItem(LS_V84, JSON.stringify(gamify)); } catch {} }
   function saveErrors() { try { localStorage.setItem(LS_ERR, JSON.stringify(errors.slice(0, 40))); } catch {} }
+  function savePos() { try { localStorage.setItem(LS_POS, JSON.stringify(pos)); } catch {} }
 
   function esc(s) {
     return String(s || '').replace(/[&<>"']/g, (m) => ({
@@ -53,27 +69,51 @@
     else if (typeof window.speakText === 'function') window.speakText(text, lang, rate);
   }
 
-  // Subtle mechanical keystroke click (uses existing v62 engine if present)
   let ac = null;
+  function getCtx() {
+    const Ctx = window.AudioContext || window.webkitAudioContext;
+    if (!Ctx) return null;
+    if (!ac) ac = new Ctx();
+    if (ac.state === 'suspended') ac.resume().catch(() => {});
+    return ac;
+  }
+
   function playClick() {
     if (typeof window.v62PlayMechClick === 'function') {
       try { window.v62PlayMechClick(); return; } catch {}
     }
     try {
-      const Ctx = window.AudioContext || window.webkitAudioContext;
-      if (!Ctx) return;
-      if (!ac) ac = new Ctx();
-      if (ac.state === 'suspended') ac.resume().catch(() => {});
-      const osc = ac.createOscillator();
-      const gain = ac.createGain();
+      const ctx = getCtx();
+      if (!ctx) return;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
       osc.type = 'triangle';
-      osc.frequency.setValueAtTime(160 + Math.random() * 40, ac.currentTime);
-      gain.gain.setValueAtTime(0.06, ac.currentTime);
-      gain.gain.exponentialRampToValueAtTime(0.001, ac.currentTime + 0.035);
+      osc.frequency.setValueAtTime(160 + Math.random() * 40, ctx.currentTime);
+      gain.gain.setValueAtTime(0.06, ctx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.035);
       osc.connect(gain);
-      gain.connect(ac.destination);
+      gain.connect(ctx.destination);
       osc.start();
-      osc.stop(ac.currentTime + 0.04);
+      osc.stop(ctx.currentTime + 0.04);
+    } catch {}
+  }
+
+  function playSuccessChime() {
+    try {
+      const ctx = getCtx();
+      if (!ctx) return;
+      [523.25, 659.25, 783.99].forEach((freq, i) => {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(freq, ctx.currentTime + i * 0.06);
+        gain.gain.setValueAtTime(0.065, ctx.currentTime + i * 0.06);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + i * 0.06 + 0.16);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(ctx.currentTime + i * 0.06);
+        osc.stop(ctx.currentTime + i * 0.06 + 0.18);
+      });
     } catch {}
   }
 
@@ -100,10 +140,15 @@
   }
 
   /* ========================================================================
-     1. 3-TIER DEEP TYPING STUDIO + 60s MINI-GAME (#tab-dashboard)
+     1. 3-TIER DEEP TYPING STUDIO (50 QUALITY ITEMS + AUTO-ADVANCE 0.8s)
      ======================================================================== */
-  function buildDeck() {
-    const all = getGlobalVocab();
+  function buildDeck(offset = 0) {
+    const all = getGlobalVocab().filter((it) => {
+      const w = String(it?.word || '').trim().toLowerCase();
+      if (!w || STOP_WORDS.has(w)) return false;
+      if (!w.includes(' ') && w.length < 3) return false;
+      return true;
+    });
     const b = getBand();
     const filtered = all.filter((item) => {
       const bv = parseFloat(String(item.band || '5.0').split('-')[0]);
@@ -113,14 +158,19 @@
       if (b === '5.5-6.5') return bv >= 5.5 && bv <= 6.8;
       return bv >= 6.8;
     });
-    const pool = filtered.length >= 12 ? filtered : all;
-    return pool.slice(0, 12).map((it) => {
+    const pool = filtered.length >= 50 ? filtered : all;
+    if (!pool.length) return [];
+    const batchSize = Math.min(50, pool.length);
+    const start = (offset * batchSize) % pool.length;
+    const out = [];
+    for (let i = 0; i < batchSize; i++) {
+      const it = pool[(start + i) % pool.length];
       const w = String(it.word || '').trim();
-      const firstWord = w.split(/\s+/)[0] || w;
+      const firstToken = w.split(/\s+/).find((t) => t.length >= 3 && !STOP_WORDS.has(t.toLowerCase())) || w.split(/\s+/)[0] || w;
       const col = String(it.col || w).trim();
       const ex = String(it.ex || `We should practice ${col} every day.`).trim();
-      return {
-        single: firstWord,
+      out.push({
+        single: firstToken.replace(/[.,!?;:]+$/g, ''),
         colloc: col,
         sentence: ex,
         meaning: String(it.meaning || '').split(/[;]/)[0].trim(),
@@ -132,8 +182,9 @@
         syn: String(it.syn || ''),
         tip: String(it.tip || ''),
         band: String(it.band || b)
-      };
-    });
+      });
+    }
+    return out;
   }
 
   function mountDeepTypingStudio() {
@@ -143,11 +194,12 @@
     card.id = 'v84-deep-vocab';
     card.className = 'v84-card';
 
-    let deck = buildDeck();
-    let idx = 0;
-    let stage = 0; // 0: single, 1: colloc, 2: sentence
+    let deck = buildDeck(pos.offset);
+    let idx = Math.max(0, pos.idx);
+    let stage = Math.min(2, Math.max(0, pos.stage));
     let listenMode = false;
     let revealed = false;
+    let autoTimer = null;
     let gameActive = false;
     let gameTimer = null;
     let gameLeft = 60;
@@ -156,23 +208,27 @@
 
     const getTarget = (it) => (stage === 0 ? it.single : stage === 1 ? it.colloc : it.sentence);
 
-    const render = () => {
-      if (!deck.length) deck = buildDeck();
-      const it = deck[idx % deck.length] || {
+    const render = (shouldFocus = false, shouldSpeak = false) => {
+      if (!deck.length) deck = buildDeck(pos.offset);
+      const it = deck[idx % Math.max(1, deck.length)] || {
         single: 'habit', colloc: 'build a daily habit', sentence: 'Daily practice helps you build a strong habit.',
         meaning: 'thói quen hằng ngày', exVi: 'Luyện tập mỗi ngày giúp xây thói quen vững chắc.',
         ipa: '/ˈhæb.ɪt/', topic: 'Daily Life', pos: { cls: 'n', lbl: 'n' }, family: '', syn: '', tip: '', band: '5.0'
       };
       const target = getTarget(it);
       const stageLabels = ['1️⃣ Từ đơn', '2️⃣ Cụm từ (Collocation)', '3️⃣ Cả câu ví dụ'];
+      const pct = deck.length ? Math.round((((idx % deck.length) + 1) / deck.length) * 100) : 0;
 
       card.innerHTML = `
         <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:6px">
           <div>
-            <span class="v51-j-badge">⌨️ v84 · GÕ SÂU 3 TẦNG (TỪ ĐƠN → CỤM TỪ → CẢ CÂU)</span>
-            <h3 class="v76-title" style="margin-top:4px">Gõ sâu kèm từ loại, chủ đề &amp; âm phím cơ cạch cạch</h3>
+            <span class="v51-j-badge">⌨️ v85 · GÕ SÂU 3 TẦNG TỰ ĐỘNG · 50 TỪ/LƯỢT</span>
+            <h3 class="v76-title" style="margin-top:4px">Gõ đúng tự nhảy mượt: Từ đơn → Cụm từ → Cả câu → Từ tiếp</h3>
           </div>
-          <button type="button" class="v76-btn ${listenMode ? 'warn active' : ''}" id="v84-listen-tgl">${listenMode ? '🎧 Nghe gõ (Đang ẩn gợi ý)' : '👁️ Chế độ có gợi ý'}</button>
+          <div class="v76-btns">
+            <button type="button" class="v76-btn ${listenMode ? 'warn active' : ''}" id="v84-listen-tgl">${listenMode ? '🎧 Nghe gõ' : '👁️ Có gợi ý'}</button>
+            <button type="button" class="v76-btn" id="v84-new-batch">🔄 Đổi bộ 50 từ mới</button>
+          </div>
         </div>
 
         <div class="v84-stats-bar">
@@ -182,6 +238,8 @@
           <button type="button" class="v84-stat-pill" id="v84-err-tgl" style="cursor:pointer">📒 Từ hay sai (${errors.length})</button>
           <button type="button" class="v84-stat-pill" id="v84-game-tgl" style="cursor:pointer">⏱ Mini-game 60s</button>
         </div>
+
+        <div class="v79-prog-track" style="margin:6px 0"><div class="v79-prog-fill" style="width:${pct}%"></div></div>
 
         ${showErrDrawer ? `
           <div class="v83-box" style="margin-bottom:8px">
@@ -195,12 +253,13 @@
           </div>
         ` : ''}
 
-        ${gameActive ? `
-          <div class="v84-game-box" id="v84-game-area"></div>
-        ` : ''}
+        ${gameActive ? `<div class="v84-game-box" id="v84-game-area"></div>` : ''}
 
         <div class="v84-topic-hdr">
-          📂 Chủ đề: ${esc(it.topic)} · <span class="v84-pos ${it.pos.cls}">${esc(it.pos.lbl)}</span> · Band ${esc(it.band)} · Mục ${(idx % deck.length) + 1}/${deck.length}
+          <span>📂 ${esc(it.topic)}</span>
+          <span class="v84-pos ${it.pos.cls}">${esc(it.pos.lbl)}</span>
+          <span>Band ${esc(it.band)}</span>
+          <span>· Mục ${(idx % deck.length) + 1}/${deck.length} (${pct}%)</span>
         </div>
 
         <div class="v84-stage-strip">
@@ -223,7 +282,7 @@
 
           ${!listenMode || revealed ? `<div style="font-size:12px;color:var(--text-secondary)">Độ dài: <b>${target.split(/\s+/).length}</b> từ${stage === 2 && it.exVi ? ` · Dịch câu: ${esc(it.exVi)}` : ''}</div>` : ''}
 
-          <input type="text" class="v84-input" id="v84-in" placeholder="Gõ ${stage === 0 ? 'từ đơn' : stage === 1 ? 'cụm từ' : 'cả câu'} rồi bấm Enter..." autocomplete="off" spellcheck="false" />
+          <input type="text" class="v84-input" id="v84-in" placeholder="Gõ ${stage === 0 ? 'từ đơn' : stage === 1 ? 'cụm từ' : 'cả câu'} rồi bấm Enter (tự chuyển sau 0.8s)..." autocomplete="off" spellcheck="false" />
 
           <div class="v76-btns">
             <button type="button" class="v76-btn pri" id="v84-chk">✓ Kiểm tra</button>
@@ -245,54 +304,77 @@
       `;
 
       // Wire events
-      card.querySelector('#v84-listen-tgl').onclick = () => { listenMode = !listenMode; revealed = false; render(); };
+      card.querySelector('#v84-listen-tgl').onclick = () => { listenMode = !listenMode; revealed = false; render(true, false); };
+      card.querySelector('#v84-new-batch').onclick = () => {
+        clearTimeout(autoTimer);
+        pos.offset += 1; pos.idx = 0; pos.stage = 0; savePos();
+        deck = buildDeck(pos.offset); idx = 0; stage = 0; revealed = false;
+        render(true, true);
+      };
       card.querySelector('#v84-err-tgl').onclick = () => { showErrDrawer = !showErrDrawer; render(); };
       card.querySelectorAll('[data-v84-sayerr]').forEach((b) => { b.onclick = () => say(b.dataset.v84Sayerr, 'en-GB', 0.9); });
       const clrBtn = card.querySelector('#v84-err-clear');
       if (clrBtn) clrBtn.onclick = () => { errors = []; saveErrors(); render(); };
 
       card.querySelectorAll('[data-v84-st]').forEach((b) => {
-        b.onclick = () => { stage = Number(b.dataset.v84St); revealed = false; render(); };
+        b.onclick = () => { clearTimeout(autoTimer); stage = Number(b.dataset.v84St); pos.stage = stage; savePos(); revealed = false; render(true, true); };
       });
       card.querySelector('#v84-say-uk').onclick = () => say(target, 'en-GB', 0.92);
       card.querySelector('#v84-say-us').onclick = () => say(target, 'en-US', 0.92);
       card.querySelector('#v84-say-sl').onclick = () => say(target, 'en-GB', 0.72);
-      card.querySelector('#v84-next-word').onclick = () => { idx = (idx + 1) % deck.length; stage = 0; revealed = false; render(); };
+      card.querySelector('#v84-next-word').onclick = () => {
+        clearTimeout(autoTimer);
+        idx = (idx + 1) % deck.length; stage = 0; pos.idx = idx; pos.stage = 0; savePos(); revealed = false;
+        render(true, true);
+      };
 
       const inp = card.querySelector('#v84-in');
       const fb = card.querySelector('#v84-fb');
-      inp.addEventListener('keydown', (e) => {
-        if (e.key === 'Enter') { e.preventDefault(); checkAns(); return; }
-        playClick();
-      });
+      if (shouldFocus && inp) setTimeout(() => inp.focus(), 40);
+      if (shouldSpeak) say(target, 'en-GB', 0.92);
 
       const checkAns = () => {
         const userVal = norm(inp.value);
         const goalVal = norm(target);
         if (!userVal) return;
         if (userVal === goalVal) {
+          clearTimeout(autoTimer);
           gamify.combo += 1;
           gamify.xp += 10 + (stage * 5);
           if (gamify.combo > gamify.best) gamify.best = gamify.combo;
           saveGamify();
-          revealed = true;
+          playSuccessChime();
+          const nextLabel = stage < 2 ? `Tự sang bước ${stage + 2} sau 0.8s...` : 'Xong 3 tầng! Tự sang từ mới sau 0.8s...';
+          fb.innerHTML = `<div class="v76-fb ok">✅ Chính xác (+${10 + stage * 5} XP)! ${nextLabel}</div>`;
           card.querySelector('#v84-tbox')?.classList.add('v84-pop');
-          render();
-          say(target, 'en-GB', 0.95);
+          autoTimer = setTimeout(() => {
+            if (stage < 2) {
+              stage += 1;
+            } else {
+              stage = 0;
+              idx = (idx + 1) % deck.length;
+            }
+            pos.idx = idx; pos.stage = stage; savePos();
+            revealed = false;
+            render(true, true);
+          }, 800);
         } else {
           gamify.combo = 0;
           saveGamify();
           if (!errors.includes(target)) { errors.unshift(target); saveErrors(); }
-          fb.innerHTML = `<div class="v76-fb bad">❌ Chưa khớp (đã lưu vào Nhật ký Từ hay sai). Thử nghe lại hoặc bấm Xem đáp án!</div>`;
+          fb.innerHTML = `<div class="v76-fb bad">❌ Chưa khớp (đã lưu vào Nhật ký Từ hay sai). Nghe lại hoặc bấm Xem đáp án nhé!</div>`;
         }
       };
 
+      inp.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') { e.preventDefault(); checkAns(); return; }
+        playClick();
+      });
       card.querySelector('#v84-chk').onclick = checkAns;
       card.querySelector('#v84-hint').onclick = () => { revealed = true; render(); };
 
       // 60-second Mini-Game
-      const gTgl = card.querySelector('#v84-game-tgl');
-      gTgl.onclick = () => {
+      card.querySelector('#v84-game-tgl').onclick = () => {
         gameActive = !gameActive;
         clearInterval(gameTimer);
         if (gameActive) { gameLeft = 60; gameScore = 0; startGame(); }
@@ -339,9 +421,11 @@
     render();
     document.addEventListener('click', (e) => {
       if (e.target && e.target.closest && e.target.closest('[data-v76-band]')) {
-        deck = buildDeck();
+        clearTimeout(autoTimer);
+        pos.idx = 0; pos.stage = 0; savePos();
+        deck = buildDeck(pos.offset);
         idx = 0; stage = 0; revealed = false;
-        setTimeout(render, 80);
+        setTimeout(() => render(false, false), 80);
       }
     });
     tab.insertBefore(card, tab.firstChild);
