@@ -4,18 +4,17 @@
    Responsive for Phone (Xiaomi/Samsung), Tablet (Honor Pad 2) & Laptop/PC.
    ========================================================================== */
 
-/* --- Global 4-Band Curriculum Bar --- */
+/* --- Global 4-Band Curriculum Bar (non-sticky so it never clips buttons on mobile) --- */
 #v76-band-bar {
-  position: sticky;
-  top: 0;
-  z-index: 60;
+  position: relative;
+  z-index: 20;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 8px;
-  padding: 8px 12px;
-  margin: 0 0 12px 0;
+  gap: 6px;
+  padding: 8px 10px;
+  margin: 0 0 10px 0;
   border-radius: 14px;
   background: var(--surface-card, rgba(255, 255, 255, 0.94));
   border: 1px solid var(--border-subtle, rgba(14, 90, 84, 0.22));

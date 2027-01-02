@@ -1,0 +1,149 @@
+/* ==========================================================================
+   Lucas Band 8.0 — Upgrade v77 CSS (Mobile Polish + Single Bottom Dock)
+   Fixes every layout issue seen on Xiaomi / Samsung / Honor Pad 2 screenshots:
+   1. UK / US / Chậm / Studio buttons stay on 1 crisp line (never "Chậ/m", "Studi/o")
+   2. #v65-recall-pill + #v67-device-bar docked inside ONE compact bar above nav
+   3. Extra bottom padding so green checked chips are NEVER covered
+   4. Clean spacing for Deep Typing word tiles on phone & tablet
+   Theme-safe across all 7 themes (including Kindle Paper).
+   ========================================================================== */
+
+/* --- 1. Audio Button Row: NEVER wrap mid-word --- */
+#deepSpeakUkBtn,
+#deepSpeakUsBtn,
+#deepSpeakSlowBtn,
+#v70-voice-eng-btn {
+  white-space: nowrap !important;
+  flex: 0 0 auto !important;
+  word-break: keep-all !important;
+  overflow-wrap: normal !important;
+  padding: 7px 11px !important;
+  font-size: 12.5px !important;
+  line-height: 1.2 !important;
+  min-height: 36px !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 4px !important;
+}
+
+.v77-audio-row {
+  display: flex !important;
+  flex-wrap: nowrap !important;
+  align-items: center !important;
+  gap: 6px !important;
+  overflow-x: auto !important;
+  -webkit-overflow-scrolling: touch !important;
+  padding-bottom: 3px !important;
+  max-width: 100% !important;
+  scrollbar-width: none;
+}
+
+.v77-audio-row::-webkit-scrollbar {
+  display: none;
+}
+
+/* --- 2. Unified Non-Overlapping Bottom Utility Dock --- */
+#v77-bottom-dock {
+  position: fixed;
+  left: 8px;
+  right: 8px;
+  bottom: 72px;
+  z-index: 100025;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  pointer-events: none;
+}
+
+#v77-bottom-dock > * {
+  pointer-events: auto;
+}
+
+/* Reset fixed positioning on both pills when docked inside #v77-bottom-dock */
+#v77-bottom-dock #v65-recall-pill,
+#v77-bottom-dock #v67-device-bar {
+  position: static !important;
+  left: auto !important;
+  right: auto !important;
+  bottom: auto !important;
+  margin: 0 !important;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.14) !important;
+}
+
+#v77-bottom-dock #v65-recall-pill {
+  padding: 6px 11px !important;
+  font-size: 11.5px !important;
+  line-height: 1.15 !important;
+  white-space: nowrap !important;
+  animation: none !important;
+  max-width: 56vw;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+#v77-bottom-dock #v67-device-bar {
+  padding: 2px !important;
+  flex-shrink: 0;
+  margin-left: auto !important;
+}
+
+#v77-bottom-dock .v67-dev-btn {
+  padding: 4px 8px !important;
+  font-size: 11px !important;
+  white-space: nowrap !important;
+}
+
+/* Give page enough bottom breathing room so green checked chips never get hidden */
+@media (max-width: 1023px) {
+  main,
+  #tab-vocab,
+  #vocab-deep-view {
+    padding-bottom: 138px !important;
+  }
+}
+
+@media (min-width: 1024px) {
+  #v77-bottom-dock {
+    left: auto;
+    right: 16px;
+    bottom: 16px;
+    justify-content: flex-end;
+  }
+}
+
+/* --- 3. Deep Typing Word Tiles: crisp & breathable on Phone & Tablet --- */
+@media (max-width: 640px) {
+  .v53-chip-gloss,
+  .v56-word-vi,
+  .v53-gloss-sub {
+    font-size: 10.5px !important;
+    line-height: 1.25 !important;
+    white-space: normal !important;
+  }
+}
+
+/* --- 4. Hide gloss spoilers cleanly when Listen/Dictation mode is toggled --- */
+body.v77-hide-gloss .v53-chip-gloss,
+body.v77-hide-gloss .v53-gloss-sub,
+body.v77-hide-gloss .v56-word-vi {
+  filter: blur(5px);
+  user-select: none;
+  opacity: 0.45;
+  transition: filter 0.15s ease, opacity 0.15s ease;
+}
+
+/* --- 5. v77 New Content Card --- */
+.v77-mini-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 9px;
+  margin-top: 10px;
+}
+
+@media (min-width: 720px) {
+  .v77-mini-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

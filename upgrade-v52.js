@@ -255,7 +255,9 @@
     const btn = document.createElement('button');
     btn.id = 'v70-voice-eng-btn';
     btn.type = 'button';
-    btn.className = 'px-2.5 py-1 rounded-lg surface-card text-xs font-semibold hover:opacity-85 transition';
+    btn.className = 'px-2.5 py-1 rounded-lg surface-card text-xs font-semibold hover:opacity-85 transition whitespace-nowrap shrink-0';
+    btn.style.whiteSpace = 'nowrap';
+    btn.style.flexShrink = '0';
     const labels = { studio: '🎙️ Studio', google: '🌐 Google', device: '📱 Máy' };
     const sync = () => { btn.textContent = labels[getVoiceEngine()]; btn.title = 'Đổi nguồn giọng đọc nếu giọng hiện tại không hợp tai'; };
     sync();
