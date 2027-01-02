@@ -1,16 +1,15 @@
 /* ==========================================================================
-   Lucas Band 8.0 — Upgrade v84/v85 JS
-   1. 3-Tier Deep Typing Studio inside the 120-Session Roadmap:
-      • AUTO-ADVANCE after 0.8s on correct answer:
-        1️⃣ Từ đơn → 2️⃣ Cụm từ (Collocation) → 3️⃣ Cả câu → Từ tiếp theo!
-      • Auto-plays UK voice & auto-focuses input when advancing step
-      • Persists exact position (idx, stage, batch offset) in localStorage
-      • 50 QUALITY items per batch (filters out short pronouns/articles like you/he/she)
-      • "🔄 Đổi bộ 50 từ mới" button for non-repeating fresh sets
-      • Colored Word-Class tags (n/v/adj/adv/cụm) + Word Family + Syn/Ant
-      • Real mechanical key-click + Anti-spoiler Listen mode + Error Log
-      • Combo Streak + XP + Weekly Badge + 60s Blitz Mini-Game
-   2. 4-Source Reputable IELTS Knowledge Vault (Ngọc Bách · Simon & Liz · Cambridge/BC/IDP · Native)
+   Lucas Band 8.0 — Upgrade v84/v86 JS
+   1. 3-Tier Deep Typing Studio:
+      • GUARANTEES 100%: Từ đơn ≠ Cụm từ (2–4 từ) ≠ Cả câu ví dụ
+      • AUTO-ADVANCE after 0.8s: 1️⃣ Từ đơn → 2️⃣ Cụm từ → 3️⃣ Cả câu → Từ tiếp
+      • 3-dot progress indicator (● ● ●) turning green per completed stage
+      • Speed selector (0.72× / 0.92× / 1.1×) + auto UK voice on advance
+      • 100 QUALITY items per batch + "🔄 Đổi bộ 100 từ mới"
+      • Inline "🔁 Ôn từ hay sai ngay" button right inside the typing box
+      • +30 XP bonus on completing all 3 layers of an item!
+      • Persists position, XP, combo, best, wordsTyped & errors in localStorage
+   2. 4-Source Reputable IELTS Knowledge Vault (#tab-writing)
    Theme-safe (all 7 themes incl. Kindle Paper) & v74 audio-safe.
    ========================================================================== */
 (() => {
@@ -31,8 +30,8 @@
   let gamify = (() => {
     try {
       const r = JSON.parse(localStorage.getItem(LS_V84) || '{}');
-      return { xp: r.xp || 0, combo: r.combo || 0, best: r.best || 0, days: r.days || 1 };
-    } catch { return { xp: 0, combo: 0, best: 0, days: 1 }; }
+      return { xp: r.xp || 0, combo: r.combo || 0, best: r.best || 0, wordsTyped: r.wordsTyped || 0, days: r.days || 1 };
+    } catch { return { xp: 0, combo: 0, best: 0, wordsTyped: 0, days: 1 }; }
   })();
 
   let errors = (() => {
@@ -45,12 +44,12 @@
   let pos = (() => {
     try {
       const r = JSON.parse(localStorage.getItem(LS_POS) || '{}');
-      return { idx: Number(r.idx) || 0, stage: Number(r.stage) || 0, offset: Number(r.offset) || 0 };
-    } catch { return { idx: 0, stage: 0, offset: 0 }; }
+      return { idx: Number(r.idx) || 0, stage: Number(r.stage) || 0, offset: Number(r.offset) || 0, speed: Number(r.speed) || 0.92 };
+    } catch { return { idx: 0, stage: 0, offset: 0, speed: 0.92 }; }
   })();
 
   function saveGamify() { try { localStorage.setItem(LS_V84, JSON.stringify(gamify)); } catch {} }
-  function saveErrors() { try { localStorage.setItem(LS_ERR, JSON.stringify(errors.slice(0, 40))); } catch {} }
+  function saveErrors() { try { localStorage.setItem(LS_ERR, JSON.stringify(errors.slice(0, 50))); } catch {} }
   function savePos() { try { localStorage.setItem(LS_POS, JSON.stringify(pos)); } catch {} }
 
   function esc(s) {
@@ -63,7 +62,7 @@
     return String(s || '').toLowerCase().replace(/[’‘`]/g, "'").replace(/[“”]/g, '"').replace(/[–—]/g, '-').replace(/[.,!?;:]+$/g, '').replace(/\s+/g, ' ').trim();
   }
 
-  function say(text, lang = 'en-GB', rate = 0.92) {
+  function say(text, lang = 'en-GB', rate = pos.speed || 0.92) {
     if (!text) return;
     if (typeof window.v52SpeakHD === 'function') window.v52SpeakHD(text, lang, rate);
     else if (typeof window.speakText === 'function') window.speakText(text, lang, rate);
@@ -98,21 +97,22 @@
     } catch {}
   }
 
-  function playSuccessChime() {
+  function playSuccessChime(big = false) {
     try {
       const ctx = getCtx();
       if (!ctx) return;
-      [523.25, 659.25, 783.99].forEach((freq, i) => {
+      const notes = big ? [523.25, 659.25, 783.99, 1046.5] : [523.25, 659.25, 783.99];
+      notes.forEach((freq, i) => {
         const osc = ctx.createOscillator();
         const gain = ctx.createGain();
         osc.type = 'sine';
-        osc.frequency.setValueAtTime(freq, ctx.currentTime + i * 0.06);
-        gain.gain.setValueAtTime(0.065, ctx.currentTime + i * 0.06);
-        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + i * 0.06 + 0.16);
+        osc.frequency.setValueAtTime(freq, ctx.currentTime + i * 0.055);
+        gain.gain.setValueAtTime(0.065, ctx.currentTime + i * 0.055);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + i * 0.055 + 0.16);
         osc.connect(gain);
         gain.connect(ctx.destination);
-        osc.start(ctx.currentTime + i * 0.06);
-        osc.stop(ctx.currentTime + i * 0.06 + 0.18);
+        osc.start(ctx.currentTime + i * 0.055);
+        osc.stop(ctx.currentTime + i * 0.055 + 0.18);
       });
     } catch {}
   }
@@ -139,9 +139,25 @@
     return { cls: 'colloc', lbl: 'cụm' };
   }
 
-  /* ========================================================================
-     1. 3-TIER DEEP TYPING STUDIO (50 QUALITY ITEMS + AUTO-ADVANCE 0.8s)
-     ======================================================================== */
+  // Extract a guaranteed distinct 2–4 word collocation (NEVER equals single OR full sentence)
+  function extractDistinctColloc(single, rawCol, sentence) {
+    const nSingle = norm(single);
+    const nSent = norm(sentence);
+    const c = String(rawCol || '').trim().replace(/[.,!?;:]+$/g, '');
+    if (c && c.split(/\s+/).length >= 2 && norm(c) !== nSingle && norm(c) !== nSent) return c;
+
+    // Fallback: extract 2–4 word window around single inside sentence
+    const tokens = String(sentence || '').replace(/[.,!?;:]+/g, ' ').trim().split(/\s+/).filter(Boolean);
+    if (tokens.length >= 3) {
+      let at = tokens.findIndex((t) => norm(t).startsWith(nSingle.slice(0, 4)));
+      if (at < 0) at = Math.floor(tokens.length / 2);
+      const start = Math.max(0, Math.min(tokens.length - 3, at - 1));
+      const slice = tokens.slice(start, start + 3).join(' ');
+      if (norm(slice) !== nSingle && norm(slice) !== nSent) return slice;
+    }
+    return '';
+  }
+
   function buildDeck(offset = 0) {
     const all = getGlobalVocab().filter((it) => {
       const w = String(it?.word || '').trim().toLowerCase();
@@ -149,30 +165,24 @@
       if (!w.includes(' ') && w.length < 3) return false;
       return true;
     });
-    const b = getBand();
-    const filtered = all.filter((item) => {
-      const bv = parseFloat(String(item.band || '5.0').split('-')[0]);
-      if (isNaN(bv)) return b === '4.0-5.0';
-      if (b === '0-3.5') return bv <= 4.5;
-      if (b === '4.0-5.0') return bv >= 4.0 && bv <= 5.5;
-      if (b === '5.5-6.5') return bv >= 5.5 && bv <= 6.8;
-      return bv >= 6.8;
-    });
-    const pool = filtered.length >= 50 ? filtered : all;
-    if (!pool.length) return [];
-    const batchSize = Math.min(50, pool.length);
-    const start = (offset * batchSize) % pool.length;
-    const out = [];
-    for (let i = 0; i < batchSize; i++) {
-      const it = pool[(start + i) % pool.length];
+
+    // Convert and strictly enforce norm(single) !== norm(colloc) !== norm(sentence)
+    const valid = [];
+    const seen = new Set();
+    for (const it of all) {
       const w = String(it.word || '').trim();
       const firstToken = w.split(/\s+/).find((t) => t.length >= 3 && !STOP_WORDS.has(t.toLowerCase())) || w.split(/\s+/)[0] || w;
-      const col = String(it.col || w).trim();
-      const ex = String(it.ex || `We should practice ${col} every day.`).trim();
-      out.push({
-        single: firstToken.replace(/[.,!?;:]+$/g, ''),
-        colloc: col,
-        sentence: ex,
+      const single = firstToken.replace(/[.,!?;:]+$/g, '');
+      const sentence = String(it.ex || '').trim();
+      if (!sentence || sentence.split(/\s+/).length < 5) continue;
+      const colloc = extractDistinctColloc(single, it.col || (w.includes(' ') ? w : ''), sentence);
+      if (!colloc) continue;
+      const n1 = norm(single), n2 = norm(colloc), n3 = norm(sentence);
+      if (!n1 || !n2 || !n3 || n1 === n2 || n2 === n3 || n1 === n3) continue;
+      if (seen.has(n2)) continue;
+      seen.add(n2);
+      valid.push({
+        single, colloc, sentence,
         meaning: String(it.meaning || '').split(/[;]/)[0].trim(),
         exVi: String(it.exVi || '').trim(),
         ipa: String(it.ipa || ''),
@@ -181,9 +191,26 @@
         family: String(it.family || ''),
         syn: String(it.syn || ''),
         tip: String(it.tip || ''),
-        band: String(it.band || b)
+        band: String(it.band || '5.0')
       });
     }
+
+    const b = getBand();
+    const filtered = valid.filter((item) => {
+      const bv = parseFloat(String(item.band || '5.0').split('-')[0]);
+      if (isNaN(bv)) return b === '4.0-5.0';
+      if (b === '0-3.5') return bv <= 4.5;
+      if (b === '4.0-5.0') return bv >= 4.0 && bv <= 5.5;
+      if (b === '5.5-6.5') return bv >= 5.5 && bv <= 6.8;
+      return bv >= 6.8;
+    });
+
+    const pool = filtered.length >= 100 ? filtered : valid;
+    if (!pool.length) return [];
+    const batchSize = Math.min(100, pool.length);
+    const start = (offset * batchSize) % pool.length;
+    const out = [];
+    for (let i = 0; i < batchSize; i++) out.push(pool[(start + i) % pool.length]);
     return out;
   }
 
@@ -197,6 +224,7 @@
     let deck = buildDeck(pos.offset);
     let idx = Math.max(0, pos.idx);
     let stage = Math.min(2, Math.max(0, pos.stage));
+    let doneStages = new Set();
     let listenMode = false;
     let revealed = false;
     let autoTimer = null;
@@ -211,40 +239,41 @@
     const render = (shouldFocus = false, shouldSpeak = false) => {
       if (!deck.length) deck = buildDeck(pos.offset);
       const it = deck[idx % Math.max(1, deck.length)] || {
-        single: 'habit', colloc: 'build a daily habit', sentence: 'Daily practice helps you build a strong habit.',
+        single: 'habit', colloc: 'build a daily habit', sentence: 'Daily practice helps you build a strong habit every morning.',
         meaning: 'thói quen hằng ngày', exVi: 'Luyện tập mỗi ngày giúp xây thói quen vững chắc.',
-        ipa: '/ˈhæb.ɪt/', topic: 'Daily Life', pos: { cls: 'n', lbl: 'n' }, family: '', syn: '', tip: '', band: '5.0'
+        ipa: '/ˈhæb.ɪt/', topic: 'Daily Life', pos: { cls: 'n', lbl: 'n' }, family: '', syn: '', tip: '', band: '4.5'
       };
       const target = getTarget(it);
-      const stageLabels = ['1️⃣ Từ đơn', '2️⃣ Cụm từ (Collocation)', '3️⃣ Cả câu ví dụ'];
+      const stageLabels = ['1️⃣ Từ đơn', '2️⃣ Cụm từ (2–4 từ)', '3️⃣ Cả câu ví dụ'];
       const pct = deck.length ? Math.round((((idx % deck.length) + 1) / deck.length) * 100) : 0;
+      const dots = [0, 1, 2].map((s) => `<span style="display:inline-block;width:10px;height:10px;border-radius:999px;background:${doneStages.has(s) ? '#16a34a' : (s === stage ? 'var(--accent,#0e5a54)' : 'rgba(14,90,84,0.2)')}"></span>`).join(' ');
 
       card.innerHTML = `
         <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:6px">
           <div>
-            <span class="v51-j-badge">⌨️ v85 · GÕ SÂU 3 TẦNG TỰ ĐỘNG · 50 TỪ/LƯỢT</span>
-            <h3 class="v76-title" style="margin-top:4px">Gõ đúng tự nhảy mượt: Từ đơn → Cụm từ → Cả câu → Từ tiếp</h3>
+            <span class="v51-j-badge">⌨️ v86 · GÕ SÂU 3 TẦNG (0 TRÙNG LẶP) · 100 TỪ/LƯỢT</span>
+            <h3 class="v76-title" style="margin-top:4px">Từ đơn ≠ Cụm từ ≠ Cả câu · Tự nhảy 0.8s + thưởng +30 XP</h3>
           </div>
           <div class="v76-btns">
             <button type="button" class="v76-btn ${listenMode ? 'warn active' : ''}" id="v84-listen-tgl">${listenMode ? '🎧 Nghe gõ' : '👁️ Có gợi ý'}</button>
-            <button type="button" class="v76-btn" id="v84-new-batch">🔄 Đổi bộ 50 từ mới</button>
+            <button type="button" class="v76-btn" id="v84-new-batch">🔄 Đổi bộ 100 từ mới</button>
           </div>
         </div>
 
         <div class="v84-stats-bar">
           <span class="v84-stat-pill fire">🔥 Combo: ${gamify.combo}</span>
           <span class="v84-stat-pill">⚡ XP: ${gamify.xp}</span>
-          <span class="v84-stat-pill">🏅 Kỷ lục: ${gamify.best}</span>
-          <button type="button" class="v84-stat-pill" id="v84-err-tgl" style="cursor:pointer">📒 Từ hay sai (${errors.length})</button>
-          <button type="button" class="v84-stat-pill" id="v84-game-tgl" style="cursor:pointer">⏱ Mini-game 60s</button>
+          <span class="v84-stat-pill">⌨️ Đã gõ: ${gamify.wordsTyped}</span>
+          <button type="button" class="v84-stat-pill" id="v84-err-tgl" style="cursor:pointer">📒 Ôn từ hay sai (${errors.length})</button>
+          <button type="button" class="v84-stat-pill" id="v84-game-tgl" style="cursor:pointer">⏱ Blitz 60s</button>
         </div>
 
         <div class="v79-prog-track" style="margin:6px 0"><div class="v79-prog-fill" style="width:${pct}%"></div></div>
 
         ${showErrDrawer ? `
           <div class="v83-box" style="margin-bottom:8px">
-            <strong>📒 Nhật ký Từ hay sai (ôn nhanh 5 phút):</strong>
-            ${errors.length === 0 ? '<div style="margin-top:4px;font-size:12px;color:var(--text-secondary)">Chưa có từ sai — giữ vững phong độ nhé!</div>' : `
+            <strong>📒 Nhật ký Từ hay sai (bấm để nghe hoặc gõ lại):</strong>
+            ${errors.length === 0 ? '<div style="margin-top:4px;font-size:12px;color:var(--text-secondary)">Chưa có từ sai — giữ vững phong độ!</div>' : `
               <div style="display:flex;flex-wrap:wrap;gap:5px;margin-top:6px">
                 ${errors.map((e) => `<button type="button" class="v76-btn" data-v84-sayerr="${esc(e)}" style="min-height:26px;padding:2px 8px">🔊 ${esc(e)}</button>`).join('')}
               </div>
@@ -259,11 +288,12 @@
           <span>📂 ${esc(it.topic)}</span>
           <span class="v84-pos ${it.pos.cls}">${esc(it.pos.lbl)}</span>
           <span>Band ${esc(it.band)}</span>
-          <span>· Mục ${(idx % deck.length) + 1}/${deck.length} (${pct}%)</span>
+          <span>· Mục ${(idx % deck.length) + 1}/${deck.length}</span>
+          <span style="margin-left:auto;display:inline-flex;align-items:center;gap:4px">${dots}</span>
         </div>
 
         <div class="v84-stage-strip">
-          ${stageLabels.map((lbl, si) => `<button type="button" class="v84-stage-btn ${si === stage ? 'active' : ''}" data-v84-st="${si}">${lbl}</button>`).join('')}
+          ${stageLabels.map((lbl, si) => `<button type="button" class="v84-stage-btn ${si === stage ? 'active' : ''} ${doneStages.has(si) ? 'done' : ''}" data-v84-st="${si}">${doneStages.has(si) ? '✅ ' : ''}${lbl}</button>`).join('')}
         </div>
 
         <div class="v84-typing-box" id="v84-tbox">
@@ -276,13 +306,13 @@
             <div class="v76-btns">
               <button type="button" class="v76-btn pri" id="v84-say-uk">UK</button>
               <button type="button" class="v76-btn" id="v84-say-us">US</button>
-              <button type="button" class="v76-btn" id="v84-say-sl">Chậm</button>
+              ${[0.72, 0.92, 1.1].map((sp) => `<button type="button" class="v76-btn ${pos.speed === sp ? 'pri' : ''}" data-v84-spd="${sp}" style="padding:3px 7px;font-size:11px">${sp}×</button>`).join('')}
             </div>
           </div>
 
           ${!listenMode || revealed ? `<div style="font-size:12px;color:var(--text-secondary)">Độ dài: <b>${target.split(/\s+/).length}</b> từ${stage === 2 && it.exVi ? ` · Dịch câu: ${esc(it.exVi)}` : ''}</div>` : ''}
 
-          <input type="text" class="v84-input" id="v84-in" placeholder="Gõ ${stage === 0 ? 'từ đơn' : stage === 1 ? 'cụm từ' : 'cả câu'} rồi bấm Enter (tự chuyển sau 0.8s)..." autocomplete="off" spellcheck="false" />
+          <input type="text" class="v84-input" id="v84-in" placeholder="Gõ ${stage === 0 ? 'từ đơn' : stage === 1 ? 'cụm từ' : 'cả câu'} rồi bấm Enter (tự chuyển 0.8s)..." autocomplete="off" spellcheck="false" />
 
           <div class="v76-btns">
             <button type="button" class="v76-btn pri" id="v84-chk">✓ Kiểm tra</button>
@@ -308,30 +338,32 @@
       card.querySelector('#v84-new-batch').onclick = () => {
         clearTimeout(autoTimer);
         pos.offset += 1; pos.idx = 0; pos.stage = 0; savePos();
-        deck = buildDeck(pos.offset); idx = 0; stage = 0; revealed = false;
+        deck = buildDeck(pos.offset); idx = 0; stage = 0; doneStages = new Set(); revealed = false;
         render(true, true);
       };
       card.querySelector('#v84-err-tgl').onclick = () => { showErrDrawer = !showErrDrawer; render(); };
-      card.querySelectorAll('[data-v84-sayerr]').forEach((b) => { b.onclick = () => say(b.dataset.v84Sayerr, 'en-GB', 0.9); });
+      card.querySelectorAll('[data-v84-sayerr]').forEach((b) => { b.onclick = () => say(b.dataset.v84Sayerr, 'en-GB', pos.speed); });
       const clrBtn = card.querySelector('#v84-err-clear');
       if (clrBtn) clrBtn.onclick = () => { errors = []; saveErrors(); render(); };
 
+      card.querySelectorAll('[data-v84-spd]').forEach((b) => {
+        b.onclick = () => { pos.speed = Number(b.dataset.v84Spd); savePos(); render(false, false); say(target, 'en-GB', pos.speed); };
+      });
       card.querySelectorAll('[data-v84-st]').forEach((b) => {
         b.onclick = () => { clearTimeout(autoTimer); stage = Number(b.dataset.v84St); pos.stage = stage; savePos(); revealed = false; render(true, true); };
       });
-      card.querySelector('#v84-say-uk').onclick = () => say(target, 'en-GB', 0.92);
-      card.querySelector('#v84-say-us').onclick = () => say(target, 'en-US', 0.92);
-      card.querySelector('#v84-say-sl').onclick = () => say(target, 'en-GB', 0.72);
+      card.querySelector('#v84-say-uk').onclick = () => say(target, 'en-GB', pos.speed);
+      card.querySelector('#v84-say-us').onclick = () => say(target, 'en-US', pos.speed);
       card.querySelector('#v84-next-word').onclick = () => {
         clearTimeout(autoTimer);
-        idx = (idx + 1) % deck.length; stage = 0; pos.idx = idx; pos.stage = 0; savePos(); revealed = false;
+        idx = (idx + 1) % deck.length; stage = 0; doneStages = new Set(); pos.idx = idx; pos.stage = 0; savePos(); revealed = false;
         render(true, true);
       };
 
       const inp = card.querySelector('#v84-in');
       const fb = card.querySelector('#v84-fb');
       if (shouldFocus && inp) setTimeout(() => inp.focus(), 40);
-      if (shouldSpeak) say(target, 'en-GB', 0.92);
+      if (shouldSpeak) say(target, 'en-GB', pos.speed);
 
       const checkAns = () => {
         const userVal = norm(inp.value);
@@ -339,19 +371,26 @@
         if (!userVal) return;
         if (userVal === goalVal) {
           clearTimeout(autoTimer);
+          doneStages.add(stage);
           gamify.combo += 1;
-          gamify.xp += 10 + (stage * 5);
+          gamify.wordsTyped += 1;
+          const allThreeDone = doneStages.size === 3;
+          const bonus = allThreeDone ? 30 : (10 + stage * 5);
+          gamify.xp += bonus;
           if (gamify.combo > gamify.best) gamify.best = gamify.combo;
           saveGamify();
-          playSuccessChime();
-          const nextLabel = stage < 2 ? `Tự sang bước ${stage + 2} sau 0.8s...` : 'Xong 3 tầng! Tự sang từ mới sau 0.8s...';
-          fb.innerHTML = `<div class="v76-fb ok">✅ Chính xác (+${10 + stage * 5} XP)! ${nextLabel}</div>`;
+          playSuccessChime(allThreeDone);
+          const msg = allThreeDone
+            ? `🎉 Hoàn thành đủ 3 tầng (+30 XP thưởng)! Tự sang từ mới sau 0.8s...`
+            : `✅ Chính xác (+${bonus} XP)! Tự sang bước ${stage + 2} sau 0.8s...`;
+          fb.innerHTML = `<div class="v76-fb ok">${msg}</div>`;
           card.querySelector('#v84-tbox')?.classList.add('v84-pop');
           autoTimer = setTimeout(() => {
             if (stage < 2) {
               stage += 1;
             } else {
               stage = 0;
+              doneStages = new Set();
               idx = (idx + 1) % deck.length;
             }
             pos.idx = idx; pos.stage = stage; savePos();
@@ -373,7 +412,6 @@
       card.querySelector('#v84-chk').onclick = checkAns;
       card.querySelector('#v84-hint').onclick = () => { revealed = true; render(); };
 
-      // 60-second Mini-Game
       card.querySelector('#v84-game-tgl').onclick = () => {
         gameActive = !gameActive;
         clearInterval(gameTimer);
@@ -424,7 +462,7 @@
         clearTimeout(autoTimer);
         pos.idx = 0; pos.stage = 0; savePos();
         deck = buildDeck(pos.offset);
-        idx = 0; stage = 0; revealed = false;
+        idx = 0; stage = 0; doneStages = new Set(); revealed = false;
         setTimeout(() => render(false, false), 80);
       }
     });

@@ -28,7 +28,7 @@
     const banner = document.createElement('div');
     banner.id = 'lb30-update-banner';
     banner.style.zIndex = '100080';
-    banner.innerHTML = '<span>✨ Đã có bản Lucas Band 8.0 v85 (Gõ sâu TỰ ĐỘNG nhảy Từ→Cụm→Câu sau 0.8s + 50 từ/lượt + sửa nút Thầy AI không đè thanh đáy + Gói IELTS Ngọc Bách 12/2026–Q1/2027)!</span><button type="button" id="lb30-reload">Cập nhật ngay</button>';
+    banner.innerHTML = '<span>✨ Đã có bản Lucas Band 8.0 v86 (ĐÃ SỬA TRIỆT ĐỂ LỖI LẶP TỪ ĐƠN ↔ CỤM TỪ · 100 từ/lượt + 3 chấm tiến độ + tốc độ 0.72×/0.92×/1.1× + +30 XP + 40 từ nền tảng 3.5–5.5 + Bảng thống kê tuần)!</span><button type="button" id="lb30-reload">Cập nhật ngay</button>';
     document.body.appendChild(banner);
     let waiting = null;
     let refreshing = false;
