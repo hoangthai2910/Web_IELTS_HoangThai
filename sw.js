@@ -1,10 +1,10 @@
-const CACHE = 'lucas-band-v78';
+const CACHE = 'lucas-band-v79';
 const CORE_ASSETS = [
   './',
   './index.html',
   './manifest.json',
   './upgrade-v30.css?v=42',
-  './upgrade-v30.js?v=78',
+  './upgrade-v30.js?v=79',
   './upgrade-v39.js?v=42',
   './upgrade-v40.js?v=42',
   './upgrade-v41.js?v=42',
@@ -55,6 +55,8 @@ const CORE_ASSETS = [
   './upgrade-v72.css?v=75',
   './upgrade-v72.js?v=76',
   './upgrade-v75.js?v=78',
+  './upgrade-v76.css?v=79',
+  './upgrade-v76.js?v=79',
   './sounds/cream_1.wav',
   './sounds/cream_2.wav',
   './sounds/cream_3.wav',

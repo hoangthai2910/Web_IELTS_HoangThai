@@ -28,7 +28,7 @@
     const banner = document.createElement('div');
     banner.id = 'lb30-update-banner';
     banner.style.zIndex = '100080';
-    banner.innerHTML = '<span>✨ Đã có bản Lucas Band 8.0 v75 (Bổ sung +56 cụm IELTS Ngọc Bách · 8 chủ đề mới + Bảng công thức Writing Task 1 + 8 công thức phản xạ Speaking Part 1–3)!</span><button type="button" id="lb30-reload">Cập nhật ngay</button>';
+    banner.innerHTML = '<span>✨ Đã có bản Lucas Band 8.0 v76 (Tách riêng 4 chặng Band 0–8.0 + Ôn 5p thông minh ưu tiên từ hay sai + Reading/Listening sát đề + Ngữ pháp dễ hiểu + Writing Clinic &amp; Thang điểm Speaking 4.5→8.0+)!</span><button type="button" id="lb30-reload">Cập nhật ngay</button>';
     document.body.appendChild(banner);
     let waiting = null;
     let refreshing = false;
