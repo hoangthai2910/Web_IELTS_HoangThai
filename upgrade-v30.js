@@ -28,7 +28,7 @@
     const banner = document.createElement('div');
     banner.id = 'lb30-update-banner';
     banner.style.zIndex = '100080';
-    banner.innerHTML = '<span>✨ Đã có bản Lucas Band 8.0 v88 (Phân tích cấu trúc câu S+V+O · Bấm từng từ xem từ loại & nghĩa · Chú thích giới từ & Collocation · Sổ tay 16 cặp giới từ hay thi)!</span><button type="button" id="lb30-reload">Cập nhật ngay</button>';
+    banner.innerHTML = '<span>✨ Đã có bản Lucas Band 8.0 v89 (Phân biệt V thường/trợ + nhận diện thì · Phân tích cả Cụm &amp; Câu · Header 1 dòng · Ôn SRS 5p→7d từ sai · Boost 4 kỹ năng 0–5.0)!</span><button type="button" id="lb30-reload">Cập nhật ngay</button>';
     document.body.appendChild(banner);
     let waiting = null;
     let refreshing = false;

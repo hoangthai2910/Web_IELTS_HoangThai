@@ -121,12 +121,25 @@
     return map;
   }
 
+  const PAST_PARTICIPLES = new Set(['been', 'done', 'gone', 'seen', 'made', 'taken', 'given', 'found', 'known', 'got', 'gotten', 'come', 'run', 'read', 'written', 'spoken', 'broken', 'chosen', 'driven', 'eaten', 'fallen', 'forgotten', 'grown', 'kept', 'left', 'lost', 'met', 'paid', 'put', 'sent', 'spent', 'taught', 'thought', 'told', 'understood', 'won', 'built', 'bought', 'caught', 'felt', 'heard', 'held', 'learnt', 'learned']);
+  const BE_FORMS = new Set(['am', 'is', 'are', 'was', 'were', 'be', 'been', 'being']);
+  const HAVE_FORMS = new Set(['have', 'has', 'had']);
+  const DO_FORMS = new Set(['do', 'does', 'did']);
+  const MODALS = new Set(['can', 'could', 'will', 'would', 'shall', 'should', 'may', 'might', 'must']);
+  const NEG_WORDS = new Set(['not', "don't", "doesn't", "didn't", "won't", "can't", "shouldn't", "isn't", "aren't", "wasn't", "weren't", "haven't", "hasn't"]);
+
+  function isPastPart(tok) {
+    if (!tok) return false;
+    return PAST_PARTICIPLES.has(tok) || (tok.endsWith('ed') && tok.length > 3);
+  }
+
   function classifyTokens(sentence) {
     const raw = String(sentence || '').trim().split(/\s+/).filter(Boolean);
     let seenVerb = false;
     return raw.map((rawTok, i) => {
       const c = cleanTok(rawTok);
       const prev = i > 0 ? cleanTok(raw[i - 1]) : '';
+      const next = i < raw.length - 1 ? cleanTok(raw[i + 1]) : '';
       let role = 'o', roleLabel = 'O (Danh từ)', note = '';
 
       if (PREPS[c]) {
@@ -137,22 +150,53 @@
         role = 'conj'; roleLabel = 'Từ nối'; note = 'Nối hai ý hoặc hai mệnh đề trong câu.';
       } else if (ADVS.has(c) || (c.endsWith('ly') && c.length > 4 && c !== 'friendly' && c !== 'family')) {
         role = 'adv'; roleLabel = 'Trạng từ'; note = 'Bổ nghĩa thời gian, tần suất hoặc cách thức cho động từ.';
-      } else if (AUX.has(c)) {
-        role = 'v'; roleLabel = 'Trợ / Động từ'; seenVerb = true;
-        note = (c === 'is' || c === 'are' || c === 'was' || c === 'were') ? 'Động từ to-be nối chủ ngữ với tính từ/danh từ.' : 'Trợ động từ đứng trước V nguyên mẫu.';
+      } else if (MODALS.has(c)) {
+        role = 'v'; roleLabel = 'Động từ khuyết thiếu'; seenVerb = true;
+        note = `"${c}" là động từ khuyết thiếu (can/should/will/must…) — sau nó luôn là V nguyên mẫu.`;
+      } else if (BE_FORMS.has(c)) {
+        role = 'v'; seenVerb = true;
+        if (next.endsWith('ing') && next.length > 4) {
+          roleLabel = 'To-be (Tiếp diễn)';
+          note = 'To-be + V-ing dùng để diễn tả hành động đang diễn ra.';
+        } else if (isPastPart(next)) {
+          roleLabel = 'To-be (Bị động)';
+          note = 'To-be + V3/-ed tạo câu bị động (đối tượng chịu tác động).';
+        } else {
+          roleLabel = 'V (To-be nối)';
+          note = 'Động từ to-be nối chủ ngữ với tính từ, danh từ hoặc nơi chốn.';
+        }
+      } else if (HAVE_FORMS.has(c)) {
+        role = 'v'; seenVerb = true;
+        const nextCheck = NEG_WORDS.has(next) && i + 2 < raw.length ? cleanTok(raw[i + 2]) : next;
+        if (isPastPart(nextCheck)) {
+          roleLabel = 'Trợ động từ (Hoàn thành)';
+          note = `"${c}" + V3/-ed tạo thì Hoàn thành (nhấn mạnh kết quả hoặc kinh nghiệm).`;
+        } else {
+          roleLabel = 'V (Động từ chính)';
+          note = `"${c}" ở đây là ĐỘNG TỪ CHÍNH nghĩa là "có" (không phải trợ động từ).`;
+        }
+      } else if (DO_FORMS.has(c)) {
+        role = 'v'; seenVerb = true;
+        if (NEG_WORDS.has(next) || (next && !DETS.has(next) && !COMMON_ADJS.has(next) && !PRONS.has(next) && i === 0)) {
+          roleLabel = 'Trợ động từ';
+          note = `"${c}" làm trợ động từ để tạo câu hỏi/phủ định hoặc nhấn mạnh động từ thường.`;
+        } else {
+          roleLabel = 'V (Động từ chính)';
+          note = `"${c}" ở đây là ĐỘNG TỪ CHÍNH nghĩa là "làm / thực hiện".`;
+        }
       } else if (c.endsWith('ing') && c.length > 4) {
         role = PREPS[prev] ? 'v' : (i === 0 ? 's' : 'v');
         roleLabel = PREPS[prev] ? 'V-ing (sau giới từ)' : (i === 0 ? 'S (Danh động từ)' : 'V-ing');
-        note = PREPS[prev] ? `Vì đứng ngay sau giới từ "${prev}" nên động từ PHẢI thêm đuôi -ing.` : 'Dạng V-ing làm chủ ngữ hoặc nhấn mạnh hành động.';
-      } else if (PREPS[prev] === PREPS['to'] && prev === 'to') {
+        note = PREPS[prev] ? `Vì đứng ngay sau giới từ "${prev}" nên động từ PHẢI thêm đuôi -ing.` : 'Dạng V-ing làm chủ ngữ hoặc diễn tả hành động đang diễn ra.';
+      } else if (prev === 'to') {
         role = 'v'; roleLabel = 'V (nguyên mẫu)'; seenVerb = true;
         note = 'Sau "to" luôn giữ động từ nguyên mẫu không chia.';
       } else if (!seenVerb && (PRONS.has(c) || (i === 0 && !ADVS.has(c)))) {
         role = 's'; roleLabel = 'S (Chủ ngữ)'; note = 'Người hoặc vật thực hiện hành động chính của câu.';
       } else if (!seenVerb && !COMMON_ADJS.has(c)) {
-        role = 'v'; roleLabel = 'V (Động từ)'; seenVerb = true;
-        if (c.endsWith('s') && c.length > 3) note = 'Động từ thêm -s/-es vì chủ ngữ số ít (hiện tại đơn).';
-        else if (c.endsWith('ed') && c.length > 3) note = 'Động từ đuôi -ed diễn tả quá khứ hoặc bị động.';
+        role = 'v'; roleLabel = 'V (Động từ chính)'; seenVerb = true;
+        if (c.endsWith('s') && c.length > 3) note = 'Động từ thêm -s/-es vì chủ ngữ số ít (thì Hiện tại đơn).';
+        else if (c.endsWith('ed') && c.length > 3) note = 'Động từ đuôi -ed diễn tả quá khứ (thì Quá khứ đơn) hoặc bị động.';
         else note = 'Động từ chính diễn tả hành động trong câu.';
       } else if (COMMON_ADJS.has(c) || /(ful|less|ous|ive|able|ible|al|ic)$/.test(c)) {
         role = 'adj'; roleLabel = 'Tính từ'; note = 'Đứng trước danh từ (hoặc sau to-be) để miêu tả đặc điểm.';
@@ -168,6 +212,21 @@
     });
   }
 
+  function detectTense(sentence, toks) {
+    const lc = String(sentence || '').toLowerCase();
+    if (toks.some((t) => t.roleLabel === 'To-be (Bị động)')) return 'Câu bị động (Passive)';
+    if (toks.some((t) => t.roleLabel === 'Trợ động từ (Hoàn thành)')) return /\bhad\b/.test(lc) ? 'Quá khứ hoàn thành' : 'Hiện tại hoàn thành';
+    if (toks.some((t) => t.roleLabel === 'To-be (Tiếp diễn)')) return /\b(was|were)\b/.test(lc) ? 'Quá khứ tiếp diễn' : 'Hiện tại tiếp diễn';
+    if (toks.some((t) => MODALS.has(t.clean))) return /\b(will|shall)\b/.test(lc) ? 'Tương lai đơn (will + V)' : 'Câu với Modal (can/should/must…)';
+    if (/\b(was|were|did)\b/.test(lc) || toks.some((t) => t.role === 'v' && t.clean.endsWith('ed') && t.clean.length > 3) || /\b(went|saw|made|took|gave|felt|kept|built|bought|found|spent|wrote|said|came|became|got|had)\b/.test(lc)) {
+      return 'Quá khứ đơn (Past Simple)';
+    }
+    if (toks.some((t) => t.role === 'conj' && /\b(because|although|though|while|whereas|when|if|so|but|and)\b/.test(t.clean))) {
+      return 'Hiện tại đơn · Câu ghép / phức';
+    }
+    return 'Hiện tại đơn (Present Simple)';
+  }
+
   function buildFormula(toks) {
     const map = { s: 'S', v: 'V', o: 'O', prep: 'Prep', adj: 'Adj', adv: 'Adv', conj: 'Conj', det: '' };
     const seq = [];
@@ -176,28 +235,24 @@
       if (!tag) continue;
       if (seq[seq.length - 1] !== tag) seq.push(tag);
     }
-    return seq.slice(0, 7).join(' + ') || 'S + V + O';
+    return seq.slice(0, 8).join(' + ') || 'S + V + O';
   }
 
   function collectNotes(sentence, toks) {
     const notes = [];
-    // Preposition notes
     for (const t of toks) {
       if (t.role === 'prep' && PREPS[t.clean]) {
         notes.push(`🟣 Giới từ <b>${esc(t.clean)}</b>: ${PREPS[t.clean]}`);
         if (notes.length >= 2) break;
       }
     }
-    // Collocation traps
     for (const tr of COLLOC_TRAPS) {
       if (tr.rx.test(sentence)) { notes.push(tr.msg); break; }
     }
-    // Verb form note
     const ving = toks.find((t) => t.clean.endsWith('ing') && t.clean.length > 4);
     if (ving && notes.length < 3) notes.push(`🟢 Dạng từ <b>${esc(ving.clean)}</b>: ${ving.note}`);
-    const v3rd = toks.find((t) => t.role === 'v' && t.clean.endsWith('s') && !AUX.has(t.clean));
+    const v3rd = toks.find((t) => t.roleLabel === 'V (Động từ chính)' && t.clean.endsWith('s') && !AUX.has(t.clean));
     if (v3rd && notes.length < 3) notes.push(`🟢 Động từ <b>${esc(v3rd.clean)}</b>: thêm <b>-s/-es</b> vì chủ ngữ là ngôi thứ 3 số ít.`);
-    // Band upgrade suggestion
     let upgrade = '';
     for (const u of BAND_UPGRADES) {
       if (u.rx.test(sentence)) { upgrade = u.up; break; }
@@ -208,15 +263,16 @@
   /* ========================================================================
      2. RENDER ANALYZER INTO ANY CONTAINER (HOOKED INTO v84 DEEP TYPING)
      ======================================================================== */
-  window.v88RenderAnalyzer = function renderAnalyzer(container, sentence) {
+  window.v88RenderAnalyzer = function renderAnalyzer(container, sentence, label) {
     if (!container || !sentence) return;
     const toks = classifyTokens(sentence);
+    const isPhrase = toks.length <= 4 && label && /cụm/i.test(label);
     const formula = buildFormula(toks);
+    const tense = isPhrase ? 'Cụm từ cố định (Collocation)' : detectTense(sentence, toks);
     const { notes, upgrade } = collectNotes(sentence, toks);
 
-    // Quick 1-question quiz about a preposition or verb form
     const prepTok = toks.find((t) => t.role === 'prep' && PREPS[t.clean]);
-    const quizHtml = prepTok ? `
+    const quizHtml = (!isPhrase && prepTok) ? `
       <div class="v88-mini-q">
         <strong>⚡ Hỏi nhanh:</strong> Trong câu trên, giới từ đi kèm đúng là gì?
         <div class="v76-btns" style="margin-top:5px">
@@ -232,8 +288,8 @@
     const box = document.createElement('div');
     box.className = 'v88-wrap';
     box.innerHTML = `
-      <div style="font-size:11.5px;font-weight:800;color:var(--accent)">🔍 PHÂN TÍCH CẤU TRÚC CÂU &amp; GIỚI TỪ (BẤM TỪNG TỪ ĐỂ XEM)</div>
-      <div class="v88-formula">📐 Công thức: ${esc(formula)}</div>
+      <div style="font-size:11.5px;font-weight:800;color:var(--accent)">🔍 ${esc(label || 'PHÂN TÍCH CẤU TRÚC CÂU & GIỚI TỪ')} (BẤM TỪNG TỪ ĐỂ XEM)</div>
+      <div class="v88-formula">📐 Công thức: ${esc(formula)} <span style="opacity:.75;margin-left:auto">⏱ ${esc(tense)}</span></div>
       <div class="v88-tok-row">
         ${toks.map((t, i) => `<button type="button" class="v88-tok r-${t.role}" data-v88-ti="${i}">${esc(t.raw)}<small>${esc(t.roleLabel.split(' ')[0])}</small></button>`).join('')}
       </div>

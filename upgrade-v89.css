@@ -1,0 +1,151 @@
+/* ==========================================================================
+   Lucas Band 8.0 — Upgrade v89 CSS
+   1. Clean 1-row header on tablet / laptop (>= 1024px) after grouping secondary
+      buttons inside #v41HeaderMoreMenu
+   2. Focused SRS Wrong-Word Mini-Test Modal (5p → 1d → 3d → 7d)
+   3. Balanced 4-Skill Band 0–5.0 Booster Cards
+   Theme-safe across all 7 themes (including Kindle Paper).
+   ========================================================================== */
+
+/* --- 1. Sleek 1-Row Header on Tablet / Laptop --- */
+@media (min-width: 1024px) {
+  header.aio-top-header {
+    flex-wrap: nowrap !important;
+    gap: 10px !important;
+    max-width: 100% !important;
+    box-sizing: border-box !important;
+  }
+  header.aio-top-header > div:last-child {
+    flex-wrap: nowrap !important;
+    max-width: 100% !important;
+  }
+}
+
+/* Secondary buttons moved into #v41HeaderMoreMenu drawer */
+#v89-moved-tools {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+  padding-top: 6px;
+  border-top: 1px solid var(--border-subtle, rgba(14, 90, 84, 0.18));
+}
+#v89-moved-tools button,
+#v89-moved-tools > * {
+  width: 100% !important;
+  justify-content: center !important;
+  font-size: 11px !important;
+  padding: 5px 8px !important;
+  margin: 0 !important;
+  white-space: nowrap !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 4px !important;
+}
+#v89-moved-tools span.hidden {
+  display: inline !important;
+}
+
+/* --- 2. SRS Wrong-Word Mini-Test Modal --- */
+#v89-srs-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 100120;
+  background: rgba(15, 23, 42, 0.55);
+  backdrop-filter: blur(4px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+}
+#v89-srs-modal {
+  width: 100%;
+  max-width: 560px;
+  max-height: 90vh;
+  overflow-y: auto;
+  border-radius: 20px;
+  padding: 18px;
+  background: var(--surface-card, #fffdf8);
+  border: 1px solid var(--border-subtle, rgba(14, 90, 84, 0.25));
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.28);
+  color: var(--text-primary, #0f172a);
+}
+.v89-srs-step-pill {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 10.5px;
+  font-weight: 800;
+  background: rgba(217, 119, 6, 0.14);
+  color: #b45309;
+}
+.v89-srs-btn {
+  background: rgba(217, 119, 6, 0.14) !important;
+  border-color: rgba(217, 119, 6, 0.45) !important;
+  color: #b45309 !important;
+  font-weight: 800 !important;
+}
+.v89-srs-btn.has-due {
+  background: rgba(220, 38, 38, 0.14) !important;
+  border-color: rgba(220, 38, 38, 0.45) !important;
+  color: #b91c1c !important;
+}
+
+/* --- 3. Band 0–5.0 4-Skill Booster Cards --- */
+.v89-card {
+  margin-top: 14px;
+  padding: 15px;
+  border-radius: 18px;
+  background: var(--surface-card, rgba(255, 255, 255, 0.95));
+  border: 1px solid var(--border-subtle, rgba(14, 90, 84, 0.22));
+  box-shadow: 0 8px 26px rgba(0, 0, 0, 0.05);
+  max-width: 100%;
+  box-sizing: border-box;
+}
+.v89-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 10px;
+  margin-top: 10px;
+}
+@media (min-width: 720px) {
+  .v89-grid.cols-2 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+.v89-item {
+  padding: 11px 12px;
+  border-radius: 12px;
+  background: var(--surface-muted, rgba(14, 90, 84, 0.05));
+  border: 1px solid var(--border-subtle, rgba(14, 90, 84, 0.14));
+  font-size: 12.5px;
+  line-height: 1.5;
+}
+.v89-input {
+  width: 100%;
+  box-sizing: border-box;
+  margin-top: 6px;
+  padding: 7px 10px;
+  border-radius: 9px;
+  border: 1px solid var(--border-strong, rgba(14, 90, 84, 0.3));
+  background: var(--surface-card, #fff);
+  color: var(--text-primary, #0f172a);
+  font-size: 13px;
+}
+.v89-tag {
+  display: inline-block;
+  font-size: 10px;
+  font-weight: 800;
+  padding: 1px 6px;
+  border-radius: 6px;
+  background: rgba(14, 90, 84, 0.12);
+  color: var(--accent, #0e5a54);
+  margin-right: 4px;
+}
+.v89-tag.bad {
+  background: rgba(220, 38, 38, 0.12);
+  color: #b91c1c;
+}
+.v89-tag.ok {
+  background: rgba(22, 163, 74, 0.14);
+  color: #15803d;
+}

@@ -195,6 +195,8 @@
         band: String(it.band || '5.0'),
         isRich3: Boolean(singleVi && collocVi && exVi)
       };
+      if (typeof window.v89PatchVi === 'function') window.v89PatchVi(rec);
+      rec.isRich3 = Boolean(rec.meaning && rec.collocVi && rec.exVi);
       if (rec.isRich3) rich.push(rec);
       else if (singleVi && exVi) fallback.push(rec);
     }
@@ -262,8 +264,8 @@
       card.innerHTML = `
         <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:6px">
           <div>
-            <span class="v51-j-badge">⌨️ v88 · GÕ SÂU 3 TẦNG + PHÂN TÍCH S+V+O &amp; GIỚI TỪ</span>
-            <h3 class="v76-title" style="margin-top:4px">Từ đơn ≠ Cụm từ ≠ Cả câu · Giải thích loại từ &amp; cấu trúc câu</h3>
+            <span class="v51-j-badge">⌨️ v89 · GÕ SÂU 3 TẦNG + PHÂN TÍCH THÌ &amp; S+V+O + SRS</span>
+            <h3 class="v76-title" style="margin-top:4px">Từ đơn ≠ Cụm từ ≠ Cả câu · Giải thích loại từ, thì &amp; giới từ</h3>
           </div>
           <div class="v76-btns">
             <button type="button" class="v76-btn ${listenMode ? 'warn active' : ''}" id="v84-listen-tgl">${listenMode ? '🎧 Nghe gõ' : '👁️ Có gợi ý'}</button>
@@ -277,6 +279,7 @@
           <span class="v84-stat-pill">⚡ XP: ${gamify.xp}</span>
           <span class="v84-stat-pill">⌨️ Đã gõ: ${gamify.wordsTyped}</span>
           <button type="button" class="v84-stat-pill" id="v84-err-tgl" style="cursor:pointer">📒 Ôn từ hay sai (${errors.length})</button>
+          <button type="button" class="v84-stat-pill v89-srs-btn ${((typeof window.v89GetDueCount === 'function' ? window.v89GetDueCount() : 0) > 0) ? 'has-due' : ''}" id="v89-srs-open" style="cursor:pointer">🔁 Ôn SRS (${typeof window.v89GetDueCount === 'function' ? window.v89GetDueCount() : 0}/${typeof window.v89GetSrsTotal === 'function' ? window.v89GetSrsTotal() : 0})</button>
           <button type="button" class="v84-stat-pill" id="v84-game-tgl" style="cursor:pointer">⏱ Blitz 60s</button>
         </div>
 
@@ -343,6 +346,7 @@
               ${it.family ? `<div style="margin-top:3px">🧬 <b>Word Family:</b> ${esc(it.family)}</div>` : ''}
               ${it.syn ? `<div>🔄 ${esc(it.syn)}</div>` : ''}
               ${it.tip ? `<div style="color:var(--accent);font-weight:700;margin-top:2px">💡 ${esc(it.tip)}</div>` : ''}
+              <div id="v88-host-col"></div>
               <div id="v88-host"></div>
             </div>
           ` : ''}
@@ -350,9 +354,13 @@
       `;
 
       if (revealed) {
+        const v88ColHost = card.querySelector('#v88-host-col');
+        if (v88ColHost && typeof window.v88RenderAnalyzer === 'function') {
+          window.v88RenderAnalyzer(v88ColHost, it.colloc, 'PHÂN TÍCH CỤM TỪ (TẦNG 2)');
+        }
         const v88Host = card.querySelector('#v88-host');
         if (v88Host && typeof window.v88RenderAnalyzer === 'function') {
-          window.v88RenderAnalyzer(v88Host, it.sentence);
+          window.v88RenderAnalyzer(v88Host, it.sentence, 'PHÂN TÍCH CẤU TRÚC CÂU & THÌ (TẦNG 3)');
         }
       }
 
@@ -371,6 +379,8 @@
         render(true, false);
       };
       card.querySelector('#v84-err-tgl').onclick = () => { showErrDrawer = !showErrDrawer; render(); };
+      const srsBtn = card.querySelector('#v89-srs-open');
+      if (srsBtn) srsBtn.onclick = () => { if (typeof window.v89OpenSrsModal === 'function') window.v89OpenSrsModal(); };
       card.querySelectorAll('[data-v84-sayerr]').forEach((b) => { b.onclick = () => say(b.dataset.v84Sayerr, 'en-GB', pos.speed); });
       const clrBtn = card.querySelector('#v84-err-clear');
       if (clrBtn) clrBtn.onclick = () => { errors = []; saveErrors(); render(); };
@@ -424,7 +434,8 @@
           gamify.combo = 0;
           saveGamify();
           if (!errors.includes(target)) { errors.unshift(target); saveErrors(); }
-          fb.innerHTML = `<div class="v76-fb bad">❌ Chưa khớp (đã lưu vào Nhật ký Từ hay sai). Nghe lại hoặc bấm Xem đáp án nhé!</div>`;
+          if (typeof window.v89RecordWrong === 'function') window.v89RecordWrong(target, stVi.vi, stage);
+          fb.innerHTML = `<div class="v76-fb bad">❌ Chưa khớp (đã đưa vào lịch Ôn SRS sau 5 phút). Nghe lại hoặc bấm Xem đáp án nhé!</div>`;
         }
       };
 
