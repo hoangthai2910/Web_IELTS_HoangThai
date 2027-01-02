@@ -28,7 +28,7 @@
     const banner = document.createElement('div');
     banner.id = 'lb30-update-banner';
     banner.style.zIndex = '100080';
-    banner.innerHTML = '<span>✨ Đã có bản Lucas Band 8.0 v86 (ĐÃ SỬA TRIỆT ĐỂ LỖI LẶP TỪ ĐƠN ↔ CỤM TỪ · 100 từ/lượt + 3 chấm tiến độ + tốc độ 0.72×/0.92×/1.1× + +30 XP + 40 từ nền tảng 3.5–5.5 + Bảng thống kê tuần)!</span><button type="button" id="lb30-reload">Cập nhật ngay</button>';
+    banner.innerHTML = '<span>✨ Đã có bản Lucas Band 8.0 v87 (ĐỦ 3 TẦNG NGHĨA VIỆT: Từ đơn → Cả cụm → Cả câu · +120 mục mới · Nút tròn Công cụ hết chồng đè trên Honor Pad 2 · Nghe cả 3 tầng · Sửa badge menu trái)!</span><button type="button" id="lb30-reload">Cập nhật ngay</button>';
     document.body.appendChild(banner);
     let waiting = null;
     let refreshing = false;
