@@ -28,7 +28,7 @@
     const banner = document.createElement('div');
     banner.id = 'lb30-update-banner';
     banner.style.zIndex = '100080';
-    banner.innerHTML = '<span>✨ Đã có bản Lucas Band 8.0 v80 (Giáo án 120 buổi đếm ngược tháng 12/2027 · Lộ trình 12 tháng đích 7.0–7.5 · 30 buổi/Band + Mini-test định kỳ mỗi 6 buổi · Gấp đôi từ vựng &amp; bẫy ngữ pháp)!</span><button type="button" id="lb30-reload">Cập nhật ngay</button>';
+    banner.innerHTML = '<span>✨ Đã có bản Lucas Band 8.0 v81 (ĐÃ SỬA TRIỆT ĐỂ LỖI TỪ VỰNG TRỐNG TRONG LỘ TRÌNH · 10 từ/cụm thật mỗi buổi + đoạn mẫu Writing Task 2 &amp; Speaking Ngọc Bách + Mini-test 4 phần mỗi tuần)!</span><button type="button" id="lb30-reload">Cập nhật ngay</button>';
     document.body.appendChild(banner);
     let waiting = null;
     let refreshing = false;

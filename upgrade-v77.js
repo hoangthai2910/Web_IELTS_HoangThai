@@ -100,13 +100,17 @@
   ];
 
   function injectV77Vocab() {
-    if (!Array.isArray(window.BASE_VOCAB)) return;
-    const seen = new Set(window.BASE_VOCAB.map((x) => String(x.word || '').toLowerCase().trim()));
+    const pool = (typeof BASE_VOCAB !== 'undefined' && Array.isArray(BASE_VOCAB))
+      ? BASE_VOCAB
+      : (Array.isArray(window.BASE_VOCAB) ? window.BASE_VOCAB : null);
+    if (!pool) return;
+    window.BASE_VOCAB = pool;
+    const seen = new Set(pool.map((x) => String(x.word || '').toLowerCase().trim()));
     V77_VOCAB.forEach((it, idx) => {
       const k = it.word.toLowerCase().trim();
       if (seen.has(k)) return;
       seen.add(k);
-      window.BASE_VOCAB.push({
+      pool.push({
         id: `v77_${idx + 1}`,
         word: it.word,
         ipa: it.ipa,

@@ -123,14 +123,18 @@
   ];
 
   function injectV76Vocab() {
-    if (!Array.isArray(window.BASE_VOCAB)) return;
-    const seen = new Set(window.BASE_VOCAB.map((x) => norm(x.word)));
+    const pool = (typeof BASE_VOCAB !== 'undefined' && Array.isArray(BASE_VOCAB))
+      ? BASE_VOCAB
+      : (Array.isArray(window.BASE_VOCAB) ? window.BASE_VOCAB : null);
+    if (!pool) return;
+    window.BASE_VOCAB = pool;
+    const seen = new Set(pool.map((x) => norm(x.word)));
     V76_VOCAB.forEach((it, idx) => {
       const k = norm(it.word);
       // Guarantee phrase clusters never duplicate existing single words or phrases
       if (!it.word.includes(' ') || seen.has(k)) return;
       seen.add(k);
-      window.BASE_VOCAB.push({
+      pool.push({
         id: `v76_${idx + 1}`,
         word: it.word,
         ipa: it.ipa,
